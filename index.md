@@ -33,6 +33,7 @@ This file acts as a directory map for the entire static website. **Whenever a ne
 └── blog/                       (Blog section)
     ├── index.html              (Blog post list/index page)
     ├── post-template.html      (Template for new blog posts)
+    ├── opus-5-5-prompt-upgrade.html (Opus 5.5: Why Your Old Prompts Need an Upgrade - September 25, 2026)
     ├── recursive-language-models-review.html (Recursive Language Models: A Simple Review - August 23, 2026)
     ├── claude-code-context-management.html (Claude Code Context and Compact Management Guide - June 20, 2026)
     ├── git-submodule-vs-subtree.html (Git Submodule vs. Git Subtree - June 3, 2026)

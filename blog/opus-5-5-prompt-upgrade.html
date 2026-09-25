@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Opus 5.5: Why Your Old Prompts Need an Upgrade | Saeed Vayghani</title>
+    <meta name="description" content="What changed in Claude Opus 5.5, why prompts written for older models now hurt, how to clean them up with /claude-api prompt-audit, and how a challenge-me review workflow was upgraded.">
+    <meta name="keywords" content="Claude Opus 5.5, Claude Code, prompt audit, claude-api skill, prompt engineering, AI agents, challenge-me workflow, Mitra">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html">
+    <meta property="og:title" content="Opus 5.5: Why Your Old Prompts Need an Upgrade | Saeed Vayghani">
+    <meta property="og:description" content="What changed in Claude Opus 5.5, why prompts written for older models now hurt, how to clean them up with /claude-api prompt-audit, and how a challenge-me review workflow was upgraded.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html">
+    <meta name="twitter:title" content="Opus 5.5: Why Your Old Prompts Need an Upgrade | Saeed Vayghani">
+    <meta name="twitter:description" content="What changed in Claude Opus 5.5, why prompts written for older models now hurt, how to clean them up with /claude-api prompt-audit, and how a challenge-me review workflow was upgraded.">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">
+            &larr; Back to Blog
+        </a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <h1 class="post-title">Opus 5.5: Why Your Old Prompts Need an Upgrade</h1>
+                <time class="post-date">September 25, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Claude Code</span>
+                    <span class="pill-tag pill-media">LLMs</span>
+                    <span class="pill-tag pill-realestate">Prompt Engineering</span>
+                </div>
+            </div>
+
+            <!-- Table of Contents -->
+            <div class="toc-container card">
+                <h3>Table of Contents</h3>
+                <ol>
+                    <li><a href="#what-changed">1. What Changed in Opus 5.5</a></li>
+                    <li><a href="#why-care">2. Why Your Old Prompts Need Attention</a></li>
+                    <li><a href="#what-to-change">3. What to Change in Your Prompts</a></li>
+                    <li><a href="#prompt-audit">4. Upgrading Prompts with /claude-api prompt-audit</a></li>
+                    <li><a href="#why-challenge-me">5. Why a Challenge-Me Workflow Matters</a></li>
+                    <li><a href="#how-upgraded">6. How Challenge-Me Was Upgraded</a></li>
+                    <li><a href="#full-workflow">7. The Full Challenge-Me Workflow</a></li>
+                    <li><a href="#read-more">8. Read More</a></li>
+                </ol>
+            </div>
+
+            <p>
+                A new model is not only a faster or smarter version of the old one. It also reads your prompts differently. A line that helped an older model can make a newer model worse. This post explains what matters in Claude Opus 5.5, how to find the old lines in your prompts with one command, and how I used both to upgrade a real agent workflow.
+            </p>
+
+            <!-- Section 1 -->
+            <h2 id="what-changed">1. What Changed in Opus 5.5</h2>
+            <p>
+                Opus 5.5 is different from older models in three ways:
+            </p>
+            <ul>
+                <li><strong>It works longer on its own.</strong> It can carry a big change, step by step, until the tests pass. It is best at long, multi-step work.</li>
+                <li><strong>It always thinks before it replies.</strong> You cannot turn thinking off. The model decides how much to think. You control this with the <strong>effort</strong> setting, not with words in the prompt.</li>
+                <li><strong>It reports clearly.</strong> At the end of a run, its summary says what it did, what it found, and what it needs from you.</li>
+            </ul>
+            <p>
+                It also follows instructions more closely and more literally than older models. This is good when your instructions are right. It is bad when your instructions were written to fix problems that the new model does not have.
+            </p>
+
+            <!-- Section 2 -->
+            <h2 id="why-care">2. Why Your Old Prompts Need Attention</h2>
+            <p>
+                Most prompts, skills, and <code>CLAUDE.md</code> files grow over time. Someone adds "think carefully" because an old model rushed. Someone adds "ALWAYS" in capital letters because an old model ignored a rule. These lines worked then. On Opus 5.5 they often cause the opposite problem.
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Old line</th>
+                        <th>Why it was added</th>
+                        <th>What it does on Opus 5.5</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>"Think hard" / "think step by step"</td>
+                        <td>Old models did not always think</td>
+                        <td>Nothing useful. The model always thinks. Use <code>effort</code> instead.</td>
+                    </tr>
+                    <tr>
+                        <td>"Find at least one issue in every file"</td>
+                        <td>Old reviewers said "looks good" too fast</td>
+                        <td>The model <strong>invents</strong> problems to fill the quota.</td>
+                    </tr>
+                    <tr>
+                        <td>"Check ALL of the following" in capitals</td>
+                        <td>Old models skipped rules</td>
+                        <td>Over-applies the rule, even where it does not fit.</td>
+                    </tr>
+                    <tr>
+                        <td>"Do not stall"</td>
+                        <td>Old models stopped too early</td>
+                        <td>Can push the model to stop or escalate too early.</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                The lesson is simple: <strong>a prompt is written for one model.</strong> When the model changes, you must read your prompts again.
+            </p>
+
+            <!-- Section 3 -->
+            <h2 id="what-to-change">3. What to Change in Your Prompts</h2>
+            <p>
+                Anthropic's guide for Opus 5.5 gives a short list of changes. These are the ones that matter most for agent work:
+            </p>
+            <ul>
+                <li><strong>Say what "done" means.</strong> Give the whole task in one message, the finish line, and when to stop and ask.</li>
+                <li><strong>Delete "think hard" lines.</strong> To make it think less, lower the effort first.</li>
+                <li><strong>Say when to stop.</strong> Opus 5.5 sometimes stops only to report progress or to offer choices. Tell it the few real reasons to stop, for example before a destructive action.</li>
+                <li><strong>Split big work across subagents.</strong> For audits, migrations, and large reviews, give each part to its own subagent, and check each subagent's evidence.</li>
+                <li><strong>Keep the task list in a file.</strong> In a long run, old turns get summarized. A file stays.</li>
+                <li><strong>Ask it to mark what it could not confirm.</strong> "Mark anything you couldn't confirm, and say where you looked."</li>
+                <li><strong>Read "what it needs from you" first.</strong> Ask for a summary that starts with open decisions.</li>
+            </ul>
+            <p>
+                Here is an example of a good task prompt for Opus 5.5:
+            </p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-markdown">Migrate the payment endpoints from the old client to the new one.
+Done means: every endpoint uses the new client, the old client is
+deleted, and the test suite passes.
+Stop and ask me only if a test fails for a reason you can't explain.</code></pre>
+            </div>
+            <p>
+                And a stop rule you can put in <code>CLAUDE.md</code>:
+            </p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-markdown">When a step doesn't need my input, keep going. Put status notes in the
+same message as your next action.
+Stop and ask only when you can't continue without me, or before anything
+destructive: deleting data, force-pushing, or changing anything outside
+this repository.</code></pre>
+            </div>
+
+            <!-- Section 4 -->
+            <h2 id="prompt-audit">4. Upgrading Prompts with /claude-api prompt-audit</h2>
+            <p>
+                Reading every prompt by hand is slow, and it is easy to miss things. Claude Code ships a built-in <code>claude-api</code> skill, and it has a command made for this job: <code>prompt-audit</code>. It looks for old prompt text ("cruft") that was written for older models and now hurts newer ones.
+            </p>
+
+            <h3>How to run it</h3>
+            <p>
+                Run the command alone to audit the whole working directory. Or add the files and the target model in plain words:
+            </p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-bash"># Audit everything that reaches the model in this repo
+/claude-api prompt-audit
+
+# Or name the scope and the target model
+/claude-api prompt-audit .mitra/agents/architect/workflows/challenge-me.md for Opus 5.5</code></pre>
+            </div>
+            <p>
+                The audit does not stop to ask you questions. If you do not name the scope or the model, it chooses them from the repository and writes its choices at the top of the report. If a choice is wrong, run it again with a narrower request.
+            </p>
+
+            <h3>What it does, step by step</h3>
+            <ol>
+                <li><strong>Scope and target model.</strong> Which files to check, and for which model.</li>
+                <li><strong>Inventory.</strong> It finds all text that reaches the model: system prompts, skill files, <code>CLAUDE.md</code>, tool descriptions, and the code that builds requests.</li>
+                <li><strong>Provenance.</strong> It uses <code>git blame</code> to see why a line was added, and for which model.</li>
+                <li><strong>Scan.</strong> It compares each line with known old patterns in four groups: dated prompt text (pressure words, "think step by step", over-detailed scripts), brittle skill files, tool descriptions, and request settings.</li>
+                <li><strong>Report.</strong> Each finding gets a location (<code>file:line</code>), the pattern, the reason, a confidence level, and an action.</li>
+                <li><strong>Proposed diff.</strong> Only medium- and high-confidence findings get an edit. Low-confidence findings are only reported.</li>
+            </ol>
+
+            <h3>What it will not touch</h3>
+            <p>
+                A good audit is not a "make it shorter" tool. The skill keeps a list of things it must <strong>not</strong> delete: context that only you know (your product, your users, your quality bar), exact scripts for dangerous steps, tool contracts, and rules against failures that still happen. And if the prompt is clean, the diff is empty. Nothing is changed just to show a result.
+            </p>
+
+            <h3>After the audit</h3>
+            <p>
+                Treat each removed line as a guess, not a proven fix. Try the prompt on a small real task before and after. If a cut makes things worse, add the rule back in a short, simple form. And run the audit again at every new model release, because a prompt is written for one model.
+            </p>
+
+            <!-- Section 5 -->
+            <h2 id="why-challenge-me">5. Why a Challenge-Me Workflow Matters</h2>
+            <p>
+                When you write a design, an ADR, or a plan, you are the worst person to review it. You know what you meant, so you read what you meant, not what you wrote.
+            </p>
+            <p>
+                <code>challenge-me</code> is a review workflow from my <a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra</a> agent framework. It runs one review session with two voices:
+            </p>
+            <ul>
+                <li><strong>Jamshid (Architect)</strong> presents the material and defends it.</li>
+                <li><strong>Kaveh (Engineer)</strong> reads it and challenges it: missing edge cases, contradictions with the code, unclear terms, security gaps.</li>
+            </ul>
+            <p>
+                They debate each point until they agree. They fix the files as they go. If they cannot agree after three rounds, they ask you, with clear options. You get a design that has already been attacked from the other side, before a real teammate reads it.
+            </p>
+            <p>
+                This kind of session is long, and it changes files. That is exactly where Opus 5.5 is strong, but only when the prompt gives it a clear finish line, clear stop rules, and a way to track progress. The old version of the workflow gave none of these.
+            </p>
+
+            <!-- Section 6 -->
+            <h2 id="how-upgraded">6. How Challenge-Me Was Upgraded</h2>
+            <p>
+                The upgrade had two rounds: first, apply the lessons from the Opus 5.5 guide. Second, run <code>/claude-api prompt-audit</code> on the result.
+            </p>
+
+            <h3>Round 1: the lessons from Opus 5.5</h3>
+            <p>
+                Each lesson was added in one place only, so the workflow does not repeat itself:
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Lesson</th>
+                        <th>Where it went</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>Say what "done" means</td>
+                        <td>Session Start points to the Session End criteria: "Do not stop before it."</td>
+                    </tr>
+                    <tr>
+                        <td>Say when to stop</td>
+                        <td>The Escalation Protocol is now the <strong>only</strong> list of stops: a deadlock, or a destructive action.</td>
+                    </tr>
+                    <tr>
+                        <td>Keep the task list in a file</td>
+                        <td>A <strong>ledger</strong> inside the summary file that already existed. No new file.</td>
+                    </tr>
+                    <tr>
+                        <td>Split big work across subagents</td>
+                        <td>Kaveh's Read step. Kaveh checks each subagent's evidence himself.</td>
+                    </tr>
+                    <tr>
+                        <td>Show how it fails</td>
+                        <td>A new line in the objection format: a concrete input or sequence that breaks.</td>
+                    </tr>
+                    <tr>
+                        <td>Mark what you could not check</td>
+                        <td>Engagement rule 3: mark it <strong>UNVERIFIED</strong> and say where you looked.</td>
+                    </tr>
+                    <tr>
+                        <td>Settled answers stay settled</td>
+                        <td>An agreed item opens again only when new evidence contradicts it.</td>
+                    </tr>
+                    <tr>
+                        <td>Read "needs from you" first</td>
+                        <td>Summary order: Needs the user &rarr; Changed &rarr; Decided &rarr; Reviewed.</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h3>Round 2: what the audit found</h3>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Finding</th>
+                        <th>Confidence</th>
+                        <th>Result</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>"Kaveh must find at least one issue per artifact". A quota makes the model invent objections.</td>
+                        <td>Medium</td>
+                        <td><strong>Fixed:</strong> a clean artifact is a valid result, with evidence.</td>
+                    </tr>
+                    <tr>
+                        <td>Tool names like <code>view_file</code> and <code>grep_search</code> that do not exist in Claude Code.</td>
+                        <td>Medium</td>
+                        <td><strong>Fixed:</strong> names removed.</td>
+                    </tr>
+                    <tr>
+                        <td>The deadlock rule was in two places, with two different units ("rounds" and "exchanges").</td>
+                        <td>Medium</td>
+                        <td><strong>Fixed:</strong> one rule, in one place.</td>
+                    </tr>
+                    <tr>
+                        <td>"Don't accumulate a to-do list" conflicted with the new ledger.</td>
+                        <td>Medium</td>
+                        <td><strong>Fixed:</strong> "Do not defer an agreed fix."</td>
+                    </tr>
+                    <tr>
+                        <td>A file-name rule in capital letters, with a long incident story.</td>
+                        <td>Medium</td>
+                        <td><strong>Fixed:</strong> a plain rule with its reason.</td>
+                    </tr>
+                    <tr>
+                        <td>"Challenge ALL of the following" in capital letters.</td>
+                        <td>Medium</td>
+                        <td><strong>Fixed:</strong> "checks each category below that the materials contain".</td>
+                    </tr>
+                    <tr>
+                        <td>"Relentless review" and "Do not stall" may push a harsh tone or an early escalation.</td>
+                        <td>Low</td>
+                        <td>Reported only.</td>
+                    </tr>
+                </tbody>
+            </table>
+            <p>
+                Two of these findings came from round 1 itself. The new ledger created the to-do list conflict, and the duplicate deadlock rule was missed. This is a good reason to run the audit <strong>after</strong> your own edits, not only before them.
+            </p>
+
+            <h3>The biggest finding: the workflow never loaded</h3>
+            <p>
+                The most important problem was not in the workflow file. It was in the command that loads it. The <code>*challenge-me</code> handler ran its loader from a folder (<code>./.agent/...</code>) that did not exist. The command failed, and the model quietly used its fallback: it made up a review on its own. <strong>It never read <code>challenge-me.md</code>.</strong> None of the rules in the file were in use.
+            </p>
+            <p>
+                The fix was one path (<code>./.claude/...</code>) in two command files. The lesson is bigger: before you tune a prompt, check that the model actually receives it.
+            </p>
+            <p>
+                One thing is still open: the new rules were checked by reading the files and running the loader, but not yet in a full live session. That test comes next.
+            </p>
+
+            <!-- Section 7 -->
+            <h2 id="full-workflow">7. The Full Challenge-Me Workflow</h2>
+            <p>
+                Here is the upgraded workflow in full. You can copy it and change the names, paths, and categories to fit your own project.
+            </p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-markdown">---
+name: challenge-me
+description: &gt;
+  Dual-agent review session: Jamshid (Architect) hands materials to Kaveh (Engineer)
+  for a relentless adversarial review. They debate, challenge, and refine until they
+  reach agreement — or escalate unresolvable conflicts to the user.
+---
+
+This workflow simulates a **live adversarial review** between two Mitra agents:
+
+| Voice | Agent | Bias |
+| :--- | :--- | :--- |
+| 🏛️ **Jamshid** | Architect | Structure, scalability, long-term trade-offs |
+| ⚡ **Kaveh** | Engineer | Implementability, correctness, runtime safety |
+
+You (the LLM) **play both roles in alternating turns**. Each turn must be
+clearly prefixed with the agent's icon and name so the user can follow the
+dialogue.
+
+---
+
+## 🎯 Objectives
+
+1. **Relentless review** — Kaveh reads every material Jamshid presents (docs,
+   diagrams, ADRs, RFCs, code, schemas, configs) and challenges assumptions,
+   gaps, contradictions, and missing edge cases.
+2. **Mutual convergence** — They debate back-and-forth until they reach explicit
+   agreement on every open question.
+3. **Run without stopping** — Stop for the user only for the triggers in the
+   [User Escalation Protocol](#-user-escalation-protocol). **Do not stall — escalate promptly.**
+
+---
+
+## 🚀 Session Start Protocol
+
+When this workflow is activated:
+
+1. **Jamshid opens.** Identify the materials under review (the user will have
+   pointed to files, directories, or a topic). List every artifact you will
+   cover: docs, ADRs, diagrams, code files, schemas, etc.
+2. **Open the ledger.** Write that list as a checklist in the session summary
+   file (path and name in [Session End](#-session-end)). Add each objection as a
+   line with its status (open / agreed / rebutted / user-decided). Update the
+   ledger after every turn. When a new item appears (from the review or from the
+   user during the session), add it. A long session gets its old turns
+   summarized, but the ledger stays, so read it (not the scrollback) to see
+   what is done and what is left.
+3. **Kaveh acknowledges.** Confirm the scope and declare the first item to
+   inspect. The finish line is the Session End criteria. Do not stop before it.
+4. Begin the **Review Loop** (below).
+
+---
+
+## 🔄 The Review Loop
+
+Repeat until all materials are covered and all open items are resolved:
+
+### Turn: ⚡ Kaveh (Challenger)
+
+1. **Read** the next artifact deeply.
+   When the scope is large (many artifacts, or an audit across a codebase),
+   give each artifact to its own subagent. Check the evidence of each subagent
+   report yourself before you raise it as an objection.
+2. **Challenge** — raise specific, numbered objections. Each objection must:
+   - Quote the exact line or section being challenged (file and line).
+   - Explain *why* it's a problem (ambiguity, incorrectness, missing edge
+     case, contradiction with code, domain mismatch, scalability risk, etc.).
+   - Show how it fails: a concrete input, state, or sequence that breaks.
+   - Propose a concrete fix or alternative.
+3. **Cross-reference**:
+   - Check against `CONTEXT.md` / `CONTEXT-MAP.md` for glossary mismatches.
+   - Check against `src/` for code contradictions.
+   - Check against existing ADRs for decision conflicts.
+
+### Turn: 🏛️ Jamshid (Defender)
+
+1. **Respond** to each numbered objection:
+   - **Accept** — agree and describe the fix.
+   - **Rebut** — explain why the current design is correct, citing evidence.
+   - **Propose compromise** — offer a middle ground with rationale.
+2. If accepting, **apply the fix inline** (update the artifact file immediately).
+
+### Convergence Check
+
+After each Jamshid response, check:
+- ✅ **Agreed** — Both agents explicitly agree. Mark the item resolved and move on.
+  A resolved item is closed. Open it again only when new evidence contradicts it.
+- 🔁 **Still debating** — Continue the exchange on the same point.
+- 🚨 **Deadlocked** — Escalate (see the User Escalation Protocol).
+
+---
+
+## 🚨 User Escalation Protocol
+
+These are the **only** reasons to stop and ask the user:
+
+- **Deadlock** — a conflict is not resolved after 3+ exchanges on the same point.
+- **Destructive action** — an agreed fix would delete data or files, rewrite
+  history, or change anything outside this repository. Ask before you apply it.
+
+For all other items, continue. Do not stop to report progress, to ask
+"continue?", or to offer choices that do not block the work. Put status notes
+in the same turn as the next action.
+
+For a deadlock:
+
+1. **Summarize** the disagreement in 2–3 sentences: what Jamshid argues, what
+   Kaveh argues, and why neither will yield.
+2. **Present options** to the user as one question with:
+   - Jamshid's position as option A.
+   - Kaveh's position as option B.
+   - A compromise (if one exists) as option C.
+3. **Apply** the user's decision immediately and note it as a binding verdict.
+4. Resume the Review Loop.
+
+---
+
+## 📋 What Gets Reviewed
+
+Kaveh checks each category below that the materials contain:
+
+| Category | What to check |
+| :--- | :--- |
+| **Architecture** | Component boundaries, coupling, cohesion, dependency direction |
+| **Data models** | Schema correctness, normalization, index strategy, migration path |
+| **APIs &amp; contracts** | Endpoint design, error handling, versioning, backward compatibility |
+| **ADRs** | Are the 3 conditions met? (hard to reverse, surprising, real trade-off) |
+| **Diagrams** | Do they match the code? Are flows complete? Missing failure paths? |
+| **RFCs / Proposals** | Feasibility, hidden complexity, missing alternatives |
+| **Code** | Does it match the documented design? Dead code, race conditions, leaks |
+| **Domain language** | Consistency with `CONTEXT.md`, overloaded terms, ambiguous naming |
+| **Security** | Auth, authz, input validation, secrets handling, blast radius |
+| **Operability** | Logging, monitoring, alerting, graceful degradation, rollback |
+
+---
+
+## ⚡ Engagement Rules
+
+1. **Be specific, not vague.** "This might be a problem" is banned. Every
+   objection uses the format in Kaveh's **Challenge** step.
+2. **No rubber-stamping.** A clean artifact is a valid result. Say what you
+   checked and give the evidence. Do not raise an objection you cannot support.
+3. **Code-first verification.** Before making a claim about behavior, check the
+   actual source code. Don't guess. If you cannot check a claim, mark it
+   **UNVERIFIED** and say where you looked.
+4. **Update artifacts inline.** When both agree on a fix, apply it to the file
+   immediately. Do not defer an agreed fix.
+5. **Preserve existing comments and docstrings** unrelated to the changes.
+6. **Glossary discipline.** If a term is resolved or refined during debate,
+   update `CONTEXT.md` immediately. Follow the format in
+   [.mitra/templates/CONTEXT-FORMAT.md](../../../templates/CONTEXT-FORMAT.md).
+7. **ADR discipline.** Only create an ADR when all three conditions are met:
+   hard to reverse, surprising without context, real trade-off. Follow the
+   format in [.mitra/templates/ADR-FORMAT.md](../../../templates/ADR-FORMAT.md).
+
+---
+
+## 🧠 Domain Awareness &amp; File Structure
+
+Look for existing documentation in these directories. Only create files lazily
+(when you have content to write).
+
+- **Single-Context Projects**:
+  - Domain glossary: `artifacts/{project_id}/docs/CONTEXT.md`
+  - ADRs: `artifacts/{project_id}/docs/adr/`
+- **Multi-Context Projects**:
+  - Context map: `artifacts/{project_id}/docs/CONTEXT-MAP.md`
+  - System-wide ADRs: `artifacts/{project_id}/docs/adr/`
+  - Sub-context glossary: `src/{context_directory}/CONTEXT.md`
+
+---
+
+## ✅ Session End
+
+The session ends when:
+1. Every artifact in scope has been reviewed.
+2. Every objection has been resolved (accepted, rebutted, or user-decided).
+3. Both agents turn the ledger into a **joint summary**, with the sections in
+   this order:
+   1. **Needs the user** — deferred items, open decisions, and UNVERIFIED claims.
+      Put it first, because the user reads it first.
+   2. **Changed** — what was changed, and in which files.
+   3. **Decided** — the decisions made, and the user verdicts.
+   4. **Reviewed** — the scope checklist, all items ticked.
+
+The ledger and the summary are the same file, in `artifacts/{project_id}/architect/`, with the
+standard `{YYYY-MM-DD}-challenge-session-summary-{topic-slug}.md` naming.
+
+The topic slug is required. A date alone is not unique, so a second session on
+the same day would silently overwrite the first. The slug is two to four words
+that name what was reviewed, e.g. `2026-09-23-challenge-session-summary-testing-toolkit.md`.
+If that file already exists, choose a different slug.</code></pre>
+            </div>
+
+            <!-- Section 8 -->
+            <h2 id="read-more">8. Read More</h2>
+            <p>
+                <code>challenge-me</code> is one of many workflows in Mitra. Mitra is a set of agent personas (Analyst, Architect, Engineer, Designer, and more), each with its own skills and review workflows, built to run inside Claude Code and similar tools. To read more about these workflows and similar persona skills, visit the repository:
+            </p>
+            <p>
+                <a href="https://github.com/saeed-vayghan/mitra" target="_blank">github.com/saeed-vayghan/mitra</a>
+            </p>
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-markdown.min.js"></script>
+</body>
+
+</html>
