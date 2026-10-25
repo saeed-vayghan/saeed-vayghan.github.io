@@ -8,6 +8,190 @@
     <atom:link href="https://saeed-vayghan.github.io/rss.xml" rel="self" type="application/rss+xml" />
 
     <item>
+        <title>How to Review Code When AI Writes Most of It</title>
+        <link>https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html</link>
+        <guid>https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html</guid>
+        <pubDate>Sun, 18 Oct 2026 00:00:00 +0000</pubDate>
+        <description>A simple, team-first approach to code review for AI-written code: start from the spec, match review depth to risk, ask for proof, and ship behind a gate.</description>
+        <content:encoded><![CDATA[<div class="post-header">
+                <h1 class="post-title">How to Review Code When AI Writes Most of It</h1>
+                <time class="post-date">October 18, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Code Review</span>
+                    <span class="pill-tag pill-media">Spec Driven</span>
+                    <span class="pill-tag pill-realestate">Best Practices</span>
+                </div>
+            </div>
+
+            <!-- Table of Contents -->
+            <div class="toc-container card">
+                <h3>Table of Contents</h3>
+                <ol>
+                    <li><a href="#big-idea">1. The Big Idea</a></li>
+                    <li><a href="#spec-first">2. Start with the Spec, Not the Code</a></li>
+                    <li><a href="#risk">3. Match Review Depth to Risk</a></li>
+                    <li><a href="#proof">4. Ask for Proof, Not Just Code</a></li>
+                    <li><a href="#small">5. Keep Changes Small</a></li>
+                    <li><a href="#tools">6. Let Tools Handle the Small Stuff</a></li>
+                    <li><a href="#ai-reviewer">7. Use AI as a Second Reviewer</a></li>
+                    <li><a href="#gate">8. Ship Behind a Gate</a></li>
+                    <li><a href="#launch-ready">9. Merge-Ready Is Not Launch-Ready</a></li>
+                    <li><a href="#team">10. Make It a Team Agreement</a></li>
+                    <li><a href="#learn">11. Learn from What Happens</a></li>
+                    <li><a href="#checklist">12. Quick Checklist</a></li>
+                    <li><a href="#read-more">13. Read More</a></li>
+                </ol>
+            </div>
+
+            <p>
+                You cannot read every line anymore. You also cannot ship code nobody has checked. The answer is to decide how much to review, and to agree on that as a team. This post gives a simple way to do that.
+            </p>
+
+            <h2 id="big-idea">1. The Big Idea</h2>
+            <p>
+                Code review is not "read everything" or "read nothing". It is a dial. How far you turn it depends on how much damage a change can do.
+            </p>
+
+            <h2 id="spec-first">2. Start with the Spec, Not the Code</h2>
+            <p>
+                The best moment for a human review is before any code exists.
+            </p>
+            <ul>
+                <li>Write down what we want to build, why, and how we will know it works.</li>
+                <li>Review the spec and the plan together. A wrong plan gives wrong code, and that code can still pass its own tests.</li>
+                <li>Once the team agrees on the spec, the code review becomes a simple question: does the code do what the spec says?</li>
+            </ul>
+            <p>
+                This is the core of Spec Driven Development. If you want the full picture, read <a href="./spec-driven-development-part-1.html">Part 1: The Three Problems</a> and <a href="./spec-driven-development-part-2.html">Part 2: The Framework</a>.
+            </p>
+
+            <h2 id="risk">3. Match Review Depth to Risk</h2>
+            <p>
+                Think of your codebase as a tree.
+            </p>
+            <ul>
+                <li><strong>Trunk code</strong> is shared by everything: auth, payments, core data, shared libraries. A bug here hurts the whole app. Read it closely.</li>
+                <li><strong>Leaf code</strong> stands alone: one screen, one endpoint, one small feature. A bug here stays small. A lighter review is fine.</li>
+            </ul>
+            <p>To decide, ask three questions:</p>
+            <ol>
+                <li>What must not change for the user?</li>
+                <li>How bad is it if this goes wrong?</li>
+                <li>Can we undo it quickly?</li>
+            </ol>
+            <p>
+                Changes you can undo easily need less review. Changes you cannot undo, like data migrations, emails, and payments, always need a careful one.
+            </p>
+
+            <h2 id="proof">4. Ask for Proof, Not Just Code</h2>
+            <p>
+                A pull request should show that the change works. Ask for:
+            </p>
+            <ul>
+                <li>Tests that would really fail if the feature broke</li>
+                <li>Logs from a real run</li>
+                <li>Screenshots or a short video for UI changes</li>
+                <li>A short note on how confident the author is, and what is still unsure</li>
+            </ul>
+            <p>
+                When the proof is good, you can read less code and still trust the result. Watch out for tests that only repeat the implementation. They always pass and tell you nothing.
+            </p>
+            <p>
+                Proof is also part of the bigger system around the model. See <a href="./harness-engineering.html">Harness Engineering</a> for how constraints and feedback loops make AI output reliable.
+            </p>
+
+            <h2 id="small">5. Keep Changes Small</h2>
+            <p>
+                Small pull requests are easier to judge, faster to review, and simpler to roll back. A huge diff makes every review shallow. If a change is big, split it.
+            </p>
+
+            <h2 id="tools">6. Let Tools Handle the Small Stuff</h2>
+            <p>
+                Style, formatting, types, and common bugs should be caught by linters, type checkers, and CI. People should spend their time on design, logic, and risk. Do not argue about nits that a tool can fix.
+            </p>
+
+            <h2 id="ai-reviewer">7. Use AI as a Second Reviewer</h2>
+            <ul>
+                <li>Use a fresh reviewer with no knowledge of how the code was written. An author remembers its own reasoning and tends to defend it. This is the same idea as subagent isolation in <a href="./claude-code-best-practices.html">Claude Code Best Practices</a>.</li>
+                <li>Ask the reviewer to be critical, not polite. <a href="./opus-5-5-prompt-upgrade.html">Opus 5.5: Why Your Old Prompts Need an Upgrade</a> shows a real challenge-me review workflow.</li>
+                <li>Treat it as an extra pair of eyes. It does not replace the human owner.</li>
+                <li>Keep the PR description short. A summary longer than the change is a warning sign.</li>
+            </ul>
+
+            <h2 id="gate">8. Ship Behind a Gate</h2>
+            <p>
+                Put new features behind a flag, even a simple on/off switch.
+            </p>
+            <ul>
+                <li>You can release to a few users first.</li>
+                <li>You can turn it off without a new deploy.</li>
+                <li>Remember to remove the flag when the feature is stable. Old flags become hidden debt.</li>
+            </ul>
+            <p>
+                Before the rollout, decide what you will watch (errors, speed, key metrics) and what result means "roll back".
+            </p>
+
+            <h2 id="launch-ready">9. Merge-Ready Is Not Launch-Ready</h2>
+            <p>
+                Getting code to work is about 80% of the job. The last 20% takes just as long:
+            </p>
+            <ul>
+                <li>Check against the spec</li>
+                <li>Review security, dependencies, and data safety. For agent skills and tools, <a href="./skillspector.html">SkillSpector</a> can help find risky behavior.</li>
+                <li>Check performance and cost</li>
+                <li>Clean up and polish the details</li>
+            </ul>
+            <p>
+                This part needs human care and taste.
+            </p>
+
+            <h2 id="team">10. Make It a Team Agreement</h2>
+            <p>
+                None of this works if it lives in one person's head. Write it down:
+            </p>
+            <ul>
+                <li>Which parts of the codebase are trunk, and who must approve changes there (for example, with CODEOWNERS)</li>
+                <li>What every PR must include: spec link, tests, proof, rollback plan</li>
+                <li>When a feature flag is required</li>
+                <li>Who owns each change after it ships</li>
+            </ul>
+            <p>
+                Whoever opens the PR must be able to explain the change in their own words. If they cannot, it is not ready, no matter who or what wrote it. Keeping these rules in the repo is what <a href="./spec-driven-development-part-2.html#engineering-memory">Building an Engineering Memory</a> is about.
+            </p>
+
+            <h2 id="learn">11. Learn from What Happens</h2>
+            <p>
+                Track bugs and rollbacks, and note where they came from. If AI-written changes in some area stay safe, you can review them more lightly. If they do not, review them more closely. Let evidence set the dial, not gut feeling.
+            </p>
+
+            <h2 id="checklist">12. Quick Checklist</h2>
+            <ul>
+                <li>Spec reviewed and agreed before coding</li>
+                <li>Risk level of the change is clear (trunk or leaf)</li>
+                <li>Change is small and focused</li>
+                <li>Proof included: tests, logs, screenshots</li>
+                <li>Linters and CI pass</li>
+                <li>Independent review done (human, AI, or both)</li>
+                <li>Behind a flag, with a rollback plan</li>
+                <li>Security and data changes checked</li>
+                <li>An owner can explain the change</li>
+            </ul>
+
+            <p>
+                The goal has not changed: ship good software safely. AI makes writing code fast, so the work moves to the human side. Agree on what to build, check the risk, ask for proof, and take ownership of what goes out.
+            </p>
+
+            <h2 id="read-more">13. Read More</h2>
+            <ul>
+                <li><a href="./spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
+                <li><a href="./spec-driven-development-part-2.html#code-review">Why Spec Driven Development, Part 2: Code and PR Review of AI Outputs</a></li>
+                <li><a href="./harness-engineering.html">Harness Engineering</a></li>
+                <li><a href="./claude-code-best-practices.html">Claude Code Best Practices</a></li>
+                <li><a href="./skillspector.html">Securing Your AI Agent Workflows with SkillSpector</a></li>
+                <li><a href="./opus-5-5-prompt-upgrade.html">Opus 5.5: Why Your Old Prompts Need an Upgrade</a></li>
+            </ul>]]></content:encoded>
+    </item>
+    <item>
         <title>Opus 5.5: Why Your Old Prompts Need an Upgrade</title>
         <link>https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html</link>
         <guid>https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html</guid>
