@@ -8,6 +8,788 @@
     <atom:link href="https://saeed-vayghan.github.io/rss.xml" rel="self" type="application/rss+xml" />
 
     <item>
+        <title>Debounce, Throttle, Rate Limit and Friends: 18 Flow-Control Patterns in Simple English</title>
+        <link>https://saeed-vayghan.github.io/blog/flow-control-patterns.html</link>
+        <guid>https://saeed-vayghan.github.io/blog/flow-control-patterns.html</guid>
+        <pubDate>Fri, 23 Oct 2026 00:00:00 +0000</pubDate>
+        <description>Debounce, throttle, rate limiting and 15 related patterns, from batching to circuit breakers, explained in simple English with a simple diagram for each.</description>
+        <content:encoded><![CDATA[<div class="post-header">
+                <h1 class="post-title">Debounce, Throttle, Rate Limit and Friends: 18 Flow-Control Patterns in Simple English</h1>
+                <time class="post-date">October 23, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">System Design</span>
+                    <span class="pill-tag pill-media">Performance</span>
+                    <span class="pill-tag pill-realestate">Reliability</span>
+                </div>
+            </div>
+            <p>
+                Software often gets more work than it should do right now. Too many clicks, too many requests, a slow service, a sudden spike. There is a small set of patterns for this. Each one answers a simple question: <strong>how much work should run, and when?</strong>
+            </p>
+            <h2 id="index">Index</h2>
+            <p>18 patterns in 4 groups. Click any pattern to jump to it.</p>
+            <div class="table-container">
+                <table class="index-table">
+                    <thead>
+                        <tr><th>#</th><th>Pattern</th><th>The idea in one line</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="index-group"><td colspan="3"><a href="#fast-events">1. Too Many Events</a></td></tr>
+                        <tr><td>01</td><td><a href="#debounce">Debounce</a></td><td>Wait until things go quiet.</td></tr>
+                        <tr><td>02</td><td><a href="#throttle">Throttle</a></td><td>At most once every X.</td></tr>
+                        <tr><td>03</td><td><a href="#batch">Batching</a></td><td>Collect, then send together.</td></tr>
+                        <tr><td>04</td><td><a href="#sample">Sampling</a></td><td>Keep only some of the events.</td></tr>
+                        <tr><td>05</td><td><a href="#coalesce">Coalescing</a></td><td>Same question? Ask once.</td></tr>
+                        <tr><td>06</td><td><a href="#dedup">Deduplication</a></td><td>Seen it before? Ignore it.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="#limits">2. Too Many Requests</a></td></tr>
+                        <tr><td>07</td><td><a href="#rate">Rate Limiter</a></td><td>You get N per time window.</td></tr>
+                        <tr><td>08</td><td><a href="#quota">Quota</a></td><td>A long-term budget.</td></tr>
+                        <tr><td>09</td><td><a href="#conc">Concurrency Limit</a></td><td>Only N at the same time.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="#pressure">3. System Under Pressure</a></td></tr>
+                        <tr><td>10</td><td><a href="#buffer">Buffering</a></td><td>Hold it until the other side is ready.</td></tr>
+                        <tr><td>11</td><td><a href="#queue">Queueing</a></td><td>Get in line.</td></tr>
+                        <tr><td>12</td><td><a href="#back">Backpressure</a></td><td>Tell the sender to slow down.</td></tr>
+                        <tr><td>13</td><td><a href="#shed">Load Shedding</a></td><td>Drop the least important work first.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="#failure">4. When Things Fail</a></td></tr>
+                        <tr><td>14</td><td><a href="#timeout">Timeout</a></td><td>Do not wait forever.</td></tr>
+                        <tr><td>15</td><td><a href="#retry">Retry with Backoff</a></td><td>Try again, but wait longer each time.</td></tr>
+                        <tr><td>16</td><td><a href="#jitter">Jitter</a></td><td>Add a little randomness.</td></tr>
+                        <tr><td>17</td><td><a href="#cb">Circuit Breaker</a></td><td>Stop calling a broken service for a while.</td></tr>
+                        <tr><td>18</td><td><a href="#fallback">Fallback</a></td><td>Have a plan B.</td></tr>
+                        <tr class="index-group"><td colspan="3">Extra: <a href="#cheat-sheet">Cheat Sheet</a> &middot; <a href="#together">How They Work Together</a></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Each pattern has a one-line idea, a short explanation, and a diagram. In the diagrams:
+            </p>
+            <div class="viz-legend">
+                <span class="lg-ev">incoming event</span>
+                <span class="lg-run">action runs</span>
+                <span class="lg-drop">skipped or failed</span>
+                <span class="lg-wait">waiting</span>
+            </div>
+            <div class="category-head" id="fast-events">
+                <span class="category-eyebrow">Group 1 of 4</span>
+                <h2>Too Many Events</h2>
+                <p>The user or the system fires events faster than you need to handle them. These patterns do less work.</p>
+                <p class="category-items">Debounce · Throttle · Batching · Sampling · Coalescing · Deduplication</p>
+            </div>
+            <section class="pattern" id="debounce">
+                <div class="pattern-head">
+                    <span class="pattern-num">01</span>
+                    <h3>Debounce</h3>
+                    <span class="pattern-idea">"Wait until things go quiet."</span>
+                </div>
+            <p>Every new event restarts a timer. The action runs only after events stop for a set time. If events may never stop (like auto-save while typing), also set a maximum wait, or it will never run.</p>
+            <p><strong>Use it for:</strong> Search-as-you-type, auto-save, window resize.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 180" role="img" aria-labelledby="d-debounce-t"><title id="d-debounce-t">Debounce timeline: bursts of events, one run after each pause</title><line x1="110" y1="50" x2="624" y2="50" class="lane"/><text x="16" y="54" text-anchor="start" class="t-strong">events</text><line x1="110" y1="90" x2="624" y2="90" class="lane"/><text x="16" y="94" text-anchor="start" class="t-strong">timer</text><line x1="110" y1="130" x2="624" y2="130" class="lane"/><text x="16" y="134" text-anchor="start" class="t-strong">runs</text><circle cx="140" cy="50" r="6" class="ev"/><rect x="140" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="165" cy="50" r="6" class="ev"/><rect x="165" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="190" cy="50" r="6" class="ev"/><rect x="190" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="215" cy="50" r="6" class="ev"/><rect x="215" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="400" cy="50" r="6" class="ev"/><rect x="400" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="425" cy="50" r="6" class="ev"/><rect x="425" y="84" width="70" height="12" rx="2" class="wait"/><line x1="285" y1="96" x2="285" y2="124" class="guide"/><circle cx="285" cy="130" r="8" class="run"/><line x1="495" y1="96" x2="495" y2="124" class="guide"/><circle cx="495" cy="130" r="8" class="run"/><text x="178" y="26" text-anchor="middle">timer resets on each event</text><text x="285" y="160" text-anchor="middle" class="t-accent">quiet → run</text><text x="495" y="160" text-anchor="middle" class="t-accent">quiet → run</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="throttle">
+                <div class="pattern-head">
+                    <span class="pattern-num">02</span>
+                    <h3>Throttle</h3>
+                    <span class="pattern-idea">"At most once every X."</span>
+                </div>
+            <p>The action runs at most once per time window. Events that arrive in between are skipped. Most tools also run once more at the end of a burst, so the last value (like the final scroll position) is not lost.</p>
+            <p><strong>Use it for:</strong> Scroll and mouse-move handlers, progress updates, game input.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 185" role="img" aria-labelledby="d-throttle-t"><title id="d-throttle-t">Throttle timeline: many events, one run per 100 ms window</title><rect x="130" y="32" width="120" height="116" rx="0" class="win"/><text x="190" y="24" text-anchor="middle">100 ms</text><rect x="250" y="32" width="120" height="116" rx="0" class="win"/><text x="310" y="24" text-anchor="middle">100 ms</text><rect x="370" y="32" width="120" height="116" rx="0" class="win"/><text x="430" y="24" text-anchor="middle">100 ms</text><rect x="490" y="32" width="120" height="116" rx="0" class="win"/><text x="550" y="24" text-anchor="middle">100 ms</text><line x1="110" y1="64" x2="624" y2="64" class="lane"/><text x="16" y="68" text-anchor="start" class="t-strong">events</text><line x1="110" y1="124" x2="624" y2="124" class="lane"/><text x="16" y="128" text-anchor="start" class="t-strong">runs</text><circle cx="140" cy="64" r="5" class="ev"/><line x1="140" y1="70" x2="140" y2="118" class="guide"/><circle cx="140" cy="124" r="8" class="run"/><circle cx="160" cy="64" r="5" class="ev-faint"/><circle cx="180" cy="64" r="5" class="ev-faint"/><circle cx="200" cy="64" r="5" class="ev-faint"/><circle cx="220" cy="64" r="5" class="ev-faint"/><circle cx="240" cy="64" r="5" class="ev-faint"/><circle cx="260" cy="64" r="5" class="ev"/><line x1="260" y1="70" x2="260" y2="118" class="guide"/><circle cx="260" cy="124" r="8" class="run"/><circle cx="280" cy="64" r="5" class="ev-faint"/><circle cx="300" cy="64" r="5" class="ev-faint"/><circle cx="320" cy="64" r="5" class="ev-faint"/><circle cx="340" cy="64" r="5" class="ev-faint"/><circle cx="360" cy="64" r="5" class="ev-faint"/><circle cx="380" cy="64" r="5" class="ev"/><line x1="380" y1="70" x2="380" y2="118" class="guide"/><circle cx="380" cy="124" r="8" class="run"/><circle cx="400" cy="64" r="5" class="ev-faint"/><circle cx="420" cy="64" r="5" class="ev-faint"/><circle cx="440" cy="64" r="5" class="ev-faint"/><circle cx="460" cy="64" r="5" class="ev-faint"/><circle cx="480" cy="64" r="5" class="ev-faint"/><circle cx="500" cy="64" r="5" class="ev"/><line x1="500" y1="70" x2="500" y2="118" class="guide"/><circle cx="500" cy="124" r="8" class="run"/><circle cx="520" cy="64" r="5" class="ev-faint"/><circle cx="540" cy="64" r="5" class="ev-faint"/><circle cx="560" cy="64" r="5" class="ev-faint"/><circle cx="580" cy="64" r="5" class="ev-faint"/><circle cx="600" cy="64" r="5" class="ev-faint"/><text x="370" y="172" text-anchor="middle">one run per window, the rest are skipped</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="batch">
+                <div class="pattern-head">
+                    <span class="pattern-num">03</span>
+                    <h3>Batching</h3>
+                    <span class="pattern-idea">"Collect, then send together."</span>
+                </div>
+            <p>Small items go into a buffer. When it is full, or a timer fires, all items go out in one call.</p>
+            <p><strong>Use it for:</strong> Sending logs and metrics, bulk database inserts, analytics events.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 160" role="img" aria-labelledby="d-batch-t"><title id="d-batch-t">Batching: small items fill a buffer, then go out as one call</title><defs><marker id="d-batch-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><circle cx="30" cy="90" r="7" class="ev"/><circle cx="55" cy="90" r="7" class="ev"/><circle cx="80" cy="90" r="7" class="ev"/><circle cx="105" cy="90" r="7" class="ev"/><circle cx="130" cy="90" r="7" class="ev"/><text x="80" y="60" text-anchor="middle">small items</text><line x1="150" y1="90" x2="196" y2="90" class="arrow" marker-end="url(#d-batch-a)"/><text x="310" y="52" text-anchor="middle" class="t-strong">batch buffer (size 5)</text><rect x="210" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="232.0" y="94.0" text-anchor="middle" class="t-strong">a</text><rect x="254" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="276.0" y="94.0" text-anchor="middle" class="t-strong">b</text><rect x="298" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="320.0" y="94.0" text-anchor="middle" class="t-strong">c</text><rect x="342" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="364.0" y="94.0" text-anchor="middle" class="t-strong">d</text><rect x="386" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="408.0" y="94.0" text-anchor="middle" class="t-strong">e</text><text x="320" y="135" text-anchor="middle">flush when full or every 1 s</text><line x1="440" y1="90" x2="512" y2="90" class="arrow" marker-end="url(#d-batch-a)"/><text x="476" y="80" text-anchor="middle" class="t-accent">1 call</text><rect x="520" y="70" width="100" height="40" rx="6" class="box"/><text x="570.0" y="94.0" text-anchor="middle" class="t-strong">server</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="sample">
+                <div class="pattern-head">
+                    <span class="pattern-num">04</span>
+                    <h3>Sampling</h3>
+                    <span class="pattern-idea">"Keep only some of the events."</span>
+                </div>
+            <p>Handle a small share of events and skip the rest. The share can be fixed (1 in N) or random.</p>
+            <p><strong>Use it for:</strong> Tracing, debug logs, analytics on very busy systems.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 172" role="img" aria-labelledby="d-sample-t"><title id="d-sample-t">Sampling: only every fourth event is kept</title><line x1="110" y1="55" x2="624" y2="55" class="lane"/><text x="16" y="59" text-anchor="start" class="t-strong">events</text><line x1="110" y1="120" x2="624" y2="120" class="lane"/><text x="16" y="124" text-anchor="start" class="t-strong">kept</text><circle cx="130" cy="55" r="6" class="ev"/><line x1="130" y1="62" x2="130" y2="112" class="guide"/><circle cx="130" cy="120" r="8" class="run"/><circle cx="162" cy="55" r="6" class="ev-faint"/><circle cx="194" cy="55" r="6" class="ev-faint"/><circle cx="226" cy="55" r="6" class="ev-faint"/><circle cx="258" cy="55" r="6" class="ev"/><line x1="258" y1="62" x2="258" y2="112" class="guide"/><circle cx="258" cy="120" r="8" class="run"/><circle cx="290" cy="55" r="6" class="ev-faint"/><circle cx="322" cy="55" r="6" class="ev-faint"/><circle cx="354" cy="55" r="6" class="ev-faint"/><circle cx="386" cy="55" r="6" class="ev"/><line x1="386" y1="62" x2="386" y2="112" class="guide"/><circle cx="386" cy="120" r="8" class="run"/><circle cx="418" cy="55" r="6" class="ev-faint"/><circle cx="450" cy="55" r="6" class="ev-faint"/><circle cx="482" cy="55" r="6" class="ev-faint"/><circle cx="514" cy="55" r="6" class="ev"/><line x1="514" y1="62" x2="514" y2="112" class="guide"/><circle cx="514" cy="120" r="8" class="run"/><circle cx="546" cy="55" r="6" class="ev-faint"/><circle cx="578" cy="55" r="6" class="ev-faint"/><circle cx="610" cy="55" r="6" class="ev-faint"/><text x="370" y="158" text-anchor="middle">keep 1 in 4, skip the rest</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="coalesce">
+                <div class="pattern-head">
+                    <span class="pattern-num">05</span>
+                    <h3>Coalescing</h3>
+                    <span class="pattern-idea">"Same question? Ask once."</span>
+                </div>
+            <p>When several callers ask for the same thing at the same time, make one real call and give every caller the same answer. This avoids a "thundering herd". It is not caching: it shares a call that is still running, while a cache stores finished answers.</p>
+            <p><strong>Use it for:</strong> Cache misses, popular API calls, loading the same file many times.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 205" role="img" aria-labelledby="d-coalesce-t"><title id="d-coalesce-t">Coalescing: three identical requests share one database query</title><defs><marker id="d-coalesce-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="25" width="130" height="36" rx="6" class="box"/><text x="85.0" y="47.0" text-anchor="middle" class="t-strong">user A</text><line x1="152" y1="43" x2="232" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><rect x="20" y="82" width="130" height="36" rx="6" class="box"/><text x="85.0" y="104.0" text-anchor="middle" class="t-strong">user B</text><line x1="152" y1="100" x2="232" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><rect x="20" y="139" width="130" height="36" rx="6" class="box"/><text x="85.0" y="161.0" text-anchor="middle" class="t-strong">user C</text><line x1="152" y1="157" x2="232" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><rect x="240" y="62" width="180" height="76" rx="6" class="box-accent"/><text x="330" y="84" text-anchor="middle" class="t-strong">in-flight map</text><line x1="252" y1="94" x2="408" y2="94" class="lane"/><text x="330" y="118" text-anchor="middle">k1 → 1 pending call</text><line x1="422" y1="100" x2="498" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><text x="460" y="90" text-anchor="middle" class="t-accent">1 query</text><rect x="505" y="80" width="115" height="40" rx="6" class="box"/><text x="562.5" y="104.0" text-anchor="middle" class="t-strong">database</text><text x="330" y="190" text-anchor="middle">all three get the same answer</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="dedup">
+                <div class="pattern-head">
+                    <span class="pattern-num">06</span>
+                    <h3>Deduplication</h3>
+                    <span class="pattern-idea">"Seen it before? Ignore it."</span>
+                </div>
+            <p>Give each request a unique key. Remember keys you have handled, and skip any key you have already seen. Keep keys for a limited time, or the list grows forever.</p>
+            <p><strong>Use it for:</strong> Double-clicked "Pay" buttons, retried webhooks, message queues that deliver twice.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 218" role="img" aria-labelledby="d-dedup-t"><title id="d-dedup-t">Deduplication: repeated keys are dropped using a seen set</title><line x1="110" y1="50" x2="624" y2="50" class="lane"/><text x="16" y="54" text-anchor="start" class="t-strong">requests</text><line x1="110" y1="115" x2="624" y2="115" class="lane"/><text x="16" y="119" text-anchor="start" class="t-strong">runs</text><rect x="124" y="37" width="52" height="26" rx="6" class="box"/><text x="150.0" y="54.0" text-anchor="middle" class="t-strong">k1</text><line x1="150" y1="63" x2="150" y2="107" class="guide"/><circle cx="150" cy="115" r="8" class="run"/><rect x="224" y="37" width="52" height="26" rx="6" class="box"/><text x="250.0" y="54.0" text-anchor="middle" class="t-strong">k2</text><line x1="250" y1="63" x2="250" y2="107" class="guide"/><circle cx="250" cy="115" r="8" class="run"/><rect x="324" y="37" width="52" height="26" rx="6" class="box-red"/><text x="350.0" y="54.0" text-anchor="middle" class="t-strong">k1</text><line x1="350" y1="63" x2="350" y2="107" class="guide"/><circle cx="350" cy="115" r="8" class="drop"/><rect x="424" y="37" width="52" height="26" rx="6" class="box"/><text x="450.0" y="54.0" text-anchor="middle" class="t-strong">k3</text><line x1="450" y1="63" x2="450" y2="107" class="guide"/><circle cx="450" cy="115" r="8" class="run"/><rect x="524" y="37" width="52" height="26" rx="6" class="box-red"/><text x="550.0" y="54.0" text-anchor="middle" class="t-strong">k1</text><line x1="550" y1="63" x2="550" y2="107" class="guide"/><circle cx="550" cy="115" r="8" class="drop"/><rect x="150" y="148" width="400" height="34" rx="6" class="box-accent"/><text x="350.0" y="169.0" text-anchor="middle" class="t-strong">seen = { k1, k2, k3 }</text><text x="350" y="205" text-anchor="middle">a key seen before is ignored</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <div class="category-head" id="limits">
+                <span class="category-eyebrow">Group 2 of 4</span>
+                <h2>Too Many Requests</h2>
+                <p>Someone asks for more than you want to give. These patterns set a budget.</p>
+                <p class="category-items">Rate Limiter · Quota · Concurrency Limit</p>
+            </div>
+            <section class="pattern" id="rate">
+                <div class="pattern-head">
+                    <span class="pattern-num">07</span>
+                    <h3>Rate Limiter</h3>
+                    <span class="pattern-idea">"You get N per time window."</span>
+                </div>
+            <p>Cap how many requests a user, key or IP can make in a time window. Extra requests usually get <code>429 Too Many Requests</code>, often with a <code>Retry-After</code> header. The diagram shows a token bucket: it refills at a steady rate, and a full bucket lets a short burst through.</p>
+            <p><strong>Use it for:</strong> Public APIs, login attempts, protecting paid third-party services.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="d-rate-t"><title id="d-rate-t">Token bucket rate limiter: the bucket holds 5 tokens and has 1 left. Request 1 takes it and is allowed. Request 2 finds the bucket empty and gets a 429. One token is added every second.</title><defs><marker id="d-rate-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="78" width="80" height="28" rx="6" class="box"/><text x="60.0" y="96.0" text-anchor="middle" class="t-strong">req 1</text><rect x="20" y="138" width="80" height="28" rx="6" class="box"/><text x="60.0" y="156.0" text-anchor="middle" class="t-strong">req 2</text><line x1="106" y1="92" x2="226" y2="120" class="arrow" marker-end="url(#d-rate-a)"/><line x1="106" y1="152" x2="226" y2="140" class="arrow" marker-end="url(#d-rate-a)"/><path d="M240,70 L252,192 L368,192 L380,70" class="bucket"/><circle cx="270" cy="172" r="9" class="run"/><circle cx="290" cy="172" r="9" class="slot-empty"/><circle cx="310" cy="172" r="9" class="slot-empty"/><circle cx="330" cy="172" r="9" class="slot-empty"/><circle cx="350" cy="172" r="9" class="slot-empty"/><text x="310" y="214" text-anchor="middle" class="t-strong">bucket holds 5, 1 left</text><line x1="310" y1="14" x2="310" y2="60" class="arrow" marker-end="url(#d-rate-a)"/><text x="322" y="34" text-anchor="start">+1 token every second</text><line x1="392" y1="110" x2="470" y2="84" class="arrow" marker-end="url(#d-rate-a)"/><rect x="476" y="64" width="148" height="36" rx="6" class="box-accent"/><text x="550.0" y="86.0" text-anchor="middle" class="t-strong">req 1 allowed</text><text x="550" y="116" text-anchor="middle">takes the last token</text><line x1="392" y1="160" x2="470" y2="182" class="arrow" marker-end="url(#d-rate-a)"/><rect x="476" y="164" width="148" height="36" rx="6" class="box-red"/><text x="550.0" y="186.0" text-anchor="middle" class="t-red">req 2: 429</text><text x="550" y="216" text-anchor="middle">no token left</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="quota">
+                <div class="pattern-head">
+                    <span class="pattern-num">08</span>
+                    <h3>Quota</h3>
+                    <span class="pattern-idea">"A long-term budget."</span>
+                </div>
+            <p>Like a rate limit, but over a long period, such as a day or a month. Often tied to a plan or a price. When it runs out, APIs usually return 429 or 403.</p>
+            <p><strong>Use it for:</strong> Free vs. paid API plans, storage limits, monthly AI token budgets.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 175" role="img" aria-labelledby="d-quota-t"><title id="d-quota-t">Quota: a per-user counter. 8,200 of 10,000 calls used this month; at 100% requests are blocked until the monthly reset</title><rect x="20" y="30" width="250" height="120" rx="6" class="box"/><text x="145" y="54" text-anchor="middle" class="t-strong">quota[user_42]</text><line x1="32" y1="64" x2="258" y2="64" class="lane"/><text x="36" y="88" text-anchor="start">limit  = 10,000</text><text x="36" y="112" text-anchor="start">used   =  8,200</text><text x="36" y="136" text-anchor="start">resets = monthly</text><text x="465" y="56" text-anchor="middle" class="t-strong">8,200 / 10,000 this month</text><rect x="320" y="70" width="290" height="28" rx="14" class="box"/><rect x="320" y="70" width="238" height="28" rx="14" class="bar-fill"/><text x="465" y="124" text-anchor="middle">82% used</text><text x="465" y="146" text-anchor="middle" class="t-red">at 100% → blocked until reset</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="conc">
+                <div class="pattern-head">
+                    <span class="pattern-num">09</span>
+                    <h3>Concurrency Limit</h3>
+                    <span class="pattern-idea">"Only N at the same time."</span>
+                </div>
+            <p>Limit how many jobs run at once. New jobs wait for a free slot. Usually built with a <em>semaphore</em>. A <em>bulkhead</em> goes one step further: each dependency gets its own limit, so one slow service cannot use up every slot.</p>
+            <p><strong>Use it for:</strong> Database connection pools, calls to a slow service, CPU-heavy work.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 185" role="img" aria-labelledby="d-conc-t"><title id="d-conc-t">Concurrency limit: at most three jobs run in the pool, others wait</title><defs><marker id="d-conc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><circle cx="30" cy="110" r="9" class="ev"/><circle cx="60" cy="110" r="9" class="ev"/><circle cx="90" cy="110" r="9" class="ev"/><text x="60" y="85" text-anchor="middle">waiting</text><line x1="112" y1="110" x2="192" y2="110" class="arrow" marker-end="url(#d-conc-a)"/><rect x="200" y="40" width="300" height="125" rx="6" class="box-faint"/><text x="350" y="62" text-anchor="middle" class="t-strong">pool: max 3 at once</text><rect x="215" y="80" width="84" height="60" rx="6" class="box-accent"/><text x="257.0" y="114.0" text-anchor="middle" class="t-strong">busy</text><rect x="308" y="80" width="84" height="60" rx="6" class="box-accent"/><text x="350.0" y="114.0" text-anchor="middle" class="t-strong">busy</text><rect x="401" y="80" width="84" height="60" rx="6" class="box"/><text x="443.0" y="114.0" text-anchor="middle" class="t-strong">free</text><line x1="508" y1="110" x2="572" y2="110" class="arrow" marker-end="url(#d-conc-a)"/><text x="600" y="114" text-anchor="middle">done</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <div class="category-head" id="pressure">
+                <span class="category-eyebrow">Group 3 of 4</span>
+                <h2>System Under Pressure</h2>
+                <p>Work arrives faster than you can finish it. These patterns absorb, pace or cut the load.</p>
+                <p class="category-items">Buffering · Queueing · Backpressure · Load Shedding</p>
+            </div>
+            <section class="pattern" id="buffer">
+                <div class="pattern-head">
+                    <span class="pattern-num">10</span>
+                    <h3>Buffering</h3>
+                    <span class="pattern-idea">"Hold it until the other side is ready."</span>
+                </div>
+            <p>Keep data in memory between a producer (sends data) and a consumer (reads data) that work at different speeds. A buffer smooths out the speed difference. Keep it a fixed size, or it can fill up memory.</p>
+            <p><strong>Use it for:</strong> Video streaming, file reading and writing, network sockets.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 160" role="img" aria-labelledby="d-buffer-t"><title id="d-buffer-t">Buffering: bursty input is held in memory and read at a steady pace</title><defs><marker id="d-buffer-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="70" width="120" height="40" rx="6" class="box"/><text x="76.0" y="94.0" text-anchor="middle" class="t-strong">producer</text><text x="76" y="132" text-anchor="middle">bursty</text><line x1="140" y1="90" x2="172" y2="90" class="arrow" marker-end="url(#d-buffer-a)"/><rect x="180" y="70" width="38" height="40" rx="2" class="box"/><rect x="218" y="70" width="38" height="40" rx="2" class="box"/><rect x="256" y="70" width="38" height="40" rx="2" class="box"/><rect x="294" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="332" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="370" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="408" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="446" y="70" width="38" height="40" rx="2" class="box-accent"/><text x="332" y="56" text-anchor="middle" class="t-strong">buffer</text><text x="214" y="132" text-anchor="middle">new in</text><text x="450" y="132" text-anchor="middle">old out</text><line x1="488" y1="90" x2="516" y2="90" class="arrow" marker-end="url(#d-buffer-a)"/><rect x="522" y="70" width="104" height="40" rx="6" class="box"/><text x="574.0" y="94.0" text-anchor="middle" class="t-strong">consumer</text><text x="574" y="132" text-anchor="middle">steady</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="queue">
+                <div class="pattern-head">
+                    <span class="pattern-num">11</span>
+                    <h3>Queueing</h3>
+                    <span class="pattern-idea">"Get in line."</span>
+                </div>
+            <p>Put jobs in a first-in, first-out (FIFO) list. Workers take jobs from the front at their own speed. A buffer smooths speed; a queue keeps order and hands work to workers, often for later.</p>
+            <p><strong>Use it for:</strong> Sending emails, image processing, background jobs.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 178" role="img" aria-labelledby="d-queue-t"><title id="d-queue-t">Queueing: producers push jobs into a FIFO queue, workers pop them</title><defs><marker id="d-queue-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="50" width="110" height="36" rx="6" class="box"/><text x="71.0" y="72.0" text-anchor="middle" class="t-strong">web</text><rect x="16" y="100" width="110" height="36" rx="6" class="box"/><text x="71.0" y="122.0" text-anchor="middle" class="t-strong">api</text><line x1="130" y1="93" x2="192" y2="93" class="arrow" marker-end="url(#d-queue-a)"/><text x="162" y="82" text-anchor="middle">push</text><rect x="200" y="73" width="44" height="40" rx="2" class="box"/><rect x="244" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="266.0" y="97.0" text-anchor="middle" class="t-strong">j4</text><rect x="288" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="310.0" y="97.0" text-anchor="middle" class="t-strong">j3</text><rect x="332" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="354.0" y="97.0" text-anchor="middle" class="t-strong">j2</text><rect x="376" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="398.0" y="97.0" text-anchor="middle" class="t-strong">j1</text><text x="310" y="60" text-anchor="middle" class="t-strong">FIFO queue</text><line x1="424" y1="93" x2="486" y2="93" class="arrow" marker-end="url(#d-queue-a)"/><text x="455" y="82" text-anchor="middle">pop</text><rect x="494" y="50" width="130" height="36" rx="6" class="box-accent"/><text x="559.0" y="72.0" text-anchor="middle" class="t-strong">worker 1</text><rect x="494" y="100" width="130" height="36" rx="6" class="box-accent"/><text x="559.0" y="122.0" text-anchor="middle" class="t-strong">worker 2</text><text x="320" y="160" text-anchor="middle">first in, first out — workers go at their own speed</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="back">
+                <div class="pattern-head">
+                    <span class="pattern-num">12</span>
+                    <h3>Backpressure</h3>
+                    <span class="pattern-idea">"Tell the sender to slow down."</span>
+                </div>
+            <p>When the receiver's queue is full, it signals the sender to pause or slow down, so memory does not fill up. Some systems drop or block instead of pausing.</p>
+            <p><strong>Use it for:</strong> Streams, message brokers, data pipelines.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 178" role="img" aria-labelledby="d-back-t"><title id="d-back-t">Backpressure: a full queue tells the producer to slow down</title><defs><marker id="d-back-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="60" width="120" height="40" rx="6" class="box"/><text x="76.0" y="84.0" text-anchor="middle" class="t-strong">producer</text><line x1="140" y1="80" x2="172" y2="80" class="arrow" marker-end="url(#d-back-a)"/><rect x="180" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="220" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="260" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="300" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="340" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="380" y="60" width="40" height="40" rx="2" class="box-accent"/><text x="300" y="46" text-anchor="middle" class="t-red">queue (max 6): FULL</text><line x1="424" y1="80" x2="492" y2="80" class="arrow" marker-end="url(#d-back-a)"/><rect x="500" y="60" width="124" height="40" rx="6" class="box"/><text x="562.0" y="84.0" text-anchor="middle" class="t-strong">consumer</text><text x="562" y="122" text-anchor="middle">slow</text><path d="M300,104 L300,140 L76,140 L76,106" class="arrow-red" marker-end="url(#d-back-a)"/><text x="190" y="162" text-anchor="middle" class="t-red">&quot;slow down&quot; signal</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="shed">
+                <div class="pattern-head">
+                    <span class="pattern-num">13</span>
+                    <h3>Load Shedding</h3>
+                    <span class="pattern-idea">"Drop the least important work first."</span>
+                </div>
+            <p>When the system is overloaded, reject low-priority requests before they use up resources, so the important ones still work. This usually returns <code>503</code>, often with <code>Retry-After</code>, and clients should wait before trying again.</p>
+            <p><strong>Use it for:</strong> Keeping checkout alive during a sale, protecting core APIs during spikes.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="d-shed-t"><title id="d-shed-t">Load shedding: under heavy load, low priority work is dropped</title><defs><marker id="d-shed-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="40" width="150" height="34" rx="6" class="box"/><text x="91.0" y="61.0" text-anchor="middle" class="t-strong">checkout · high</text><rect x="16" y="84" width="150" height="34" rx="6" class="box"/><text x="91.0" y="105.0" text-anchor="middle" class="t-strong">search · high</text><rect x="16" y="128" width="150" height="34" rx="6" class="box"/><text x="91.0" y="149.0" text-anchor="middle" class="t-strong">recs · low</text><line x1="172" y1="101" x2="236" y2="101" class="arrow" marker-end="url(#d-shed-a)"/><polygon points="320,46 404,101 320,156 236,101" class="box-accent"/><text x="320" y="97" text-anchor="middle" class="t-strong">load</text><text x="320" y="115" text-anchor="middle">&gt; 80%?</text><line x1="392" y1="86" x2="470" y2="58" class="arrow" marker-end="url(#d-shed-a)"/><rect x="476" y="38" width="148" height="38" rx="6" class="box-accent"/><text x="550.0" y="61.0" text-anchor="middle" class="t-strong">serve high</text><line x1="392" y1="116" x2="470" y2="144" class="arrow" marker-end="url(#d-shed-a)"/><rect x="476" y="126" width="148" height="38" rx="6" class="box-red"/><text x="550.0" y="149.0" text-anchor="middle" class="t-red">drop low (503)</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <div class="category-head" id="failure">
+                <span class="category-eyebrow">Group 4 of 4</span>
+                <h2>When Things Fail</h2>
+                <p>Other services will be slow or down sometimes. These patterns fail safely.</p>
+                <p class="category-items">Timeout · Retry with Backoff · Jitter · Circuit Breaker · Fallback</p>
+            </div>
+            <section class="pattern" id="timeout">
+                <div class="pattern-head">
+                    <span class="pattern-num">14</span>
+                    <h3>Timeout</h3>
+                    <span class="pattern-idea">"Do not wait forever."</span>
+                </div>
+            <p>Set a deadline for every call. If there is no answer in time, give up and return an error. The other side may still finish the work, so be careful when you retry.</p>
+            <p><strong>Use it for:</strong> Every network call, database query and external API.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 168" role="img" aria-labelledby="d-timeout-t"><title id="d-timeout-t">Timeout: the call is cut at the 2 second deadline</title><line x1="110" y1="80" x2="624" y2="80" class="lane"/><text x="16" y="84" text-anchor="start" class="t-strong">call</text><rect x="130" y="70" width="270" height="20" rx="3" class="wait"/><rect x="400" y="70" width="160" height="20" rx="3" class="box-faint"/><line x1="400" y1="30" x2="400" y2="130" class="deadline"/><text x="400" y="22" text-anchor="middle" class="t-red">2 s deadline</text><circle cx="400" cy="80" r="9" class="drop"/><text x="130" y="116" text-anchor="middle">start</text><text x="480" y="116" text-anchor="middle">never waited for</text><text x="400" y="152" text-anchor="middle" class="t-red">give up → return an error</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="retry">
+                <div class="pattern-head">
+                    <span class="pattern-num">15</span>
+                    <h3>Retry with Backoff</h3>
+                    <span class="pattern-idea">"Try again, but wait longer each time."</span>
+                </div>
+            <p>Many errors are short. Retry them, but double the wait after each failure so you do not overload a service that is struggling. Always set a maximum number of tries and a maximum wait. Only retry actions that are safe to repeat (idempotent): reads, or writes with an idempotency key (see Deduplication).</p>
+            <p><strong>Use it for:</strong> Network blips, rate-limited APIs, brief outages.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 165" role="img" aria-labelledby="d-retry-t"><title id="d-retry-t">Retry with exponential backoff: waits of 1, 2 and 4 seconds</title><line x1="110" y1="80" x2="624" y2="80" class="lane"/><text x="16" y="84" text-anchor="start" class="t-strong">attempts</text><circle cx="130" cy="80" r="8" class="drop"/><rect x="139" y="74" width="30" height="12" rx="2" class="wait"/><text x="150.0" y="62" text-anchor="middle">1 s</text><circle cx="170" cy="80" r="8" class="drop"/><rect x="179" y="74" width="70" height="12" rx="2" class="wait"/><text x="210.0" y="62" text-anchor="middle">2 s</text><circle cx="250" cy="80" r="8" class="drop"/><rect x="259" y="74" width="150" height="12" rx="2" class="wait"/><text x="330.0" y="62" text-anchor="middle">4 s</text><circle cx="410" cy="80" r="9" class="run"/><text x="410" y="112" text-anchor="middle" class="t-accent">success</text><text x="190" y="112" text-anchor="middle" class="t-red">fail, fail, fail</text><text x="370" y="150" text-anchor="middle">each wait is twice as long as the last</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="jitter">
+                <div class="pattern-head">
+                    <span class="pattern-num">16</span>
+                    <h3>Jitter</h3>
+                    <span class="pattern-idea">"Add a little randomness."</span>
+                </div>
+            <p>If many clients retry on the same schedule, they all hit the server at the same moment. Use a random wait instead of an exact one, for example anywhere between 0 and the backoff time. This spreads them out.</p>
+            <p><strong>Use it for:</strong> Any retry or timer used by many clients at once.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 200" role="img" aria-labelledby="d-jitter-t"><title id="d-jitter-t">Jitter: retries spread over time instead of hitting together</title><line x1="110" y1="60" x2="624" y2="60" class="lane"/><text x="16" y="64" text-anchor="start" class="t-strong">no jitter</text><line x1="110" y1="150" x2="624" y2="150" class="lane"/><text x="16" y="154" text-anchor="start" class="t-strong">jitter</text><circle cx="360" cy="40" r="5" class="drop"/><circle cx="360" cy="50" r="5" class="drop"/><circle cx="360" cy="60" r="5" class="drop"/><circle cx="360" cy="70" r="5" class="drop"/><circle cx="360" cy="80" r="5" class="drop"/><text x="470" y="64" text-anchor="middle" class="t-red">all at once → spike</text><circle cx="176" cy="150" r="7" class="run"/><circle cx="238" cy="150" r="7" class="run"/><circle cx="300" cy="150" r="7" class="run"/><circle cx="382" cy="150" r="7" class="run"/><circle cx="450" cy="150" r="7" class="run"/><circle cx="530" cy="150" r="7" class="run"/><text x="370" y="186" text-anchor="middle" class="t-accent">same retries, spread out</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="cb">
+                <div class="pattern-head">
+                    <span class="pattern-num">17</span>
+                    <h3>Circuit Breaker</h3>
+                    <span class="pattern-idea">"Stop calling a broken service for a while."</span>
+                </div>
+            <p>After too many failures in a row, the breaker opens and calls fail fast without waiting. After a pause it goes half-open: one test call checks if the service is back.</p>
+            <p><strong>Use it for:</strong> Calls to other services and third-party APIs.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 232" role="img" aria-labelledby="d-cb-t"><title id="d-cb-t">Circuit breaker states: closed, open, half-open</title><defs><marker id="d-cb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><circle cx="110" cy="115" r="46" class="box-accent"/><text x="110" y="112" text-anchor="middle" class="t-strong">CLOSED</text><text x="110" y="130" text-anchor="middle">calls pass</text><circle cx="320" cy="115" r="46" class="box-red"/><text x="320" y="112" text-anchor="middle" class="t-red">OPEN</text><text x="320" y="130" text-anchor="middle">fail fast</text><circle cx="530" cy="115" r="46" class="box"/><text x="530" y="112" text-anchor="middle" class="t-strong">HALF-OPEN</text><text x="530" y="130" text-anchor="middle">test call</text><line x1="158" y1="115" x2="270" y2="115" class="arrow" marker-end="url(#d-cb-a)"/><text x="214" y="105" text-anchor="middle">5 in a row</text><line x1="368" y1="115" x2="480" y2="115" class="arrow" marker-end="url(#d-cb-a)"/><text x="424" y="105" text-anchor="middle">after 30 s</text><path d="M502,78 Q425,22 350,76" class="arrow" marker-end="url(#d-cb-a)"/><text x="425" y="38" text-anchor="middle">test fails</text><path d="M520,161 Q320,230 122,163" class="arrow" marker-end="url(#d-cb-a)"/><text x="320" y="214" text-anchor="middle" class="t-accent">test ok → back to normal</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="fallback">
+                <div class="pattern-head">
+                    <span class="pattern-num">18</span>
+                    <h3>Fallback</h3>
+                    <span class="pattern-idea">"Have a plan B."</span>
+                </div>
+            <p>When the main source fails, answer from a backup: a cache, a default value, or a simpler feature.</p>
+            <p><strong>Use it for:</strong> Showing cached prices, default recommendations, a read-only mode.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 215" role="img" aria-labelledby="d-fallback-t"><title id="d-fallback-t">Fallback: when the main service fails, use the cache</title><defs><marker id="d-fallback-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="82" width="104" height="40" rx="6" class="box"/><text x="68.0" y="106.0" text-anchor="middle" class="t-strong">client</text><line x1="124" y1="92" x2="252" y2="54" class="arrow" marker-end="url(#d-fallback-a)"/><text x="170" y="60" text-anchor="middle">1. try</text><rect x="260" y="32" width="180" height="40" rx="6" class="box-red"/><text x="350.0" y="56.0" text-anchor="middle" class="t-red">pricing service ✗</text><line x1="124" y1="112" x2="252" y2="150" class="arrow-dash" marker-end="url(#d-fallback-a)"/><text x="170" y="150" text-anchor="middle">2. fallback</text><rect x="260" y="130" width="180" height="40" rx="6" class="box-accent"/><text x="350.0" y="154.0" text-anchor="middle" class="t-strong">cache (last good) ✓</text><line x1="444" y1="150" x2="504" y2="112" class="arrow" marker-end="url(#d-fallback-a)"/><rect x="510" y="82" width="116" height="40" rx="6" class="box"/><text x="568.0" y="106.0" text-anchor="middle" class="t-strong">show price</text><text x="320" y="200" text-anchor="middle">a slightly old answer beats an error page</text></svg></div>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <h2 id="cheat-sheet">Cheat Sheet</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Pattern</th><th>Question it answers</th><th>What happens to extra work</th><th>Where you usually add it</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Debounce</td><td>Have they stopped yet?</td><td>Resets the timer</td><td>UI / client</td></tr>
+                        <tr><td>Throttle</td><td>Has enough time passed?</td><td>Skipped</td><td>UI / client</td></tr>
+                        <tr><td>Batching</td><td>Can I send these together?</td><td>Waits for the batch</td><td>Client or server</td></tr>
+                        <tr><td>Sampling</td><td>Do I need all of them?</td><td>Skipped</td><td>Client or server</td></tr>
+                        <tr><td>Coalescing</td><td>Is someone already asking this?</td><td>Shares one result</td><td>Server</td></tr>
+                        <tr><td>Deduplication</td><td>Did I already do this?</td><td>Ignored</td><td>Server</td></tr>
+                        <tr><td>Rate limiter</td><td>Is there budget left right now?</td><td>Rejected (usually 429)</td><td>Server, at the API edge</td></tr>
+                        <tr><td>Quota</td><td>Is there budget left this month?</td><td>Rejected until reset</td><td>Server</td></tr>
+                        <tr><td>Concurrency limit</td><td>Is there a free slot?</td><td>Waits for a slot</td><td>Server</td></tr>
+                        <tr><td>Buffering</td><td>Is the reader ready?</td><td>Held in memory</td><td>Anywhere</td></tr>
+                        <tr><td>Queueing</td><td>Can this be done later?</td><td>Waits in line</td><td>Server</td></tr>
+                        <tr><td>Backpressure</td><td>Can the receiver keep up?</td><td>Sender slows down</td><td>Between two services</td></tr>
+                        <tr><td>Load shedding</td><td>Is this work important?</td><td>Dropped (usually 503)</td><td>Server</td></tr>
+                        <tr><td>Timeout</td><td>Is it taking too long?</td><td>Cancelled</td><td>Caller</td></tr>
+                        <tr><td>Retry + backoff</td><td>Was it a short error?</td><td>Tried again, later</td><td>Caller</td></tr>
+                        <tr><td>Jitter</td><td>Is everyone retrying together?</td><td>Spread out</td><td>Caller</td></tr>
+                        <tr><td>Circuit breaker</td><td>Is the service broken?</td><td>Fails fast</td><td>Caller</td></tr>
+                        <tr><td>Fallback</td><td>Is there a plan B?</td><td>Answered from backup</td><td>Caller</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 id="together">How They Work Together</h2>
+            <p>
+                Real systems mix these patterns. Here is one common way to stack them around a call to an external API, from the outside in:
+            </p>
+            <ol>
+                <li><strong>Fallback</strong>: if everything below fails, show the cached answer.</li>
+                <li><strong>Circuit breaker</strong>: if the API keeps failing, stop calling it for a while.</li>
+                <li><strong>Retry with backoff and jitter</strong>: try short errors again, with a maximum number of tries.</li>
+                <li><strong>Rate limiter</strong>: before each try, stay inside the API's limit.</li>
+                <li><strong>Timeout</strong>: never wait more than 2 seconds for one try.</li>
+            </ol>
+            <p>
+                Other orders can work too. The key point is that the breaker wraps the retries, so it sees every failed try.
+            </p>
+            <p>
+                Start simple. Add a timeout to every network call first. Then add the other patterns where you actually see the problem.
+            </p>]]></content:encoded>
+    </item>
+    <item>
+        <title>Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You</title>
+        <link>https://saeed-vayghan.github.io/blog/agentic-golden-paths.html</link>
+        <guid>https://saeed-vayghan.github.io/blog/agentic-golden-paths.html</guid>
+        <pubDate>Tue, 20 Oct 2026 00:00:00 +0000</pubDate>
+        <description>The classic golden path, upgraded for AI-native teams: a knowledge base that feeds role-based agents, and a spec-driven flow from onboarding to the customer.</description>
+        <content:encoded><![CDATA[<div class="post-header">
+                <h1 class="post-title">Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You</h1>
+                <time class="post-date">October 20, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Platform Engineering</span>
+                    <span class="pill-tag pill-media">AI Agents</span>
+                    <span class="pill-tag pill-realestate">Spec Driven</span>
+                </div>
+            </div>
+
+            <!-- Table of Contents -->
+            <div class="toc-container card">
+                <h3>Table of Contents</h3>
+                <ol>
+                    <li><a href="#classic">1. The Classic Golden Path, in One Minute</a></li>
+                    <li><a href="#not-enough">2. Why the Classic Path Is Not Enough Anymore</a></li>
+                    <li><a href="#big-picture">3. The Big Picture</a></li>
+                    <li><a href="#knowledge-base">4. The Supply: A Knowledge Base</a></li>
+                    <li><a href="#agents">5. The Agents and Their Roles</a></li>
+                    <li><a href="#together">6. How the Agents Work Together</a></li>
+                    <li><a href="#flow">7. The Spec-Driven Flow: From Day One to the Customer</a></li>
+                    <li><a href="#onboarding">8. Onboarding: The Biggest Quick Win</a></li>
+                    <li><a href="#principles">9. Keeping the Classic Principles</a></li>
+                    <li><a href="#measuring">10. Measuring the Agentic Path</a></li>
+                    <li><a href="#start">11. How to Start</a></li>
+                    <li><a href="#risks">12. Risks to Watch</a></li>
+                    <li><a href="#takeaways">13. Takeaways</a></li>
+                    <li><a href="#read-more">14. Read More</a></li>
+                </ol>
+            </div>
+
+            <p>
+                A golden path used to be a template, a pipeline and a good README. In an AI-native team, the path can also have guides: agents that know the rules, do the boring steps, and hand the work to the next agent. This post explains how.
+            </p>
+
+            <!-- Section 1 -->
+            <h2 id="classic">1. The Classic Golden Path, in One Minute</h2>
+            <p>
+                A <strong>golden path</strong> is the recommended, ready-made way to do a common engineering task, such as creating a service, setting up CI/CD or deploying. It bundles tested templates, tools, config and good practice into one flow.
+            </p>
+            <ul>
+                <li><strong>Optional, not forced.</strong> It wins because it is the easiest road.</li>
+                <li><strong>Why teams use it:</strong> faster onboarding, less to remember, the same standards everywhere, fewer repeat questions, security built in.</li>
+                <li><strong>Four principles:</strong> optional, transparent, extensible, customizable within limits.</li>
+                <li><strong>How to measure it:</strong> adoption, developer satisfaction, and efficiency (time to first deploy, cycle time, support load).</li>
+            </ul>
+            <p><strong>Sources</strong></p>
+            <ul>
+                <li><a href="https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem" target="_blank">Spotify Engineering, "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem" (2020)</a>, where the term comes from.</li>
+                <li>Netflix, the "paved road" idea for internal tooling.</li>
+                <li><a href="https://jellyfish.co/library/platform-engineering/golden-paths/" target="_blank">Jellyfish, "How to Build Golden Paths Your Developers Will Actually Use"</a></li>
+                <li><a href="https://platformengineering.org/" target="_blank">platformengineering.org</a>, community articles on golden paths and internal developer platforms.</li>
+            </ul>
+
+            <!-- Section 2 -->
+            <h2 id="not-enough">2. Why the Classic Path Is Not Enough Anymore</h2>
+            <p>
+                The classic path is <strong>static</strong>. Someone writes the template and the docs, and then they slowly go stale. Developers still have to read, search and ask. AI-native teams work differently:
+            </p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th></th><th>Classic golden path</th><th>Agentic golden path</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Form</td><td>Templates, scripts, docs</td><td>Templates + agents that use them</td></tr>
+                        <tr><td>Who walks the path</td><td>The developer, alone</td><td>The developer with role-based agents</td></tr>
+                        <tr><td>Knowledge</td><td>Spread across READMEs and wikis</td><td>One structured knowledge base</td></tr>
+                        <tr><td>Starting point</td><td>A template</td><td>A spec</td></tr>
+                        <tr><td>Onboarding</td><td>Read docs, ask people</td><td>Talk to an onboarding agent</td></tr>
+                        <tr><td>Keeping it fresh</td><td>Platform team updates docs</td><td>Agents report gaps, the knowledge base gets updated</td></tr>
+                        <tr><td>Feedback</td><td>Surveys, tickets</td><td>Agent logs, metrics, and surveys</td></tr>
+                        <tr><td>End point</td><td>Deployed to production</td><td>Delivered to the customer and observed</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                The principles stay the same. The path is still optional, transparent, extensible and customizable. What changes is that <strong>the path now talks back</strong>.
+            </p>
+
+            <!-- Section 3 -->
+            <h2 id="big-picture">3. The Big Picture</h2>
+            <p>There are three layers:</p>
+            <ol>
+                <li><strong>Supply:</strong> a knowledge base that feeds every agent.</li>
+                <li><strong>Agents:</strong> role-based agents that each own one part of the path.</li>
+                <li><strong>Flow:</strong> a spec-driven process that moves work from idea to customer.</li>
+            </ol>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    DEV([Developer]) --> AG
+    KB[(Knowledge Base)] --> AG
+    subgraph AG[Role-based Agents]
+        direction LR
+        ON[Onboarding] ~~~ SP[Spec] ~~~ BU[Builder] ~~~ RV[Reviewer]
+        QA[QA] ~~~ RT[Release Test] ~~~ DE[Deployer] ~~~ OB[Observability]
+    end
+    AG --> CUS([Customer])
+    AG -. lessons .-> KB
+                </pre>
+            </div>
+
+            <!-- Section 4 -->
+            <h2 id="knowledge-base">4. The Supply: A Knowledge Base</h2>
+            <p>
+                Every agent is only as good as what it knows. The knowledge base is the <strong>single source of truth</strong> that all agents read from.
+            </p>
+            <blockquote>
+                <strong>Out of scope:</strong> how to build the knowledge base (storage, indexing, retrieval, access control) is not covered in this post. We assume it exists and is well structured.
+            </blockquote>
+            <p>What it should hold:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Section</th><th>Examples</th><th>Main readers</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Engineering standards</td><td>Coding rules, naming, review rules</td><td>Builder, Reviewer</td></tr>
+                        <tr><td>Architecture</td><td>Service map, trunk vs. leaf code, APIs</td><td>Spec, Builder, Reviewer</td></tr>
+                        <tr><td>Specs</td><td>Product specs, ADRs, acceptance criteria</td><td>Spec, QA, Release Test</td></tr>
+                        <tr><td>Templates</td><td>Service skeletons, pipelines, IaC modules</td><td>Builder, Deployer</td></tr>
+                        <tr><td>Runbooks</td><td>Deploy steps, rollback steps, on-call guides</td><td>Deployer, Observability</td></tr>
+                        <tr><td>Environments</td><td>Dev, staging, prod config and access rules</td><td>Onboarding, Deployer</td></tr>
+                        <tr><td>Quality bars</td><td>Test coverage rules, performance budgets, SLOs</td><td>QA, Release Test, Observability</td></tr>
+                        <tr><td>History</td><td>Past incidents, postmortems, known issues</td><td>Observability, Reviewer</td></tr>
+                        <tr><td>People and ownership</td><td>Teams, CODEOWNERS, who to ask</td><td>Onboarding, Reviewer</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Rule of thumb: <strong>if an agent had to guess, the knowledge base has a gap.</strong> Agents should report those gaps.
+            </p>
+
+            <!-- Section 5 -->
+            <h2 id="agents">5. The Agents and Their Roles</h2>
+            <p>
+                Each agent has <strong>one job</strong>, a clear input and a clear output. Small, focused agents are easier to trust, test and replace.
+            </p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Agent</th><th>Job</th><th>Input</th><th>Output</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Onboarding</strong></td><td>Get a new engineer productive on day one</td><td>New hire profile, team, repo access</td><td>Local setup done, access requested, first task picked, learning plan</td></tr>
+                        <tr><td><strong>Spec</strong></td><td>Turn an idea into a clear spec</td><td>Ticket, product notes, architecture</td><td>Spec with goals, acceptance criteria, risk level, rollout plan</td></tr>
+                        <tr><td><strong>Builder</strong></td><td>Write the code from the spec</td><td>Approved spec, templates, standards</td><td>Small PRs with tests, behind a feature flag</td></tr>
+                        <tr><td><strong>Reviewer</strong></td><td>Review with fresh eyes</td><td>PR, spec, standards</td><td>Review comments, spec-match check, risk notes</td></tr>
+                        <tr><td><strong>QA</strong></td><td>Prove the change works</td><td>Spec, PR, test data</td><td>Test results, edge cases, missing-test report</td></tr>
+                        <tr><td><strong>Release Test</strong></td><td>Check the release as a whole</td><td>Release candidate, staging env</td><td>Smoke tests, regression results, go/no-go report</td></tr>
+                        <tr><td><strong>Deployer</strong></td><td>Ship safely</td><td>Approved release, runbooks</td><td>Canary rollout, flag changes, rollback if needed</td></tr>
+                        <tr><td><strong>Observability</strong></td><td>Watch production and explain what happens</td><td>Logs, traces, metrics, SLOs</td><td>Health report, alerts, incident summary, lessons for the knowledge base</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>The Observability Agent and Its Sub-Agents</h3>
+            <p>Production is noisy, so the Observability Agent splits the work:</p>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    P[Production signals] --> SUB
+    subgraph SUB[Observability Agent]
+        direction TB
+        L[Logs] ~~~ T[Trace] ~~~ M[Metrics]
+        S[SLO] ~~~ C[Cost] ~~~ U[User Impact]
+    end
+    SUB --> R[Health report + rollback advice]
+                </pre>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Sub-agent</th><th>Watches</th><th>Raises a flag when</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Logs</td><td>Error logs, new log patterns</td><td>A new error type appears after a release</td></tr>
+                        <tr><td>Trace</td><td>Distributed traces</td><td>A request path gets slower or starts failing</td></tr>
+                        <tr><td>Metrics</td><td>Latency, throughput, error rate</td><td>A metric crosses its threshold</td></tr>
+                        <tr><td>SLO</td><td>Error budget</td><td>The budget burns faster than planned</td></tr>
+                        <tr><td>Cost</td><td>Cloud spend</td><td>A release makes a service much more expensive</td></tr>
+                        <tr><td>User Impact</td><td>Tickets, feedback, product analytics</td><td>Users report the same problem, or key metrics drop</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                The coordinator combines their signals into one answer: <strong>is this release healthy, and should we roll back?</strong>
+            </p>
+
+            <h3>Other Agents You Can Add</h3>
+            <ul>
+                <li><strong>Security Agent:</strong> checks dependencies, secrets and risky changes in trunk code.</li>
+                <li><strong>Docs Agent:</strong> updates docs and changelogs from merged specs.</li>
+                <li><strong>Incident Agent:</strong> opens the incident, gathers context, drafts the postmortem.</li>
+                <li><strong>Platform Health Agent:</strong> reports when teams leave the path often. That usually means the path needs to change.</li>
+            </ul>
+
+            <!-- Section 6 -->
+            <h2 id="together">6. How the Agents Work Together</h2>
+            <p>You have two main options.</p>
+
+            <h3>Option A: Composable Agents in One Framework</h3>
+            <p>
+                All roles live in one system and share skills and workflows. <a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra</a> is an example: a set of agent personas (Analyst, Architect, Engineer, Designer and more), each with its own skills and review workflows, running inside Claude Code and similar tools.
+            </p>
+            <ul>
+                <li><strong>Good for:</strong> small and medium teams that want one place to manage all agents.</li>
+                <li><strong>Pros:</strong> shared context, one setup, easy to add new roles.</li>
+                <li><strong>Cons:</strong> one framework to maintain, and a larger blast radius if it breaks.</li>
+            </ul>
+
+            <h3>Option B: Standalone Agents That Talk to Each Other</h3>
+            <p>
+                Each role is its own agent, for example a separate Claude Code session per role. Agents pass work along through a messaging layer, such as Claude Code channels or a team chat. An orchestrator, either a dedicated Claude agent or another model like Grok, controls the order and the handoffs.
+            </p>
+            <ul>
+                <li><strong>Good for:</strong> larger teams, or when different teams own different agents.</li>
+                <li><strong>Pros:</strong> agents can be updated, scaled and replaced one by one.</li>
+                <li><strong>Cons:</strong> you need clear message formats, retries and good logs.</li>
+            </ul>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    subgraph A[Option A: Composable]
+        direction TB
+        F[Framework e.g. Mitra] --> AP
+        subgraph AP[Personas]
+            A1[Spec] ~~~ A2[Builder] ~~~ A3[Reviewer]
+        end
+    end
+
+    subgraph B[Option B: Standalone + orchestrator]
+        direction TB
+        O[Orchestrator: Claude or Grok] <--> CH{{Message channel}} <--> BP
+        subgraph BP[Agents]
+            B1[Spec] ~~~ B2[Builder] ~~~ B3[Reviewer]
+        end
+    end
+                </pre>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th></th><th>Composable (Mitra-style)</th><th>Standalone + orchestrator</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Setup</td><td>One framework</td><td>Many agents + a channel</td></tr>
+                        <tr><td>Shared context</td><td>Built in</td><td>Passed in messages</td></tr>
+                        <tr><td>Scaling</td><td>Grow the framework</td><td>Add or scale one agent</td></tr>
+                        <tr><td>Ownership</td><td>One team</td><td>Each team owns its agent</td></tr>
+                        <tr><td>Failure</td><td>Can affect all roles</td><td>Stays inside one agent</td></tr>
+                        <tr><td>Best for</td><td>Getting started</td><td>Large, multi-team setups</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                <strong>Tip:</strong> start with Option A. Move a role out as a standalone agent once it is stable and needs to scale on its own.
+            </p>
+
+            <h3>Handoff Rules (for Both Options)</h3>
+            <p>Every handoff should carry the same basic package:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Field</th><th>Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Spec link</td><td><code>specs/checkout-retry.md</code></td></tr>
+                        <tr><td>What was done</td><td>"Added retry with backoff to payment client"</td></tr>
+                        <tr><td>Proof</td><td>Tests, logs, screenshots</td></tr>
+                        <tr><td>Risk level</td><td>Trunk / leaf</td></tr>
+                        <tr><td>Open questions</td><td>"Unsure about timeout value for EU region"</td></tr>
+                        <tr><td>Next agent</td><td>QA Agent</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Agents should never pass "trust me". They pass <strong>proof</strong>.</p>
+
+            <!-- Section 7 -->
+            <h2 id="flow">7. The Spec-Driven Flow: From Day One to the Customer</h2>
+            <p>
+                The spec is the spine of the agentic path. Every agent reads it, checks against it, and updates it if reality changes. For more on this, see <a href="./spec-driven-development-part-1.html">Spec Driven Development Part 1</a> and <a href="./spec-driven-development-part-2.html">Part 2</a>.
+            </p>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    A[Onboard] --> B[Spec] --> G1{{Human ✅}} --> C[Build + Review] --> G2{{Human ✅}} --> D[QA + Release Test] --> G3{{Human ✅}} --> E[Deploy] --> F[Observe] --> CUS([Customer])
+    F -. lessons .-> B
+                </pre>
+            </div>
+
+            <h3>Step by Step</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Stage</th><th>Agent</th><th>Human role</th><th>Gate to pass</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1. Onboard</td><td>Onboarding</td><td>Mentor checks in</td><td>Dev can run, test and deploy a sample service</td></tr>
+                        <tr><td>2. Specify</td><td>Spec</td><td><strong>Approves the spec</strong></td><td>Clear goals, acceptance criteria, risk level</td></tr>
+                        <tr><td>3. Build</td><td>Builder</td><td>Answers questions</td><td>Small PRs, tests, behind a flag</td></tr>
+                        <tr><td>4. Review</td><td>Reviewer</td><td><strong>Approves the merge</strong></td><td>Code matches the spec, proof attached</td></tr>
+                        <tr><td>5. Verify</td><td>QA</td><td>Checks edge cases</td><td>Tests fail if the feature breaks</td></tr>
+                        <tr><td>6. Release check</td><td>Release Test</td><td>Reads the report</td><td>Smoke and regression tests green</td></tr>
+                        <tr><td>7. Ship</td><td>Deployer</td><td><strong>Approves the release</strong></td><td>Canary healthy, rollback ready</td></tr>
+                        <tr><td>8. Observe</td><td>Observability + sub-agents</td><td>On-call reviews alerts</td><td>SLOs held, no new errors</td></tr>
+                        <tr><td>9. Learn</td><td>Observability → KB</td><td>Owns the postmortem</td><td>Lessons saved to the knowledge base</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Humans Stay in Charge</h3>
+            <p>Agents do the work. Humans own the decisions. Three gates always need a person:</p>
+            <ol>
+                <li><strong>Spec approval:</strong> are we building the right thing?</li>
+                <li><strong>Merge approval:</strong> is this the right code, and can someone explain it?</li>
+                <li><strong>Release approval:</strong> is it safe to ship now?</li>
+            </ol>
+            <p>
+                For trunk code, the risky shared parts, add stricter human review. For leaf code, agents can carry more of the load. See <a href="./code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a>.
+            </p>
+
+            <!-- Section 8 -->
+            <h2 id="onboarding">8. Onboarding: The Biggest Quick Win</h2>
+            <p>Onboarding is where the agentic path pays off first.</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>When</th><th>Classic path</th><th>Agentic path</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Day 1</td><td>Read the wiki, ask for access</td><td>Onboarding Agent sets up the machine, requests access, explains the service map</td></tr>
+                        <tr><td>Day 2–3</td><td>Clone repos, fight local setup</td><td>Agent runs a guided "hello world" deploy on the golden path</td></tr>
+                        <tr><td>Week 1</td><td>Find a starter ticket</td><td>Spec Agent picks a small leaf-code ticket and drafts the spec with the new hire</td></tr>
+                        <tr><td>Week 2</td><td>First PR, many review rounds</td><td>First change in production, behind a flag, with proof from QA and Release Test</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                The new hire learns the path <strong>by walking it</strong>, with an agent explaining each step, not by reading about it.
+            </p>
+
+            <!-- Section 9 -->
+            <h2 id="principles">9. Keeping the Classic Principles</h2>
+            <p>The four classic principles still apply. Here is how they look with agents:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Principle</th><th>Classic meaning</th><th>Agentic meaning</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Optional</td><td>Teams can leave the path</td><td>Teams can skip or swap any agent</td></tr>
+                        <tr><td>Transparent</td><td>You can see what the pipeline does</td><td>Every agent logs what it did and why</td></tr>
+                        <tr><td>Extensible</td><td>Add steps to the pipeline</td><td>Add new agents or sub-agents</td></tr>
+                        <tr><td>Customizable</td><td>Change settings without forking</td><td>Change agent rules through the knowledge base, not by forking agents</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section 10 -->
+            <h2 id="measuring">10. Measuring the Agentic Path</h2>
+            <p>Keep the classic metrics and add a few agent-specific ones.</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Area</th><th>Metric</th><th>Warning sign</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Adoption</td><td>% of services and changes that use the agents</td><td>Teams turn agents off</td></tr>
+                        <tr><td>Onboarding</td><td>Time to first production change</td><td>Not faster than before</td></tr>
+                        <tr><td>Delivery</td><td>Cycle time, deployment frequency</td><td>Flat or getting worse</td></tr>
+                        <tr><td>Quality</td><td>Change failure rate, rollbacks, escaped bugs</td><td>Rising after adding agents</td></tr>
+                        <tr><td>Agent trust</td><td>% of agent output accepted without big rework</td><td>Humans redo most of the work</td></tr>
+                        <tr><td>Knowledge base health</td><td>Gaps reported by agents, time to fix them</td><td>Same gaps reported again and again</td></tr>
+                        <tr><td>Cost</td><td>Agent cost per shipped change</td><td>Rising faster than value</td></tr>
+                        <tr><td>Satisfaction</td><td>Developer surveys and interviews</td><td>"The agents slow me down"</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Dashboards show <em>what</em> happened. Talking to developers shows <em>why</em>.</p>
+
+            <!-- Section 11 -->
+            <h2 id="start">11. How to Start</h2>
+            <p>Do not build eight agents at once.</p>
+            <ol>
+                <li><strong>Pick one painful path.</strong> "New service to first deploy" is a good first choice.</li>
+                <li><strong>Write the knowledge base pages for it:</strong> standards, template, runbook, environments.</li>
+                <li><strong>Add two agents:</strong> Onboarding and Deployer.</li>
+                <li><strong>Add the Spec Agent</strong> and make specs the starting point.</li>
+                <li><strong>Add Reviewer and QA</strong> once the specs are stable.</li>
+                <li><strong>Add Observability</strong> with one or two sub-agents (Logs and Metrics first).</li>
+                <li><strong>Measure, listen, and grow</strong> one agent at a time.</li>
+            </ol>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    V1[v1: KB + Onboarding + Deployer] --> V2[v2: + Spec] --> V3[v3: + Reviewer + QA] --> V4[v4: + Release Test + Observability] --> V5[v5: + Security, Docs, Incident]
+                </pre>
+            </div>
+
+            <!-- Section 12 -->
+            <h2 id="risks">12. Risks to Watch</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Risk</th><th>What it looks like</th><th>How to reduce it</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Stale knowledge</td><td>Agents follow old rules</td><td>Agents report gaps, owners review the KB regularly</td></tr>
+                        <tr><td>Over-trust</td><td>People merge agent work without reading it</td><td>Human gates, proof in every handoff</td></tr>
+                        <tr><td>Black-box agents</td><td>Nobody knows why an agent did something</td><td>Agent logs, decisions linked to spec and KB pages</td></tr>
+                        <tr><td>Too much access</td><td>Deployer can do anything in prod</td><td>Least privilege, approvals for risky actions</td></tr>
+                        <tr><td>Agent sprawl</td><td>Many agents with overlapping jobs</td><td>One job per agent, one owner per agent</td></tr>
+                        <tr><td>Cost creep</td><td>Agent runs cost more than they save</td><td>Track cost per change, cap long runs</td></tr>
+                        <tr><td>Skill loss</td><td>Engineers cannot work without agents</td><td>Authors must explain every change in their own words</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Many of these risks are about the system around the model, not the model itself. <a href="./harness-engineering.html">Harness Engineering</a> covers that side in more depth.
+            </p>
+
+            <!-- Section 13 -->
+            <h2 id="takeaways">13. Takeaways</h2>
+            <ul>
+                <li>The classic golden path is still the base: optional, transparent, extensible, customizable.</li>
+                <li>The <strong>knowledge base</strong> is the supply. Without it, agents guess.</li>
+                <li><strong>Role-based agents</strong> walk the path with the developer, from day one to the customer.</li>
+                <li><strong>Specs</strong> connect every step and every agent.</li>
+                <li>Start <strong>composable</strong> (for example, with <a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra</a>). Split agents out when they need to scale.</li>
+                <li><strong>Humans approve</strong> the spec, the merge and the release.</li>
+                <li>Measure adoption, speed, quality, trust and cost, and keep improving.</li>
+            </ul>
+
+            <!-- Section 14 -->
+            <h2 id="read-more">14. Read More</h2>
+            <ul>
+                <li><a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra: composable AI agent personas</a></li>
+                <li><a href="./spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
+                <li><a href="./spec-driven-development-part-2.html">Why Spec Driven Development, Part 2: The Framework</a></li>
+                <li><a href="./code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a></li>
+                <li><a href="./harness-engineering.html">Harness Engineering</a></li>
+                <li><a href="./claude-code-best-practices.html">Claude Code Best Practices</a></li>
+            </ul>]]></content:encoded>
+    </item>
+    <item>
         <title>How to Review Code When AI Writes Most of It</title>
         <link>https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html</link>
         <guid>https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html</guid>

@@ -33,6 +33,8 @@ This file acts as a directory map for the entire static website. **Whenever a ne
 └── blog/                       (Blog section)
     ├── index.html              (Blog post list/index page)
     ├── post-template.html      (Template for new blog posts)
+    ├── flow-control-patterns.html (Debounce, Throttle, Rate Limit and Friends - October 23, 2026)
+    ├── agentic-golden-paths.html (Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You - October 20, 2026)
     ├── code-review-in-the-ai-era.html (How to Review Code When AI Writes Most of It - October 18, 2026)
     ├── opus-5-5-prompt-upgrade.html (Opus 5.5: Why Your Old Prompts Need an Upgrade - September 25, 2026)
     ├── recursive-language-models-review.html (Recursive Language Models: A Simple Review - August 23, 2026)

@@ -1130,3 +1130,67 @@ img, svg { max-width: 100%; }
   .post-date { text-align: left; white-space: normal; }
   .tag-row { grid-column: auto; }
 }
+
+/* ==========================================================================
+   Concept diagrams (.viz) — inline SVG, theme-aware via tokens
+   ========================================================================== */
+:root { --viz-red: #D14343; }
+[data-theme="dark"] { --viz-red: #F28B82; }
+.viz { display: block; width: 100%; max-width: 720px; height: auto; margin: 1.5rem auto 1.75rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: var(--r-md); }
+.viz text { font-family: var(--font-mono); font-size: 13px; fill: var(--text-muted); }
+.viz .t-strong { fill: var(--text-color); font-weight: 500; }
+.viz .t-accent { fill: var(--primary); font-weight: 500; }
+.viz .t-red { fill: var(--viz-red); font-weight: 500; }
+.viz .lane { stroke: var(--border-strong); stroke-width: 1; }
+.viz .ev { fill: var(--text-muted); }
+.viz .ev-faint { fill: var(--text-muted); opacity: 0.35; }
+.viz .run { fill: var(--mint-500); }
+.viz .drop { fill: none; stroke: var(--viz-red); stroke-width: 2; }
+.viz .wait { fill: var(--mint-500); fill-opacity: 0.18; stroke: var(--mint-500); stroke-opacity: 0.5; }
+.viz .win { fill: var(--mint-500); fill-opacity: 0.06; stroke: var(--mint-500); stroke-opacity: 0.6; stroke-dasharray: 4 3; }
+.viz .box { fill: var(--bg-color); stroke: var(--border-strong); stroke-width: 1.25; }
+.viz .box-accent { fill: var(--mint-500); fill-opacity: 0.14; stroke: var(--mint-500); stroke-width: 1.25; }
+.viz .box-red { fill: var(--viz-red); fill-opacity: 0.1; stroke: var(--viz-red); stroke-width: 1.25; }
+.viz .box-faint { fill: none; stroke: var(--border-strong); stroke-dasharray: 4 3; }
+.viz .bar-fill { fill: var(--mint-500); }
+.viz .arrow { stroke: var(--text-muted); stroke-width: 1.5; fill: none; }
+.viz .arrow-dash { stroke: var(--text-muted); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+.viz .arrow-red { stroke: var(--viz-red); stroke-width: 1.5; fill: none; stroke-dasharray: 5 4; }
+.viz .guide { stroke: var(--mint-500); stroke-width: 1; stroke-dasharray: 2 3; opacity: 0.7; }
+.viz .deadline { stroke: var(--viz-red); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.viz .bucket { fill: var(--mint-500); fill-opacity: 0.06; stroke: var(--text-color); stroke-width: 2; }
+.viz .arrowhead { fill: var(--text-muted); }
+.viz-legend { display: flex; flex-wrap: wrap; gap: 1.25rem; justify-content: center; font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); margin: 0 0 2rem; }
+.viz-legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 0.4rem; vertical-align: -1px; }
+.viz-legend .lg-ev::before { background: var(--text-muted); }
+.viz-legend .lg-run::before { background: var(--mint-500); }
+.viz-legend .lg-drop::before { border: 2px solid var(--viz-red); width: 7px; height: 7px; }
+.viz-legend .lg-wait::before { border-radius: 2px; background: color-mix(in srgb, var(--mint-500) 25%, transparent); border: 1px solid var(--mint-500); width: 14px; height: 8px; }
+
+/* Pattern catalog posts: grouped index, category banners, item cards */
+.blog-content .index-table td:first-child { font-family: var(--font-mono); color: var(--text-muted); width: 3.5rem; }
+.blog-content .index-table tr.index-group td { background: var(--card-bg); font-family: var(--font-mono); font-size: var(--fs-small); font-weight: 500; text-transform: uppercase; letter-spacing: 0.06em; }
+.blog-content .index-table tr.index-group a { color: var(--text-color); text-decoration: none; }
+.category-head { margin: 5rem 0 2rem; padding: 1.5rem 1.75rem; background: var(--card-bg); border: 1px solid var(--border-color); border-left: 4px solid var(--mint-500); border-radius: var(--r-md); scroll-margin-top: 5rem; }
+.category-eyebrow { font-family: var(--font-mono); font-size: var(--fs-meta); text-transform: uppercase; letter-spacing: 0.1em; color: var(--primary); }
+.blog-content .category-head h2 { margin: 0.35rem 0 0.5rem; }
+.blog-content .category-head p { margin-bottom: 0.5rem; }
+.blog-content .category-head .category-items { margin-bottom: 0; font-family: var(--font-mono); font-size: var(--fs-small); color: var(--text-muted); }
+.pattern { margin: 2.5rem 0; padding: 1.75rem 1.75rem 1.25rem; border: 1px solid var(--border-color); border-radius: var(--r-md); background: var(--bg-color); box-shadow: var(--shadow); scroll-margin-top: 5rem; }
+.pattern-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.85rem; margin-bottom: 1.25rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border-color); }
+.blog-content .pattern-head h3 { margin: 0; font-size: 1.5rem; }
+.pattern-num { font-family: var(--font-mono); font-size: var(--fs-small); font-weight: 500; color: var(--primary); border: 1px solid var(--mint-500); border-radius: var(--r-pill); padding: 0.1rem 0.6rem; }
+.pattern-idea { color: var(--text-muted); font-style: italic; }
+.blog-content a.pattern-top { display: inline-block; margin-top: 0.25rem; font-family: var(--font-mono); font-size: var(--fs-meta); color: var(--text-muted); text-decoration: none; }
+.blog-content a.pattern-top:hover { color: var(--primary); }
+#index, #cheat-sheet, #together { scroll-margin-top: 5rem; }
+@media (max-width: 560px) {
+  .pattern { padding: 1.25rem 1rem 1rem; }
+  .category-head { padding: 1.25rem 1rem; }
+}
+
+/* Diagram wrapper: keeps SVG text readable on phones by scrolling instead of shrinking */
+.viz .slot-empty { fill: none; stroke: var(--text-muted); stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0.6; }
+.viz-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 1.5rem 0 1.75rem; }
+.viz-wrap .viz { margin: 0 auto; }
+@media (max-width: 640px) { .viz-wrap .viz { min-width: 560px; } }

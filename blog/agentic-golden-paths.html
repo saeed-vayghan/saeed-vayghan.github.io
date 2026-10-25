@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You | Saeed Vayghani</title>
+    <meta name="description" content="How to upgrade the classic golden path for AI-native teams: a knowledge base that feeds role-based agents, composable or standalone agent setups, and a spec-driven flow from onboarding to the customer.">
+    <meta name="keywords" content="golden paths, platform engineering, AI agents, agentic workflows, spec driven development, developer onboarding, internal developer platform, Mitra, Claude Code">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html">
+    <meta property="og:title" content="Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You | Saeed Vayghani">
+    <meta property="og:description" content="How to upgrade the classic golden path for AI-native teams: a knowledge base that feeds role-based agents, composable or standalone agent setups, and a spec-driven flow from onboarding to the customer.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html">
+    <meta name="twitter:title" content="Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You | Saeed Vayghani">
+    <meta name="twitter:description" content="How to upgrade the classic golden path for AI-native teams: a knowledge base that feeds role-based agents, composable or standalone agent setups, and a spec-driven flow from onboarding to the customer.">
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">
+            &larr; Back to Blog
+        </a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <h1 class="post-title">Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You</h1>
+                <time class="post-date">October 20, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Platform Engineering</span>
+                    <span class="pill-tag pill-media">AI Agents</span>
+                    <span class="pill-tag pill-realestate">Spec Driven</span>
+                </div>
+            </div>
+
+            <!-- Table of Contents -->
+            <div class="toc-container card">
+                <h3>Table of Contents</h3>
+                <ol>
+                    <li><a href="#classic">1. The Classic Golden Path, in One Minute</a></li>
+                    <li><a href="#not-enough">2. Why the Classic Path Is Not Enough Anymore</a></li>
+                    <li><a href="#big-picture">3. The Big Picture</a></li>
+                    <li><a href="#knowledge-base">4. The Supply: A Knowledge Base</a></li>
+                    <li><a href="#agents">5. The Agents and Their Roles</a></li>
+                    <li><a href="#together">6. How the Agents Work Together</a></li>
+                    <li><a href="#flow">7. The Spec-Driven Flow: From Day One to the Customer</a></li>
+                    <li><a href="#onboarding">8. Onboarding: The Biggest Quick Win</a></li>
+                    <li><a href="#principles">9. Keeping the Classic Principles</a></li>
+                    <li><a href="#measuring">10. Measuring the Agentic Path</a></li>
+                    <li><a href="#start">11. How to Start</a></li>
+                    <li><a href="#risks">12. Risks to Watch</a></li>
+                    <li><a href="#takeaways">13. Takeaways</a></li>
+                    <li><a href="#read-more">14. Read More</a></li>
+                </ol>
+            </div>
+
+            <p>
+                A golden path used to be a template, a pipeline and a good README. In an AI-native team, the path can also have guides: agents that know the rules, do the boring steps, and hand the work to the next agent. This post explains how.
+            </p>
+
+            <!-- Section 1 -->
+            <h2 id="classic">1. The Classic Golden Path, in One Minute</h2>
+            <p>
+                A <strong>golden path</strong> is the recommended, ready-made way to do a common engineering task, such as creating a service, setting up CI/CD or deploying. It bundles tested templates, tools, config and good practice into one flow.
+            </p>
+            <ul>
+                <li><strong>Optional, not forced.</strong> It wins because it is the easiest road.</li>
+                <li><strong>Why teams use it:</strong> faster onboarding, less to remember, the same standards everywhere, fewer repeat questions, security built in.</li>
+                <li><strong>Four principles:</strong> optional, transparent, extensible, customizable within limits.</li>
+                <li><strong>How to measure it:</strong> adoption, developer satisfaction, and efficiency (time to first deploy, cycle time, support load).</li>
+            </ul>
+            <p><strong>Sources</strong></p>
+            <ul>
+                <li><a href="https://engineering.atspotify.com/2020/08/how-we-use-golden-paths-to-solve-fragmentation-in-our-software-ecosystem" target="_blank">Spotify Engineering, "How We Use Golden Paths to Solve Fragmentation in Our Software Ecosystem" (2020)</a>, where the term comes from.</li>
+                <li>Netflix, the "paved road" idea for internal tooling.</li>
+                <li><a href="https://jellyfish.co/library/platform-engineering/golden-paths/" target="_blank">Jellyfish, "How to Build Golden Paths Your Developers Will Actually Use"</a></li>
+                <li><a href="https://platformengineering.org/" target="_blank">platformengineering.org</a>, community articles on golden paths and internal developer platforms.</li>
+            </ul>
+
+            <!-- Section 2 -->
+            <h2 id="not-enough">2. Why the Classic Path Is Not Enough Anymore</h2>
+            <p>
+                The classic path is <strong>static</strong>. Someone writes the template and the docs, and then they slowly go stale. Developers still have to read, search and ask. AI-native teams work differently:
+            </p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th></th><th>Classic golden path</th><th>Agentic golden path</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Form</td><td>Templates, scripts, docs</td><td>Templates + agents that use them</td></tr>
+                        <tr><td>Who walks the path</td><td>The developer, alone</td><td>The developer with role-based agents</td></tr>
+                        <tr><td>Knowledge</td><td>Spread across READMEs and wikis</td><td>One structured knowledge base</td></tr>
+                        <tr><td>Starting point</td><td>A template</td><td>A spec</td></tr>
+                        <tr><td>Onboarding</td><td>Read docs, ask people</td><td>Talk to an onboarding agent</td></tr>
+                        <tr><td>Keeping it fresh</td><td>Platform team updates docs</td><td>Agents report gaps, the knowledge base gets updated</td></tr>
+                        <tr><td>Feedback</td><td>Surveys, tickets</td><td>Agent logs, metrics, and surveys</td></tr>
+                        <tr><td>End point</td><td>Deployed to production</td><td>Delivered to the customer and observed</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                The principles stay the same. The path is still optional, transparent, extensible and customizable. What changes is that <strong>the path now talks back</strong>.
+            </p>
+
+            <!-- Section 3 -->
+            <h2 id="big-picture">3. The Big Picture</h2>
+            <p>There are three layers:</p>
+            <ol>
+                <li><strong>Supply:</strong> a knowledge base that feeds every agent.</li>
+                <li><strong>Agents:</strong> role-based agents that each own one part of the path.</li>
+                <li><strong>Flow:</strong> a spec-driven process that moves work from idea to customer.</li>
+            </ol>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    DEV([Developer]) --> AG
+    KB[(Knowledge Base)] --> AG
+    subgraph AG[Role-based Agents]
+        direction LR
+        ON[Onboarding] ~~~ SP[Spec] ~~~ BU[Builder] ~~~ RV[Reviewer]
+        QA[QA] ~~~ RT[Release Test] ~~~ DE[Deployer] ~~~ OB[Observability]
+    end
+    AG --> CUS([Customer])
+    AG -. lessons .-> KB
+                </pre>
+            </div>
+
+            <!-- Section 4 -->
+            <h2 id="knowledge-base">4. The Supply: A Knowledge Base</h2>
+            <p>
+                Every agent is only as good as what it knows. The knowledge base is the <strong>single source of truth</strong> that all agents read from.
+            </p>
+            <blockquote>
+                <strong>Out of scope:</strong> how to build the knowledge base (storage, indexing, retrieval, access control) is not covered in this post. We assume it exists and is well structured.
+            </blockquote>
+            <p>What it should hold:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Section</th><th>Examples</th><th>Main readers</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Engineering standards</td><td>Coding rules, naming, review rules</td><td>Builder, Reviewer</td></tr>
+                        <tr><td>Architecture</td><td>Service map, trunk vs. leaf code, APIs</td><td>Spec, Builder, Reviewer</td></tr>
+                        <tr><td>Specs</td><td>Product specs, ADRs, acceptance criteria</td><td>Spec, QA, Release Test</td></tr>
+                        <tr><td>Templates</td><td>Service skeletons, pipelines, IaC modules</td><td>Builder, Deployer</td></tr>
+                        <tr><td>Runbooks</td><td>Deploy steps, rollback steps, on-call guides</td><td>Deployer, Observability</td></tr>
+                        <tr><td>Environments</td><td>Dev, staging, prod config and access rules</td><td>Onboarding, Deployer</td></tr>
+                        <tr><td>Quality bars</td><td>Test coverage rules, performance budgets, SLOs</td><td>QA, Release Test, Observability</td></tr>
+                        <tr><td>History</td><td>Past incidents, postmortems, known issues</td><td>Observability, Reviewer</td></tr>
+                        <tr><td>People and ownership</td><td>Teams, CODEOWNERS, who to ask</td><td>Onboarding, Reviewer</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Rule of thumb: <strong>if an agent had to guess, the knowledge base has a gap.</strong> Agents should report those gaps.
+            </p>
+
+            <!-- Section 5 -->
+            <h2 id="agents">5. The Agents and Their Roles</h2>
+            <p>
+                Each agent has <strong>one job</strong>, a clear input and a clear output. Small, focused agents are easier to trust, test and replace.
+            </p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Agent</th><th>Job</th><th>Input</th><th>Output</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td><strong>Onboarding</strong></td><td>Get a new engineer productive on day one</td><td>New hire profile, team, repo access</td><td>Local setup done, access requested, first task picked, learning plan</td></tr>
+                        <tr><td><strong>Spec</strong></td><td>Turn an idea into a clear spec</td><td>Ticket, product notes, architecture</td><td>Spec with goals, acceptance criteria, risk level, rollout plan</td></tr>
+                        <tr><td><strong>Builder</strong></td><td>Write the code from the spec</td><td>Approved spec, templates, standards</td><td>Small PRs with tests, behind a feature flag</td></tr>
+                        <tr><td><strong>Reviewer</strong></td><td>Review with fresh eyes</td><td>PR, spec, standards</td><td>Review comments, spec-match check, risk notes</td></tr>
+                        <tr><td><strong>QA</strong></td><td>Prove the change works</td><td>Spec, PR, test data</td><td>Test results, edge cases, missing-test report</td></tr>
+                        <tr><td><strong>Release Test</strong></td><td>Check the release as a whole</td><td>Release candidate, staging env</td><td>Smoke tests, regression results, go/no-go report</td></tr>
+                        <tr><td><strong>Deployer</strong></td><td>Ship safely</td><td>Approved release, runbooks</td><td>Canary rollout, flag changes, rollback if needed</td></tr>
+                        <tr><td><strong>Observability</strong></td><td>Watch production and explain what happens</td><td>Logs, traces, metrics, SLOs</td><td>Health report, alerts, incident summary, lessons for the knowledge base</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>The Observability Agent and Its Sub-Agents</h3>
+            <p>Production is noisy, so the Observability Agent splits the work:</p>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    P[Production signals] --> SUB
+    subgraph SUB[Observability Agent]
+        direction TB
+        L[Logs] ~~~ T[Trace] ~~~ M[Metrics]
+        S[SLO] ~~~ C[Cost] ~~~ U[User Impact]
+    end
+    SUB --> R[Health report + rollback advice]
+                </pre>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Sub-agent</th><th>Watches</th><th>Raises a flag when</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Logs</td><td>Error logs, new log patterns</td><td>A new error type appears after a release</td></tr>
+                        <tr><td>Trace</td><td>Distributed traces</td><td>A request path gets slower or starts failing</td></tr>
+                        <tr><td>Metrics</td><td>Latency, throughput, error rate</td><td>A metric crosses its threshold</td></tr>
+                        <tr><td>SLO</td><td>Error budget</td><td>The budget burns faster than planned</td></tr>
+                        <tr><td>Cost</td><td>Cloud spend</td><td>A release makes a service much more expensive</td></tr>
+                        <tr><td>User Impact</td><td>Tickets, feedback, product analytics</td><td>Users report the same problem, or key metrics drop</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                The coordinator combines their signals into one answer: <strong>is this release healthy, and should we roll back?</strong>
+            </p>
+
+            <h3>Other Agents You Can Add</h3>
+            <ul>
+                <li><strong>Security Agent:</strong> checks dependencies, secrets and risky changes in trunk code.</li>
+                <li><strong>Docs Agent:</strong> updates docs and changelogs from merged specs.</li>
+                <li><strong>Incident Agent:</strong> opens the incident, gathers context, drafts the postmortem.</li>
+                <li><strong>Platform Health Agent:</strong> reports when teams leave the path often. That usually means the path needs to change.</li>
+            </ul>
+
+            <!-- Section 6 -->
+            <h2 id="together">6. How the Agents Work Together</h2>
+            <p>You have two main options.</p>
+
+            <h3>Option A: Composable Agents in One Framework</h3>
+            <p>
+                All roles live in one system and share skills and workflows. <a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra</a> is an example: a set of agent personas (Analyst, Architect, Engineer, Designer and more), each with its own skills and review workflows, running inside Claude Code and similar tools.
+            </p>
+            <ul>
+                <li><strong>Good for:</strong> small and medium teams that want one place to manage all agents.</li>
+                <li><strong>Pros:</strong> shared context, one setup, easy to add new roles.</li>
+                <li><strong>Cons:</strong> one framework to maintain, and a larger blast radius if it breaks.</li>
+            </ul>
+
+            <h3>Option B: Standalone Agents That Talk to Each Other</h3>
+            <p>
+                Each role is its own agent, for example a separate Claude Code session per role. Agents pass work along through a messaging layer, such as Claude Code channels or a team chat. An orchestrator, either a dedicated Claude agent or another model like Grok, controls the order and the handoffs.
+            </p>
+            <ul>
+                <li><strong>Good for:</strong> larger teams, or when different teams own different agents.</li>
+                <li><strong>Pros:</strong> agents can be updated, scaled and replaced one by one.</li>
+                <li><strong>Cons:</strong> you need clear message formats, retries and good logs.</li>
+            </ul>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    subgraph A[Option A: Composable]
+        direction TB
+        F[Framework e.g. Mitra] --> AP
+        subgraph AP[Personas]
+            A1[Spec] ~~~ A2[Builder] ~~~ A3[Reviewer]
+        end
+    end
+
+    subgraph B[Option B: Standalone + orchestrator]
+        direction TB
+        O[Orchestrator: Claude or Grok] <--> CH{{Message channel}} <--> BP
+        subgraph BP[Agents]
+            B1[Spec] ~~~ B2[Builder] ~~~ B3[Reviewer]
+        end
+    end
+                </pre>
+            </div>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th></th><th>Composable (Mitra-style)</th><th>Standalone + orchestrator</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Setup</td><td>One framework</td><td>Many agents + a channel</td></tr>
+                        <tr><td>Shared context</td><td>Built in</td><td>Passed in messages</td></tr>
+                        <tr><td>Scaling</td><td>Grow the framework</td><td>Add or scale one agent</td></tr>
+                        <tr><td>Ownership</td><td>One team</td><td>Each team owns its agent</td></tr>
+                        <tr><td>Failure</td><td>Can affect all roles</td><td>Stays inside one agent</td></tr>
+                        <tr><td>Best for</td><td>Getting started</td><td>Large, multi-team setups</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                <strong>Tip:</strong> start with Option A. Move a role out as a standalone agent once it is stable and needs to scale on its own.
+            </p>
+
+            <h3>Handoff Rules (for Both Options)</h3>
+            <p>Every handoff should carry the same basic package:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Field</th><th>Example</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Spec link</td><td><code>specs/checkout-retry.md</code></td></tr>
+                        <tr><td>What was done</td><td>"Added retry with backoff to payment client"</td></tr>
+                        <tr><td>Proof</td><td>Tests, logs, screenshots</td></tr>
+                        <tr><td>Risk level</td><td>Trunk / leaf</td></tr>
+                        <tr><td>Open questions</td><td>"Unsure about timeout value for EU region"</td></tr>
+                        <tr><td>Next agent</td><td>QA Agent</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Agents should never pass "trust me". They pass <strong>proof</strong>.</p>
+
+            <!-- Section 7 -->
+            <h2 id="flow">7. The Spec-Driven Flow: From Day One to the Customer</h2>
+            <p>
+                The spec is the spine of the agentic path. Every agent reads it, checks against it, and updates it if reality changes. For more on this, see <a href="./spec-driven-development-part-1.html">Spec Driven Development Part 1</a> and <a href="./spec-driven-development-part-2.html">Part 2</a>.
+            </p>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    A[Onboard] --> B[Spec] --> G1{{Human ✅}} --> C[Build + Review] --> G2{{Human ✅}} --> D[QA + Release Test] --> G3{{Human ✅}} --> E[Deploy] --> F[Observe] --> CUS([Customer])
+    F -. lessons .-> B
+                </pre>
+            </div>
+
+            <h3>Step by Step</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Stage</th><th>Agent</th><th>Human role</th><th>Gate to pass</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>1. Onboard</td><td>Onboarding</td><td>Mentor checks in</td><td>Dev can run, test and deploy a sample service</td></tr>
+                        <tr><td>2. Specify</td><td>Spec</td><td><strong>Approves the spec</strong></td><td>Clear goals, acceptance criteria, risk level</td></tr>
+                        <tr><td>3. Build</td><td>Builder</td><td>Answers questions</td><td>Small PRs, tests, behind a flag</td></tr>
+                        <tr><td>4. Review</td><td>Reviewer</td><td><strong>Approves the merge</strong></td><td>Code matches the spec, proof attached</td></tr>
+                        <tr><td>5. Verify</td><td>QA</td><td>Checks edge cases</td><td>Tests fail if the feature breaks</td></tr>
+                        <tr><td>6. Release check</td><td>Release Test</td><td>Reads the report</td><td>Smoke and regression tests green</td></tr>
+                        <tr><td>7. Ship</td><td>Deployer</td><td><strong>Approves the release</strong></td><td>Canary healthy, rollback ready</td></tr>
+                        <tr><td>8. Observe</td><td>Observability + sub-agents</td><td>On-call reviews alerts</td><td>SLOs held, no new errors</td></tr>
+                        <tr><td>9. Learn</td><td>Observability → KB</td><td>Owns the postmortem</td><td>Lessons saved to the knowledge base</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>Humans Stay in Charge</h3>
+            <p>Agents do the work. Humans own the decisions. Three gates always need a person:</p>
+            <ol>
+                <li><strong>Spec approval:</strong> are we building the right thing?</li>
+                <li><strong>Merge approval:</strong> is this the right code, and can someone explain it?</li>
+                <li><strong>Release approval:</strong> is it safe to ship now?</li>
+            </ol>
+            <p>
+                For trunk code, the risky shared parts, add stricter human review. For leaf code, agents can carry more of the load. See <a href="./code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a>.
+            </p>
+
+            <!-- Section 8 -->
+            <h2 id="onboarding">8. Onboarding: The Biggest Quick Win</h2>
+            <p>Onboarding is where the agentic path pays off first.</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>When</th><th>Classic path</th><th>Agentic path</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Day 1</td><td>Read the wiki, ask for access</td><td>Onboarding Agent sets up the machine, requests access, explains the service map</td></tr>
+                        <tr><td>Day 2–3</td><td>Clone repos, fight local setup</td><td>Agent runs a guided "hello world" deploy on the golden path</td></tr>
+                        <tr><td>Week 1</td><td>Find a starter ticket</td><td>Spec Agent picks a small leaf-code ticket and drafts the spec with the new hire</td></tr>
+                        <tr><td>Week 2</td><td>First PR, many review rounds</td><td>First change in production, behind a flag, with proof from QA and Release Test</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                The new hire learns the path <strong>by walking it</strong>, with an agent explaining each step, not by reading about it.
+            </p>
+
+            <!-- Section 9 -->
+            <h2 id="principles">9. Keeping the Classic Principles</h2>
+            <p>The four classic principles still apply. Here is how they look with agents:</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Principle</th><th>Classic meaning</th><th>Agentic meaning</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Optional</td><td>Teams can leave the path</td><td>Teams can skip or swap any agent</td></tr>
+                        <tr><td>Transparent</td><td>You can see what the pipeline does</td><td>Every agent logs what it did and why</td></tr>
+                        <tr><td>Extensible</td><td>Add steps to the pipeline</td><td>Add new agents or sub-agents</td></tr>
+                        <tr><td>Customizable</td><td>Change settings without forking</td><td>Change agent rules through the knowledge base, not by forking agents</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Section 10 -->
+            <h2 id="measuring">10. Measuring the Agentic Path</h2>
+            <p>Keep the classic metrics and add a few agent-specific ones.</p>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Area</th><th>Metric</th><th>Warning sign</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Adoption</td><td>% of services and changes that use the agents</td><td>Teams turn agents off</td></tr>
+                        <tr><td>Onboarding</td><td>Time to first production change</td><td>Not faster than before</td></tr>
+                        <tr><td>Delivery</td><td>Cycle time, deployment frequency</td><td>Flat or getting worse</td></tr>
+                        <tr><td>Quality</td><td>Change failure rate, rollbacks, escaped bugs</td><td>Rising after adding agents</td></tr>
+                        <tr><td>Agent trust</td><td>% of agent output accepted without big rework</td><td>Humans redo most of the work</td></tr>
+                        <tr><td>Knowledge base health</td><td>Gaps reported by agents, time to fix them</td><td>Same gaps reported again and again</td></tr>
+                        <tr><td>Cost</td><td>Agent cost per shipped change</td><td>Rising faster than value</td></tr>
+                        <tr><td>Satisfaction</td><td>Developer surveys and interviews</td><td>"The agents slow me down"</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Dashboards show <em>what</em> happened. Talking to developers shows <em>why</em>.</p>
+
+            <!-- Section 11 -->
+            <h2 id="start">11. How to Start</h2>
+            <p>Do not build eight agents at once.</p>
+            <ol>
+                <li><strong>Pick one painful path.</strong> "New service to first deploy" is a good first choice.</li>
+                <li><strong>Write the knowledge base pages for it:</strong> standards, template, runbook, environments.</li>
+                <li><strong>Add two agents:</strong> Onboarding and Deployer.</li>
+                <li><strong>Add the Spec Agent</strong> and make specs the starting point.</li>
+                <li><strong>Add Reviewer and QA</strong> once the specs are stable.</li>
+                <li><strong>Add Observability</strong> with one or two sub-agents (Logs and Metrics first).</li>
+                <li><strong>Measure, listen, and grow</strong> one agent at a time.</li>
+            </ol>
+            <div class="figure-container">
+                <pre class="mermaid">
+flowchart LR
+    V1[v1: KB + Onboarding + Deployer] --> V2[v2: + Spec] --> V3[v3: + Reviewer + QA] --> V4[v4: + Release Test + Observability] --> V5[v5: + Security, Docs, Incident]
+                </pre>
+            </div>
+
+            <!-- Section 12 -->
+            <h2 id="risks">12. Risks to Watch</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr><th>Risk</th><th>What it looks like</th><th>How to reduce it</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr><td>Stale knowledge</td><td>Agents follow old rules</td><td>Agents report gaps, owners review the KB regularly</td></tr>
+                        <tr><td>Over-trust</td><td>People merge agent work without reading it</td><td>Human gates, proof in every handoff</td></tr>
+                        <tr><td>Black-box agents</td><td>Nobody knows why an agent did something</td><td>Agent logs, decisions linked to spec and KB pages</td></tr>
+                        <tr><td>Too much access</td><td>Deployer can do anything in prod</td><td>Least privilege, approvals for risky actions</td></tr>
+                        <tr><td>Agent sprawl</td><td>Many agents with overlapping jobs</td><td>One job per agent, one owner per agent</td></tr>
+                        <tr><td>Cost creep</td><td>Agent runs cost more than they save</td><td>Track cost per change, cap long runs</td></tr>
+                        <tr><td>Skill loss</td><td>Engineers cannot work without agents</td><td>Authors must explain every change in their own words</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>
+                Many of these risks are about the system around the model, not the model itself. <a href="./harness-engineering.html">Harness Engineering</a> covers that side in more depth.
+            </p>
+
+            <!-- Section 13 -->
+            <h2 id="takeaways">13. Takeaways</h2>
+            <ul>
+                <li>The classic golden path is still the base: optional, transparent, extensible, customizable.</li>
+                <li>The <strong>knowledge base</strong> is the supply. Without it, agents guess.</li>
+                <li><strong>Role-based agents</strong> walk the path with the developer, from day one to the customer.</li>
+                <li><strong>Specs</strong> connect every step and every agent.</li>
+                <li>Start <strong>composable</strong> (for example, with <a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra</a>). Split agents out when they need to scale.</li>
+                <li><strong>Humans approve</strong> the spec, the merge and the release.</li>
+                <li>Measure adoption, speed, quality, trust and cost, and keep improving.</li>
+            </ul>
+
+            <!-- Section 14 -->
+            <h2 id="read-more">14. Read More</h2>
+            <ul>
+                <li><a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra: composable AI agent personas</a></li>
+                <li><a href="./spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
+                <li><a href="./spec-driven-development-part-2.html">Why Spec Driven Development, Part 2: The Framework</a></li>
+                <li><a href="./code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a></li>
+                <li><a href="./harness-engineering.html">Harness Engineering</a></li>
+                <li><a href="./claude-code-best-practices.html">Claude Code Best Practices</a></li>
+            </ul>
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+    <!-- Scripts -->
+    <script type="module">
+        import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs';
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        mermaid.initialize({ startOnLoad: true, theme: isDark ? 'dark' : 'default' });
+    </script>
+</body>
+
+</html>
