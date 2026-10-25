@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Security Compliance in Simple English, Part 2: STRIDE Threat Modeling for SOC 2 and CASA | Saeed Vayghani</title>
+    <meta name="description" content="How to use the STRIDE threat model to prepare for SOC 2 and Google CASA: a simple method, a worked example, control mappings and an evidence checklist.">
+    <meta name="keywords" content="STRIDE, threat modeling, SOC 2, CASA, OWASP ASVS, data flow diagram, security evidence, risk assessment, Trust Services Criteria">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html">
+    <meta property="og:title" content="Security Compliance in Simple English, Part 2: STRIDE Threat Modeling for SOC 2 and CASA | Saeed Vayghani">
+    <meta property="og:description" content="How to use the STRIDE threat model to prepare for SOC 2 and Google CASA: a simple method, a worked example, control mappings and an evidence checklist.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html">
+    <meta name="twitter:title" content="Security Compliance in Simple English, Part 2: STRIDE Threat Modeling for SOC 2 and CASA | Saeed Vayghani">
+    <meta name="twitter:description" content="How to use the STRIDE threat model to prepare for SOC 2 and Google CASA: a simple method, a worked example, control mappings and an evidence checklist.">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">&larr; Back to Blog</a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <div class="post-title-group">
+                    <h1 class="post-title">Security Compliance in Simple English</h1>
+                    <h2 class="post-title">Part 2: STRIDE Threat Modeling for SOC 2 and CASA</h2>
+                </div>
+                <time class="post-date">October 25, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Security</span>
+                    <span class="pill-tag pill-media">Threat Modeling</span>
+                    <span class="pill-tag pill-realestate">SOC 2</span>
+                </div>
+            </div>
+
+<p>
+In <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1</a> we looked at ISO 27001, SOC 2, GDPR and CASA. They all ask a similar question: <em>do you know how your system can be attacked, and what did you do about it?</em> STRIDE is a simple way to answer it, and to leave behind the evidence an auditor wants to see.
+</p>
+<blockquote>
+STRIDE is not required by SOC 2 or CASA. It is a practical method that produces the risk records and secure-design proof they look for.
+</blockquote>
+
+<div class="toc-container card" id="toc">
+<h3>Table of Contents</h3>
+<ol>
+<li><a href="#why">1. Where STRIDE Fits</a></li>
+<li><a href="#what">2. What STRIDE Is</a></li>
+<li><a href="#how">3. How to Run a STRIDE Session</a></li>
+<li><a href="#ex1">4. Example 1: Inbox Summarizer</a></li>
+<li><a href="#ex2">5. Example 2: File Sharing App</a></li>
+<li><a href="#ex3">6. Example 3: Payment Webhooks</a></li>
+<li><a href="#trace">7. Follow One Threat to the End</a></li>
+<li><a href="#soc2">8. Using STRIDE for SOC 2</a></li>
+<li><a href="#casa">9. Using STRIDE for CASA</a></li>
+<li><a href="#evidence">10. Turning Threats into Evidence</a></li>
+<li><a href="#pitfalls">11. Common Pitfalls</a></li>
+<li><a href="#cheat">12. Quick Answers</a></li>
+<li><a href="#takeaways">13. Takeaways</a></li>
+</ol>
+</div>
+
+<h2 id="why">Where STRIDE Fits</h2>
+<p>SOC 2 and CASA are the <strong>exam</strong>. STRIDE is the <strong>study plan</strong>. You use it early, at design time, to find problems while they are cheap to fix. Then your controls and your records become the answers.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 132" role="img" aria-labelledby="p2-where-t"><title id="p2-where-t">Where STRIDE fits: design, controls, evidence, audit</title><defs><marker id="p2-where-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="38.0" y="24" width="120" height="84" rx="6" class="box-accent"/><text x="98.0" y="52.0" text-anchor="middle" class="t-strong">1 Design</text><text x="98.0" y="70.0" text-anchor="middle">find threats</text><text x="98.0" y="88.0" text-anchor="middle">with STRIDE</text><line x1="160.0" y1="66.0" x2="184.0" y2="66.0" class="arrow" marker-end="url(#p2-where-a)"/><rect x="186.0" y="24" width="120" height="84" rx="6" class="box"/><text x="246.0" y="52.0" text-anchor="middle" class="t-strong">2 Controls</text><text x="246.0" y="70.0" text-anchor="middle">fix them with</text><text x="246.0" y="88.0" text-anchor="middle">real controls</text><line x1="308.0" y1="66.0" x2="332.0" y2="66.0" class="arrow" marker-end="url(#p2-where-a)"/><rect x="334.0" y="24" width="120" height="84" rx="6" class="box"/><text x="394.0" y="52.0" text-anchor="middle" class="t-strong">3 Evidence</text><text x="394.0" y="70.0" text-anchor="middle">save proof:</text><text x="394.0" y="88.0" text-anchor="middle">tickets, logs</text><line x1="456.0" y1="66.0" x2="480.0" y2="66.0" class="arrow" marker-end="url(#p2-where-a)"/><rect x="482.0" y="24" width="120" height="84" rx="6" class="box"/><text x="542.0" y="52.0" text-anchor="middle" class="t-strong">4 Audit</text><text x="542.0" y="70.0" text-anchor="middle">SOC 2 or CASA</text><text x="542.0" y="88.0" text-anchor="middle">reviews it</text></svg></div>
+
+<div class="category-head" id="method">
+<span class="category-eyebrow">The method</span>
+<h2>Learn STRIDE</h2>
+<p>What the six threats are, and how to run a short session with your team.</p>
+<p class="category-items">What it is &middot; How to run it</p>
+</div>
+
+<section class="pattern" id="what">
+<div class="pattern-head">
+<span class="pattern-num">01</span>
+<h3>What STRIDE Is</h3>
+<span class="pattern-idea">&ldquo;Six questions for every part of the system.&rdquo;</span>
+</div>
+<p><strong>STRIDE</strong> is a threat modeling checklist from Microsoft. Its name is the first letter of six threat types. For each part of your system you ask: "Could an attacker do this?"</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="p2-wheel-t"><title id="p2-wheel-t">The six STRIDE threats and the security property each one breaks</title><defs><marker id="p2-wheel-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="14" width="296" height="62" rx="6" class="box-accent"/><text x="42" y="52" text-anchor="middle" class="t-accent">S</text><text x="68" y="42" text-anchor="start" class="t-strong">Spoofing</text><text x="68" y="62" text-anchor="start">breaks: authentication</text><rect x="328" y="14" width="296" height="62" rx="6" class="box-accent"/><text x="354" y="52" text-anchor="middle" class="t-accent">T</text><text x="380" y="42" text-anchor="start" class="t-strong">Tampering</text><text x="380" y="62" text-anchor="start">breaks: integrity</text><rect x="16" y="86" width="296" height="62" rx="6" class="box-accent"/><text x="42" y="124" text-anchor="middle" class="t-accent">R</text><text x="68" y="114" text-anchor="start" class="t-strong">Repudiation</text><text x="68" y="134" text-anchor="start">breaks: accountability</text><rect x="328" y="86" width="296" height="62" rx="6" class="box-accent"/><text x="354" y="124" text-anchor="middle" class="t-accent">I</text><text x="380" y="114" text-anchor="start" class="t-strong">Info disclosure</text><text x="380" y="134" text-anchor="start">breaks: confidentiality</text><rect x="16" y="158" width="296" height="62" rx="6" class="box-accent"/><text x="42" y="196" text-anchor="middle" class="t-accent">D</text><text x="68" y="186" text-anchor="start" class="t-strong">Denial of service</text><text x="68" y="206" text-anchor="start">breaks: availability</text><rect x="328" y="158" width="296" height="62" rx="6" class="box-accent"/><text x="354" y="196" text-anchor="middle" class="t-accent">E</text><text x="380" y="186" text-anchor="start" class="t-strong">Elevation of privilege</text><text x="380" y="206" text-anchor="start">breaks: authorization</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Letter</th><th>Threat</th><th>Plain meaning</th><th>Example</th><th>Typical fix</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong></td><td>Spoofing</td><td>Pretending to be someone else</td><td>Using a stolen login token</td><td>Strong login, MFA, short sessions</td></tr>
+<tr><td><strong>T</strong></td><td>Tampering</td><td>Changing data you should not change</td><td>Editing a request to change a price</td><td>Input checks, signatures, access limits</td></tr>
+<tr><td><strong>R</strong></td><td>Repudiation</td><td>Denying you did something</td><td>An admin deletes data and no log shows it</td><td>Audit logs that cannot be edited</td></tr>
+<tr><td><strong>I</strong></td><td>Information disclosure</td><td>Leaking data</td><td>An API returns other users' emails</td><td>Encryption, access checks, less data</td></tr>
+<tr><td><strong>D</strong></td><td>Denial of service</td><td>Making the service unavailable</td><td>Flooding the login endpoint</td><td>Rate limits, queues, autoscaling</td></tr>
+<tr><td><strong>E</strong></td><td>Elevation of privilege</td><td>Getting more access than allowed</td><td>A normal user reaches admin features</td><td>Role checks on every request</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each letter breaks one security property: authentication, integrity, accountability, confidentiality, availability, authorization. That makes it easy to link each threat to a control.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="how">
+<div class="pattern-head">
+<span class="pattern-num">02</span>
+<h3>How to Run a Session</h3>
+<span class="pattern-idea">&ldquo;Draw, ask, rank, fix, record.&rdquo;</span>
+</div>
+<p>You do not need special tools. A whiteboard and an hour are enough for the first round.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 132" role="img" aria-labelledby="p2-flow-t"><title id="p2-flow-t">STRIDE workflow: draw, mark boundaries, apply STRIDE, rank, fix, record</title><defs><marker id="p2-flow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="24" width="98" height="84" rx="6" class="box"/><text x="55.0" y="52.0" text-anchor="middle" class="t-strong">1 Draw</text><text x="55.0" y="70.0" text-anchor="middle">data flow</text><text x="55.0" y="88.0" text-anchor="middle">diagram</text><line x1="106.0" y1="66.0" x2="110.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="112.0" y="24" width="98" height="84" rx="6" class="box"/><text x="161.0" y="52.0" text-anchor="middle" class="t-strong">2 Mark</text><text x="161.0" y="70.0" text-anchor="middle">trust</text><text x="161.0" y="88.0" text-anchor="middle">boundaries</text><line x1="212.0" y1="66.0" x2="216.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="218.0" y="24" width="98" height="84" rx="6" class="box-accent"/><text x="267.0" y="52.0" text-anchor="middle" class="t-strong">3 Apply</text><text x="267.0" y="70.0" text-anchor="middle">STRIDE to</text><text x="267.0" y="88.0" text-anchor="middle">each part</text><line x1="318.0" y1="66.0" x2="322.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="324.0" y="24" width="98" height="84" rx="6" class="box"/><text x="373.0" y="52.0" text-anchor="middle" class="t-strong">4 Rank</text><text x="373.0" y="70.0" text-anchor="middle">by risk:</text><text x="373.0" y="88.0" text-anchor="middle">H, M or L</text><line x1="424.0" y1="66.0" x2="428.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="430.0" y="24" width="98" height="84" rx="6" class="box"/><text x="479.0" y="52.0" text-anchor="middle" class="t-strong">5 Fix</text><text x="479.0" y="70.0" text-anchor="middle">add a</text><text x="479.0" y="88.0" text-anchor="middle">control</text><line x1="530.0" y1="66.0" x2="534.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="536.0" y="24" width="98" height="84" rx="6" class="box"/><text x="585.0" y="52.0" text-anchor="middle" class="t-strong">6 Record</text><text x="585.0" y="70.0" text-anchor="middle">save the</text><text x="585.0" y="88.0" text-anchor="middle">evidence</text></svg></div>
+<ol>
+<li><strong>Draw</strong> a data flow diagram: users, services, databases, and the arrows between them.</li>
+<li><strong>Mark trust boundaries.</strong> A boundary is a line where the level of trust changes, such as the internet to your backend, or your backend to a vendor.</li>
+<li><strong>Apply STRIDE</strong> to each part. The table below shows which letters usually apply.</li>
+<li><strong>Rank</strong> each threat as high, medium or low.</li>
+<li><strong>Fix</strong> the threat with a control, or accept it and write down why.</li>
+<li><strong>Record</strong> the result and link it to tickets and tests.</li>
+</ol>
+<h4>Which letters apply to which part</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Part</th><th>What it is</th><th>STRIDE threats that usually apply</th></tr></thead>
+<tbody>
+<tr><td><strong>External entity</strong></td><td>A user or another system you do not control</td><td>S, R</td></tr>
+<tr><td><strong>Process</strong></td><td>Code that does work, like an API or a worker</td><td>S, T, R, I, D, E</td></tr>
+<tr><td><strong>Data store</strong></td><td>A database, a bucket, a cache</td><td>T, I, D (and R if it holds logs)</td></tr>
+<tr><td><strong>Data flow</strong></td><td>Data moving between two parts</td><td>T, I, D</td></tr>
+</tbody>
+</table>
+</div>
+<h4>A simple risk ranking</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Risk</th><th>Meaning</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><strong>High</strong></td><td>Easy to attack and a big impact (for example all user data)</td><td>Fix before launch</td></tr>
+<tr><td><strong>Medium</strong></td><td>Harder to attack, or a smaller impact</td><td>Fix soon, with a date</td></tr>
+<tr><td><strong>Low</strong></td><td>Hard to attack and a small impact</td><td>Accept it, and write down why</td></tr>
+</tbody>
+</table>
+</div>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<div class="category-head" id="examples">
+<span class="category-eyebrow">Practice</span>
+<h2>Worked Examples</h2>
+<p>Three small apps with three different shapes. Each one has a diagram, a threat table, and fixes you can copy. A fourth card follows one threat all the way to the evidence.</p>
+<p class="category-items">Gmail summarizer &middot; File sharing &middot; Payment webhooks &middot; One threat end to end</p>
+</div>
+<div class="table-container">
+<table>
+<thead><tr><th>Example</th><th>What it is</th><th>Why it is useful to study</th><th>Letters you will see most</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Inbox Summarizer</strong></td><td>Web app that reads Gmail and summarizes it with AI</td><td>Needs both SOC 2 and CASA. Has OAuth and AI risks</td><td>S, E, I</td></tr>
+<tr><td><strong>2. File Sharing App</strong></td><td>Users upload files and share links</td><td>Storage, untrusted files and links that leave your trust boundary</td><td>I, T, D</td></tr>
+<tr><td><strong>3. Payment Webhooks</strong></td><td>Receives billing events from a payment provider</td><td>A public endpoint that trusts outside messages</td><td>S, T</td></tr>
+</tbody>
+</table>
+</div>
+<section class="pattern" id="ex1">
+<div class="pattern-head">
+<span class="pattern-num">03</span>
+<h3>Example 1: Inbox Summarizer</h3>
+<span class="pattern-idea">&ldquo;An app that reads Gmail.&rdquo;</span>
+</div>
+<p>Imagine a web app called <strong>Inbox Summarizer</strong>. Users connect their Gmail, and the app uses AI to summarize their email. It needs a Gmail restricted scope, so it will need <strong>CASA</strong>. Business customers will also ask for <strong>SOC 2</strong>.</p>
+<h4>Step 1 and 2: draw it and mark the boundary</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 250" role="img" aria-labelledby="p2-dfd-t"><title id="p2-dfd-t">Data flow diagram of the Inbox Summarizer app with a trust boundary around the backend</title><defs><marker id="p2-dfd-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="14" y="100" width="96" height="60" rx="6" class="box"/><text x="62.0" y="125.0" text-anchor="middle" class="t-strong">User</text><text x="62.0" y="143.0" text-anchor="middle">browser</text><text x="62" y="182" text-anchor="middle" class="t-accent">S · R</text><rect x="150" y="26" width="340" height="206" rx="8" class="box-faint"/><text x="164" y="48" text-anchor="start">your backend (trust boundary)</text><rect x="170" y="100" width="110" height="60" rx="6" class="box-accent"/><text x="225.0" y="125.0" text-anchor="middle" class="t-strong">Web API</text><text x="225.0" y="143.0" text-anchor="middle">+ AI step</text><text x="225" y="182" text-anchor="middle" class="t-accent">S T R I D E</text><rect x="350" y="56" width="110" height="60" rx="6" class="box"/><text x="405.0" y="81.0" text-anchor="middle" class="t-strong">Database</text><text x="405.0" y="99.0" text-anchor="middle">tokens + data</text><text x="405" y="134" text-anchor="middle" class="t-accent">T · I</text><rect x="520" y="100" width="100" height="60" rx="6" class="box"/><text x="570.0" y="125.0" text-anchor="middle" class="t-strong">Gmail API</text><text x="570.0" y="143.0" text-anchor="middle">(Google)</text><text x="570" y="182" text-anchor="middle" class="t-accent">S · I</text><line x1="112" y1="130" x2="168" y2="130" class="arrow" marker-end="url(#p2-dfd-a)"/><text x="131" y="120" text-anchor="middle">HTTPS</text><line x1="282" y1="112" x2="348" y2="90" class="arrow" marker-end="url(#p2-dfd-a)"/><text x="318" y="82" text-anchor="middle">query</text><line x1="282" y1="150" x2="518" y2="150" class="arrow" marker-end="url(#p2-dfd-a)"/><text x="400" y="170" text-anchor="middle">OAuth + HTTPS</text><text x="320" y="218" text-anchor="middle">letters = STRIDE threats to check for each part</text></svg></div>
+<h4>Step 3 to 5: threats, fixes and ranks</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>ID</th><th>Part</th><th>Type</th><th>Threat</th><th>Fix</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>Web API</td><td>S</td><td>Attacker reuses a stolen session cookie</td><td>Secure, HttpOnly and SameSite cookies, new session ID at login, server-side revocation, idle timeout (MFA at login does not stop a stolen cookie)</td><td>Medium</td></tr>
+<tr><td>T2</td><td>Web API</td><td>E</td><td>A user changes an ID in the URL and reads another user's summaries</td><td>Check the owner on every request, add a test</td><td>High</td></tr>
+<tr><td>T3</td><td>Database</td><td>I</td><td>Gmail refresh tokens leak from the database or a backup</td><td>Encrypt tokens with a managed key, limit DB access, never log tokens</td><td>High</td></tr>
+<tr><td>T4</td><td>Database</td><td>T</td><td>Someone edits summary rows directly</td><td>Least-privilege DB roles, audit trail, approved changes only</td><td>Medium</td></tr>
+<tr><td>T5</td><td>Web API</td><td>R</td><td>An admin reads a user's data and no record exists</td><td>Log every admin action in append-only storage.</td><td>Medium</td></tr>
+<tr><td>T6</td><td>Web API</td><td>D</td><td>A flood of requests uses up the server and the AI budget</td><td>Per-user rate limits, a queue, budget alerts</td><td>Medium</td></tr>
+<tr><td>T7</td><td>Gmail API flow</td><td>S</td><td>A fake redirect steals the OAuth code</td><td>Exact redirect allowlist, state value, PKCE</td><td>High</td></tr>
+<tr><td>T8</td><td>Web API + AI</td><td>T, I</td><td>Text inside an email tricks the AI into leaking data</td><td>Treat email text as untrusted, give the model only that user's data, limit the tools it can call, do not auto-render model-written links or images, ask the user to confirm actions</td><td>High</td></tr>
+</tbody>
+</table>
+</div>
+<p>Look at how the table reads like a to-do list. Every row has a fix and a rank. That is exactly what an auditor wants: risks that are found, rated and followed to the end.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="ex2">
+<div class="pattern-head">
+<span class="pattern-num">04</span>
+<h3>Example 2: File Sharing App</h3>
+<span class="pattern-idea">&ldquo;Untrusted files and shared links.&rdquo;</span>
+</div>
+<p>A team app where people upload files and share them with a link. The new risk here is <strong>untrusted files</strong> and <strong>links that leave your system</strong>.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 276" role="img" aria-labelledby="p2-dfd2-t"><title id="p2-dfd2-t">Data flow diagram of a file sharing app with storage, a scan worker and an external link recipient</title><defs><marker id="p2-dfd2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="14" y="92" width="96" height="60" rx="6" class="box"/><text x="62.0" y="117.0" text-anchor="middle" class="t-strong">User</text><text x="62.0" y="135.0" text-anchor="middle">browser</text><text x="62" y="174" text-anchor="middle" class="t-accent">S · R</text><rect x="140" y="14" width="380" height="226" rx="8" class="box-faint"/><text x="154" y="34" text-anchor="start">your cloud (trust boundary)</text><rect x="160" y="92" width="100" height="60" rx="6" class="box-accent"/><text x="210.0" y="117.0" text-anchor="middle" class="t-strong">Web API</text><text x="210.0" y="135.0" text-anchor="middle">(uploads)</text><text x="210" y="174" text-anchor="middle" class="t-accent">S T R I D E</text><rect x="360" y="56" width="130" height="56" rx="6" class="box"/><text x="425.0" y="79.0" text-anchor="middle" class="t-strong">Object storage</text><text x="425.0" y="97.0" text-anchor="middle">the files</text><text x="455" y="140" text-anchor="middle" class="t-accent">T · I · D</text><rect x="360" y="160" width="130" height="52" rx="6" class="box"/><text x="425.0" y="181.0" text-anchor="middle" class="t-strong">Scan worker</text><text x="425.0" y="199.0" text-anchor="middle">checks files</text><text x="425" y="230" text-anchor="middle" class="t-accent">T · D · E</text><rect x="540" y="92" width="86" height="60" rx="6" class="box"/><text x="583.0" y="117.0" text-anchor="middle" class="t-strong">Link</text><text x="583.0" y="135.0" text-anchor="middle">recipient</text><text x="583" y="174" text-anchor="middle" class="t-accent">S · I</text><line x1="112" y1="122" x2="158" y2="122" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="131" y="112" text-anchor="middle">HTTPS</text><line x1="262" y1="108" x2="358" y2="84" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="304" y="82" text-anchor="middle">upload</text><line x1="400" y1="114" x2="400" y2="158" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="372" y="140" text-anchor="middle">new</text><line x1="538" y1="124" x2="492" y2="104" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="583" y="84" text-anchor="middle">signed link</text><text x="320" y="266" text-anchor="middle">letters = STRIDE threats to check for each part</text></svg></div>
+<p>The dashed line is the trust boundary. A person who opens a shared link is outside it, so if a setting is wrong, every file they can reach is exposed.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>ID</th><th>Part</th><th>Type</th><th>Threat</th><th>Fix</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Object storage</td><td>I</td><td>A public bucket or guessable file URLs expose private files</td><td>Private bucket by default, short-lived signed URLs, random file IDs</td><td>High</td></tr>
+<tr><td>D2</td><td>Web API</td><td>E</td><td>A viewer-role user calls the delete or share endpoint</td><td>Role check for each action, one test per role</td><td>High</td></tr>
+<tr><td>D3</td><td>Object storage</td><td>T</td><td>Someone uploads a malicious file (malware, or HTML that runs script when opened)</td><td>Check type by content, serve files from a separate domain with <code>Content-Disposition: attachment</code> and <code>X-Content-Type-Options: nosniff</code>, run the scan worker</td><td>High</td></tr>
+<tr><td>D4</td><td>Scan worker</td><td>D</td><td>A huge file or zip bomb uses up the worker</td><td>Size limits, timeouts, a sandboxed worker</td><td>Medium</td></tr>
+<tr><td>D5</td><td>Signed link</td><td>I</td><td>A link is forwarded and a stranger opens it</td><td>Expiry time, optional login, view history</td><td>Medium</td></tr>
+<tr><td>D6</td><td>Web API</td><td>R</td><td>A user shares a file outside the company and denies it</td><td>Log every share with user, time and recipient</td><td>Medium</td></tr>
+<tr><td>D7</td><td>Scan worker</td><td>E</td><td>A parser bug lets a file reach the worker's cloud permissions</td><td>Least-privilege role, no network except storage</td><td>Medium</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What is different from Example 1</h4>
+<ul>
+<li>The big risks are <strong>information disclosure</strong> (a wrong link or bucket setting) and <strong>tampering</strong> (a bad file).</li>
+<li>One config setting (a public bucket) can break everything. Put the setting and a check for it in your evidence.</li>
+<li>For CASA, uploads fall under data validation: limit them to expected file types, and make sure uploaded content cannot run by itself.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="ex3">
+<div class="pattern-head">
+<span class="pattern-num">05</span>
+<h3>Example 3: Payment Webhooks</h3>
+<span class="pattern-idea">&ldquo;A public endpoint that must be trusted.&rdquo;</span>
+</div>
+<p>Your app receives events from a payment provider, such as "invoice paid". The endpoint is <strong>public</strong>, and you must trust what arrives. This is a small system, but spoofing and replay are classic problems.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 306" role="img" aria-labelledby="p2-dfd3-t"><title id="p2-dfd3-t">Data flow diagram of a payment webhook: provider and attacker send events to an endpoint, a queue, a billing worker and a database</title><defs><marker id="p2-dfd3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="14" y="70" width="100" height="60" rx="6" class="box"/><text x="64.0" y="95.0" text-anchor="middle" class="t-strong">Payment</text><text x="64.0" y="113.0" text-anchor="middle">provider</text><text x="64" y="150" text-anchor="middle" class="t-accent">S · T</text><rect x="14" y="176" width="100" height="50" rx="6" class="box-red"/><text x="64.0" y="196.0" text-anchor="middle" class="t-strong">Attacker</text><text x="64.0" y="214.0" text-anchor="middle">fake sender</text><text x="64" y="246" text-anchor="middle" class="t-red">fake events</text><rect x="150" y="14" width="476" height="256" rx="8" class="box-faint"/><text x="164" y="34" text-anchor="start">your backend (trust boundary)</text><text x="225" y="74" text-anchor="middle" class="t-accent">S · T · I · D</text><rect x="170" y="84" width="110" height="60" rx="6" class="box-accent"/><text x="225.0" y="109.0" text-anchor="middle" class="t-strong">Webhook</text><text x="225.0" y="127.0" text-anchor="middle">endpoint</text><text x="385" y="74" text-anchor="middle" class="t-accent">T · D</text><rect x="340" y="84" width="90" height="60" rx="6" class="box"/><text x="385.0" y="109.0" text-anchor="middle" class="t-strong">Queue</text><text x="385.0" y="127.0" text-anchor="middle">events</text><text x="555" y="74" text-anchor="middle" class="t-accent">T · R · E</text><rect x="500" y="84" width="110" height="60" rx="6" class="box"/><text x="555.0" y="109.0" text-anchor="middle" class="t-strong">Billing</text><text x="555.0" y="127.0" text-anchor="middle">worker</text><rect x="340" y="196" width="90" height="46" rx="6" class="box"/><text x="385.0" y="214.0" text-anchor="middle" class="t-strong">Signing</text><text x="385.0" y="232.0" text-anchor="middle">secret</text><text x="385" y="260" text-anchor="middle" class="t-accent">I</text><rect x="500" y="188" width="110" height="54" rx="6" class="box"/><text x="555.0" y="210.0" text-anchor="middle" class="t-strong">Database</text><text x="555.0" y="228.0" text-anchor="middle">plans, invoices</text><text x="555" y="260" text-anchor="middle" class="t-accent">T · I</text><line x1="116" y1="100" x2="168" y2="108" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="142" y="90" text-anchor="middle">HTTPS</text><line x1="116" y1="196" x2="168" y2="138" class="arrow-red" marker-end="url(#p2-dfd3-a)"/><line x1="282" y1="114" x2="338" y2="114" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="310" y="104" text-anchor="middle">OK</text><line x1="432" y1="114" x2="498" y2="114" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="465" y="104" text-anchor="middle">event</text><line x1="555" y1="146" x2="555" y2="186" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="590" y="170" text-anchor="middle">update</text><line x1="338" y1="208" x2="272" y2="148" class="arrow-dash" marker-end="url(#p2-dfd3-a)"/><text x="256" y="196" text-anchor="middle">verify</text><text x="320" y="296" text-anchor="middle">letters = STRIDE threats to check for each part</text></svg></div>
+<p>The red dashed arrow is an attacker pretending to be the payment provider. The only thing that tells the two senders apart is the signature, which the endpoint checks with the signing secret.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>ID</th><th>Part</th><th>Type</th><th>Threat</th><th>Fix</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>W1</td><td>Webhook</td><td>S</td><td>An attacker posts a fake "payment succeeded" event</td><td>Verify the provider's signature on the raw body, with the provider's library or a timing-safe compare</td><td>High</td></tr>
+<tr><td>W2</td><td>Webhook</td><td>T</td><td>The event body is changed on the way</td><td>Signature over the exact bytes, HTTPS only</td><td>High</td></tr>
+<tr><td>W3</td><td>Webhook</td><td>T</td><td>An old valid event is sent again (replay)</td><td>Check the timestamp, store event IDs, ignore duplicates. Events can also arrive out of order, so check the current state</td><td>Medium</td></tr>
+<tr><td>W4</td><td>Billing</td><td>E</td><td>An event for account A upgrades account B</td><td>Find the account from the stored provider customer ID, not from free text</td><td>High</td></tr>
+<tr><td>W5</td><td>Webhook</td><td>I</td><td>The signing secret ends up in code or logs</td><td>Secrets manager, rotation, never log the signing secret</td><td>High</td></tr>
+<tr><td>W6</td><td>Queue</td><td>D</td><td>An event flood or retry storm</td><td>Reply fast, queue the work, add a dead-letter queue</td><td>Medium</td></tr>
+<tr><td>W7</td><td>Billing</td><td>R</td><td>A plan changes and nobody can say why</td><td>Save the event ID with every plan change</td><td>Medium</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What is different from Example 1</h4>
+<ul>
+<li>There are no user logins here. The proof of who is calling is a <strong>signature</strong>, so spoofing (S) is about the signature check.</li>
+<li>The rule of thumb: do not act on an event you did not verify.</li>
+<li>For SOC 2 this supports CC6 (access) and CC7 (monitoring). Failed signature checks are a good alert.</li>
+<li>CASA has no webhook-specific section, so follow your provider's own webhook guide.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="trace">
+<div class="pattern-head">
+<span class="pattern-num">06</span>
+<h3>Follow One Threat to the End</h3>
+<span class="pattern-idea">&ldquo;From the model to the proof.&rdquo;</span>
+</div>
+<p>A threat model is only useful if the fix is proven. Here is one row, <strong>T2</strong> from Example 1, followed from the model to the evidence. In T2 a user changes an ID in the URL and reads another user's summary. Security people call this an <strong>IDOR</strong> (insecure direct object reference).</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Step</th><th>What you do</th><th>What you save (evidence)</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Threat</strong></td><td>Row T2 in the threat model, rated High</td><td>The threat model file, with date and owner</td></tr>
+<tr><td><strong>2. Ticket</strong></td><td>Create SEC-114 with a clear done condition</td><td>Link to the ticket</td></tr>
+<tr><td><strong>3. Fix</strong></td><td>Pull request with a code review and approval</td><td>Link to the merged PR and its approval</td></tr>
+<tr><td><strong>4. Test</strong></td><td>Add an automated test that runs in CI</td><td>Link to the CI run that passes</td></tr>
+<tr><td><strong>5. Record</strong></td><td>Mark T2 as done in the model with the links</td><td>Updated model and review log entry</td></tr>
+</tbody>
+</table>
+</div>
+<h4>The fix</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-javascript">// Before: any signed-in user can read any summary by guessing the ID
+app.get('/summaries/:id', auth, async (req, res) =&gt; {
+  res.json(await db.summaries.findById(req.params.id));
+});
+
+// After: the query is limited to the signed-in user's own rows
+app.get('/summaries/:id', auth, async (req, res) =&gt; {
+  const row = await db.summaries.findOne({
+    id: req.params.id,
+    ownerId: req.user.id,
+  });
+  if (!row) return res.status(404).end();   // same answer for "missing" and "not yours"
+  res.json(row);
+});</code></pre>
+</div>
+<h4>The test</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-javascript">test('owner can read a summary, another user cannot', async () =&gt; {
+  const summary = await createSummary(userA);
+
+  const own = await api.as(userA).get(`/summaries/${summary.id}`);
+  expect(own.status).toBe(200);
+  expect(own.body.id).toBe(summary.id);
+
+  const other = await api.as(userB).get(`/summaries/${summary.id}`);
+  expect(other.status).toBe(404);
+});</code></pre>
+</div>
+<p>The code returns the same <code>404</code> for "not found" and "not yours", so an attacker cannot learn which IDs exist. The test has two halves on purpose: the first proves the endpoint works for the owner, so a route that returns 404 for everyone cannot pass.</p>
+<h4>Where this one threat counts</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Framework</th><th>Where this one threat counts</th></tr></thead>
+<tbody>
+<tr><td><strong>SOC 2</strong></td><td>CC3.2 (risk found and rated), CC6.3 (least privilege), CC8.1 (reviewed change)</td></tr>
+<tr><td><strong>CASA</strong></td><td>Access control (IDOR). Your test is supporting evidence. The lab runs its own test cases, and under AL1 you submit evidence for each one</td></tr>
+<tr><td><strong>ISO 27001</strong></td><td>Access control and secure development controls</td></tr>
+<tr><td><strong>GDPR</strong></td><td>Article 32 security, and Article 25 Privacy by Design: users cannot see other people's data</td></tr>
+</tbody>
+</table>
+</div>
+<p>One small row gave you proof for three or four frameworks. Do this for every high-risk threat and your evidence folder fills up with real, dated records.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+
+<div class="category-head" id="compliance">
+<span class="category-eyebrow">The payoff</span>
+<h2>Use It for SOC 2 and CASA</h2>
+<p>Map each threat to the controls and tests that auditors and labs expect, and keep the proof.</p>
+<p class="category-items">SOC 2 &middot; CASA &middot; Evidence</p>
+</div>
+
+<section class="pattern" id="soc2">
+<div class="pattern-head">
+<span class="pattern-num">07</span>
+<h3>Using STRIDE for SOC 2</h3>
+<span class="pattern-idea">&ldquo;Show that you find and rate risks.&rdquo;</span>
+</div>
+<p>SOC 2 does not ask for STRIDE. It asks whether you <strong>identify and assess risks</strong> (CC3). In a Type II report, the auditor then tests whether your controls worked over the whole period. A threat model does not replace the company-wide risk assessment, which auditors usually expect as a risk register that management reviews every year. But it is the detailed input to that register, and every STRIDE letter points to controls you already need.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>STRIDE</th><th>SOC 2 criteria it supports</th><th>What an auditor may ask to see</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong> Spoofing</td><td>CC6.1, CC6.2 (logical access)</td><td>MFA settings, SSO setup, the user list</td></tr>
+<tr><td><strong>T</strong> Tampering</td><td>CC6.1, CC6.7 (data in transit), CC8.1 (change management)</td><td>Branch protection, code review records, TLS settings</td></tr>
+<tr><td><strong>R</strong> Repudiation</td><td>CC7.2, CC7.3 (monitoring and evaluating events)</td><td>Log samples, alert rules, retention policy</td></tr>
+<tr><td><strong>I</strong> Info disclosure</td><td>CC6.1, CC6.7, C1.1 (if Confidentiality is in scope)</td><td>Encryption settings, key management, data classes</td></tr>
+<tr><td><strong>D</strong> Denial of service</td><td>A1.1, A1.2 (if Availability is in scope), CC6.6 (threats from outside)</td><td>Rate-limit config, capacity monitoring, recovery tests</td></tr>
+<tr><td><strong>E</strong> Elevation of privilege</td><td>CC6.1, CC6.3 (roles and least privilege)</td><td>Role definitions, access review records</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Where the threat model itself is evidence</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>SOC 2 area</th><th>How the threat model helps</th></tr></thead>
+<tbody>
+<tr><td><strong>CC3.2</strong> Identify and analyze risks</td><td>Feeds your company risk register. The threat models are the detailed input for your software risks.</td></tr>
+<tr><td><strong>CC3.4</strong> Assess changes that affect risk</td><td>Update it when the design changes, such as a new vendor or a new data type.</td></tr>
+<tr><td><strong>CC8.1</strong> Change management</td><td>Each major change has a short threat review linked in the pull request.</td></tr>
+<tr><td><strong>CC5.1</strong> Control activities that mitigate risks</td><td>Each high risk has an owner, a fix and a date.</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+Criteria numbers follow the 2017 Trust Services Criteria. Only the Security criteria (the common criteria, CC) are always in scope. The A1 (Availability) and C1 (Confidentiality) rows apply only if you chose those categories. Confirm the mapping with your auditor, because each firm tests slightly different things.
+</blockquote>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="casa">
+<div class="pattern-head">
+<span class="pattern-num">08</span>
+<h3>Using STRIDE for CASA</h3>
+<span class="pattern-idea">&ldquo;Fix it before the lab finds it.&rdquo;</span>
+</div>
+<p>CASA does not ask for STRIDE either, and its own v2 specification has no threat-modeling requirement. (OWASP ASVS, which CASA builds on, does ask for threat modeling at its higher levels.) The lab tests your app against the CASA specification. The best way to pass is to find and fix those problems <strong>before</strong> the lab does, and a threat model is a good way to do that.</p>
+<p>The table maps each STRIDE letter to the CASA areas. Notice that CASA is narrower than STRIDE: it says little about audit logging or denial of service, so Repudiation and Denial of service matter more for SOC 2 than for CASA.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>STRIDE</th><th>CASA area</th><th>What to test before the lab does</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong> Spoofing</td><td>Authentication, Session management, OAuth rules</td><td>Login limits, cookie flags (Secure, HttpOnly), logout, OAuth redirect_uri and state, PKCE</td></tr>
+<tr><td><strong>T</strong> Tampering</td><td>Data validation, Access control, Token protection</td><td>Injection and XSS tests, uploads, forged or replayed tokens</td></tr>
+<tr><td><strong>R</strong> Repudiation</td><td>Logging rules (no credentials in logs)</td><td>Logs never contain passwords or tokens. (Audit trails are a SOC 2 matter)</td></tr>
+<tr><td><strong>I</strong> Info disclosure</td><td>Communications, Server-side secrets, No tokens in URLs</td><td>TLS settings, secret storage, token encryption, no sensitive data in URLs</td></tr>
+<tr><td><strong>D</strong> Denial of service</td><td>Brute-force resistance, Anti-automation</td><td>Login rate limits. (Wider availability is a SOC 2 matter)</td></tr>
+<tr><td><strong>E</strong> Elevation of privilege</td><td>Access control: least privilege, IDOR, admin MFA</td><td>Owner checks, role checks, IDOR tests, MFA on admin pages</td></tr>
+</tbody>
+</table>
+</div>
+<h4>How to use it for CASA</h4>
+<ol>
+<li>Run the STRIDE session for the app, with the Google data flow on the diagram.</li>
+<li>Use the table above to turn each high-risk threat into a test.</li>
+<li>Run your own scans and tests. Fix the findings.</li>
+<li>Keep the reports. Under AL1 you hand your evidence to the lab. Under AL2 the lab tests the app itself. Keep everything for the renewal, which is at least every 12 months.</li>
+</ol>
+<blockquote>
+CASA is updated from time to time. Check the current spec and the assurance level Google gives your app before you plan.
+</blockquote>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="evidence">
+<div class="pattern-head">
+<span class="pattern-num">09</span>
+<h3>Turning Threats into Evidence</h3>
+<span class="pattern-idea">&ldquo;If it is not written down, it did not happen.&rdquo;</span>
+</div>
+<p>A threat model on a shared drive proves little. Auditors want to see the <strong>whole chain</strong>: threat, ticket, fix, test, proof.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 174" role="img" aria-labelledby="p2-chain-t"><title id="p2-chain-t">Evidence chain: threat, ticket, fix, test, evidence</title><defs><marker id="p2-chain-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="18.0" y="24" width="108" height="84" rx="6" class="box"/><text x="72.0" y="52.0" text-anchor="middle" class="t-strong">1 Threat</text><text x="72.0" y="70.0" text-anchor="middle">named in the</text><text x="72.0" y="88.0" text-anchor="middle">threat model</text><line x1="128.0" y1="66.0" x2="140.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="142.0" y="24" width="108" height="84" rx="6" class="box"/><text x="196.0" y="52.0" text-anchor="middle" class="t-strong">2 Ticket</text><text x="196.0" y="70.0" text-anchor="middle">tracked in</text><text x="196.0" y="88.0" text-anchor="middle">your backlog</text><line x1="252.0" y1="66.0" x2="264.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="266.0" y="24" width="108" height="84" rx="6" class="box"/><text x="320.0" y="52.0" text-anchor="middle" class="t-strong">3 Fix</text><text x="320.0" y="70.0" text-anchor="middle">pull request</text><text x="320.0" y="88.0" text-anchor="middle">with review</text><line x1="376.0" y1="66.0" x2="388.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="390.0" y="24" width="108" height="84" rx="6" class="box"/><text x="444.0" y="52.0" text-anchor="middle" class="t-strong">4 Test</text><text x="444.0" y="70.0" text-anchor="middle">automated or</text><text x="444.0" y="88.0" text-anchor="middle">manual test</text><line x1="500.0" y1="66.0" x2="512.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="514.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="568.0" y="52.0" text-anchor="middle" class="t-strong">5 Proof</text><text x="568.0" y="70.0" text-anchor="middle">link and</text><text x="568.0" y="88.0" text-anchor="middle">date saved</text><path d="M568.0,110 L568.0,138 L72.0,138 L72.0,112" class="arrow-dash" marker-end="url(#p2-chain-a)"/><text x="320.0" y="158" text-anchor="middle" class="t-accent">repeat for every major change</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Save this</th><th>Why</th><th>SOC 2</th><th>CASA</th></tr></thead>
+<tbody>
+<tr><td><strong>The threat model document</strong>, with a date and an owner</td><td>Shows you assess risks on purpose</td><td>CC3</td><td>Not required by CASA</td></tr>
+<tr><td><strong>Tickets</strong> for each threat, linked to the fix</td><td>Shows risks are followed to the end</td><td>CC3, CC5</td><td>Fixes before the LOA</td></tr>
+<tr><td><strong>Pull requests</strong> with review and a security note</td><td>Shows change management</td><td>CC8</td><td>Validation and configuration</td></tr>
+<tr><td><strong>Test results</strong> (scans, IDOR tests, pen test)</td><td>Shows the fix works</td><td>CC4, CC7</td><td>AL1 evidence</td></tr>
+<tr><td><strong>Config exports with timestamps</strong> (MFA, TLS, encryption). Screenshots only as a backup</td><td>Type II samples across the whole period, so one undated screenshot proves little</td><td>CC6</td><td>Access control, communications</td></tr>
+<tr><td><strong>Review log</strong>: when you re-checked the model</td><td>Shows the process repeats</td><td>CC3.4, CC4</td><td>Yearly renewal</td></tr>
+</tbody>
+</table>
+</div>
+<h4>A folder layout that keeps evidence easy to find</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-bash">security/
+├── threat-models/
+│   ├── inbox-summarizer-2026-10.md     (the model above)
+│   └── diagrams/
+│       └── inbox-summarizer-dfd.png
+├── evidence/
+│   ├── 2026-10-mfa-settings.png
+│   ├── 2026-10-idor-test-report.pdf
+│   └── 2026-11-casa-scan-report.pdf
+└── reviews/
+    └── review-log.md                   (dates of every re-check)</code></pre>
+</div>
+<h4>A template for the threat model file</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-markdown"># Threat model: Inbox Summarizer
+Owner: &lt;name&gt;       Date: 2026-10-25       Next review: 2027-04-25
+Scope: web app, API, database, Gmail API flow
+
+## Diagram
+(link to the data flow diagram, with trust boundaries)
+
+## Threats
+| ID | Part     | STRIDE | Threat                       | Fix                          | Risk | Ticket   | Status |
+|----|----------|--------|------------------------------|------------------------------|------|----------|--------|
+| T2 | Web API  | E      | User reads another's summary | Owner check on every request | High | SEC-114  | Done   |
+
+## Accepted risks
+- &lt;risk&gt;: &lt;why we accept it&gt;, approved by &lt;name&gt; on &lt;date&gt;
+
+## Review log
+- 2026-10-25: first version
+</code></pre>
+</div>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+
+<h2 id="pitfalls">Common Pitfalls</h2>
+<ul>
+<li><strong>Doing it once and forgetting it.</strong> SOC 2 Type II looks at a whole period. Review the model after major changes and at least yearly.</li>
+<li><strong>A model with no owner.</strong> Every threat needs a person and a ticket.</li>
+<li><strong>Listing threats but not fixing them.</strong> The auditor will pick a few rows and ask for the proof.</li>
+<li><strong>Only the happy path.</strong> Include vendors, admin tools, backups, logs and CI/CD. Attackers use those too.</li>
+<li><strong>Treating STRIDE as a replacement for testing.</strong> It finds design problems. You still need scans and tests.</li>
+<li><strong>Forgetting AI-specific threats.</strong> If an AI model reads untrusted text, add prompt injection to the model, as in T8 above.</li>
+</ul>
+
+<h2 id="cheat">Quick Answers</h2>
+<div class="table-container">
+<table>
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Is STRIDE required by SOC 2 or CASA?</td><td>No. Neither names it. It is one good way to meet their risk and secure-design needs.</td></tr>
+<tr><td>How long does a session take?</td><td>A short meeting with a developer, someone who knows security, and the product owner.</td></tr>
+<tr><td>When do I run it?</td><td>At design time, before big changes, and at least once a year.</td></tr>
+<tr><td>Does it replace a pen test?</td><td>No. The model finds design problems. A pen test and the CASA scan find implementation bugs.</td></tr>
+<tr><td>Does it cover privacy?</td><td>Only partly. Privacy threats need their own method, such as LINDDUN.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>STRIDE is an <strong>internal design tool</strong>. SOC 2 and CASA are how others check your work.</li>
+<li>The loop is: <strong>draw, apply STRIDE, rank, fix, record</strong>.</li>
+<li>Each STRIDE letter maps to controls that SOC 2 criteria and CASA requirements already ask for.</li>
+<li>The value is in the <strong>evidence chain</strong>: threat, ticket, fix, test, proof.</li>
+<li>Start small. One feature, one hour, one table. Then repeat it with each major change.</li>
+</ul>
+<p>Back to <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1: ISO 27001, SOC 2, GDPR and CASA</a>.</p>
+
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

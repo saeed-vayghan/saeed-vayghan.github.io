@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Security Compliance in Simple English, Part 1: ISO 27001, SOC 2, GDPR and CASA | Saeed Vayghani</title>
+    <meta name="description" content="ISO 27001, SOC 2, GDPR and CASA explained in simple English, with tables, diagrams, example controls and a simple guide to which one you need.">
+    <meta name="keywords" content="ISO 27001, SOC 2, GDPR, CASA, Privacy by Design, Trust Services Criteria, Annex A, Google OAuth verification, compliance">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html">
+    <meta property="og:title" content="Security Compliance in Simple English, Part 1: ISO 27001, SOC 2, GDPR and CASA | Saeed Vayghani">
+    <meta property="og:description" content="ISO 27001, SOC 2, GDPR and CASA explained in simple English, with tables, diagrams, example controls and a simple guide to which one you need.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html">
+    <meta name="twitter:title" content="Security Compliance in Simple English, Part 1: ISO 27001, SOC 2, GDPR and CASA | Saeed Vayghani">
+    <meta name="twitter:description" content="ISO 27001, SOC 2, GDPR and CASA explained in simple English, with tables, diagrams, example controls and a simple guide to which one you need.">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">&larr; Back to Blog</a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <div class="post-title-group">
+                    <h1 class="post-title">Security Compliance in Simple English</h1>
+                    <h2 class="post-title">Part 1: ISO 27001, SOC 2, GDPR and CASA</h2>
+                </div>
+                <time class="post-date">October 25, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Security</span>
+                    <span class="pill-tag pill-media">Compliance</span>
+                    <span class="pill-tag pill-realestate">SOC 2</span>
+                </div>
+            </div>
+
+<p>
+ISO 27001, SOC 2, GDPR and CASA come up in almost every serious customer or platform conversation. They are often mixed up. This guide explains each one in simple English, with tables and diagrams. <strong>Part 2</strong> then shows how to use the STRIDE threat model to prepare for SOC 2 and CASA.
+</p>
+<blockquote>
+This is a simple overview, not legal or audit advice. Check the official texts and talk to your auditor before you decide.
+</blockquote>
+
+<div class="toc-container card" id="toc">
+<h3>Table of Contents</h3>
+<ol>
+<li><a href="#big-picture">1. The Big Picture</a></li>
+<li><a href="#iso">2. ISO 27001</a></li>
+<li><a href="#soc2">3. SOC 2</a></li>
+<li><a href="#gdpr">4. GDPR</a></li>
+<li><a href="#casa">5. CASA</a></li>
+<li><a href="#together">6. How They Fit Together</a></li>
+<li><a href="#which">7. Which One Do You Need?</a></li>
+<li><a href="#mistakes">8. Common Mistakes</a></li>
+<li><a href="#next">9. What Comes Next</a></li>
+</ol>
+</div>
+
+<h2 id="big-picture">The Big Picture</h2>
+<p>The four are different kinds of things. One is a standard, one is an audit report, one is a law, and one is an app check. Do not compare them as if they were the same.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="p1-over-t"><title id="p1-over-t">Four frameworks: ISO 27001 is a standard, SOC 2 an audit report, GDPR a law, CASA an app assessment</title><defs><marker id="p1-over-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="86" y="28" text-anchor="middle" class="t-accent">STANDARD</text><rect x="16" y="40" width="140" height="90" rx="6" class="box-accent"/><text x="86.0" y="71.0" text-anchor="middle" class="t-strong">ISO 27001</text><text x="86.0" y="89.0" text-anchor="middle">manage security</text><text x="86.0" y="107.0" text-anchor="middle">as a system</text><text x="86" y="160" text-anchor="middle">certificate</text><text x="242" y="28" text-anchor="middle" class="t-accent">AUDIT REPORT</text><rect x="172" y="40" width="140" height="90" rx="6" class="box-accent"/><text x="242.0" y="71.0" text-anchor="middle" class="t-strong">SOC 2</text><text x="242.0" y="89.0" text-anchor="middle">prove controls</text><text x="242.0" y="107.0" text-anchor="middle">to customers</text><text x="242" y="160" text-anchor="middle">auditor report</text><text x="398" y="28" text-anchor="middle" class="t-red">LAW</text><rect x="328" y="40" width="140" height="90" rx="6" class="box-red"/><text x="398.0" y="71.0" text-anchor="middle" class="t-strong">GDPR</text><text x="398.0" y="89.0" text-anchor="middle">protect personal</text><text x="398.0" y="107.0" text-anchor="middle">data of people</text><text x="398" y="160" text-anchor="middle">legal duty</text><text x="554" y="28" text-anchor="middle" class="t-accent">APP CHECK</text><rect x="484" y="40" width="140" height="90" rx="6" class="box"/><text x="554.0" y="71.0" text-anchor="middle" class="t-strong">CASA</text><text x="554.0" y="89.0" text-anchor="middle">test one app</text><text x="554.0" y="107.0" text-anchor="middle">for Google data</text><text x="554" y="160" text-anchor="middle">LOA letter</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Name</th><th>What it is</th><th>Who asks for it</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td><strong>ISO 27001</strong></td><td>An international standard for running information security as a managed system</td><td>Customers, partners and regulators worldwide</td><td>A certificate from an accredited auditor</td></tr>
+<tr><td><strong>SOC 2</strong></td><td>An audit of your controls against the AICPA Trust Services Criteria</td><td>Business customers, mostly in the US and in SaaS</td><td>An auditor's report (shared under NDA)</td></tr>
+<tr><td><strong>GDPR</strong></td><td>An EU law that protects the personal data of people in the EU/EEA</td><td>Nobody has to ask. It is the law, if it applies to you</td><td>No certificate. You comply, or regulators can fine you</td></tr>
+<tr><td><strong>CASA</strong></td><td>A security assessment of one app that wants sensitive Google user data</td><td>Google</td><td>A Letter of Assessment (LOA) from an approved lab</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="category-head" id="frameworks">
+<span class="category-eyebrow">The four frameworks</span>
+<h2>One by One</h2>
+<p>Each card has the main idea, a diagram, and example titles you will meet in real audits.</p>
+<p class="category-items">ISO 27001 &middot; SOC 2 &middot; GDPR &middot; CASA</p>
+</div>
+
+<section class="pattern" id="iso">
+<div class="pattern-head">
+<span class="pattern-num">01</span>
+<h3>ISO 27001</h3>
+<span class="pattern-idea">&ldquo;Run security as a managed system.&rdquo;</span>
+</div>
+<p>You run security as a process that repeats, not as a one-time project. You find your risks, choose controls for them, run those controls, and let an outside auditor check. Then you do it again and improve.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 174" role="img" aria-labelledby="p1-iso-t"><title id="p1-iso-t">ISO 27001 cycle: scope, risks, controls, operate, audit, then repeat</title><defs><marker id="p1-iso-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="18.0" y="24" width="108" height="84" rx="6" class="box"/><text x="72.0" y="52.0" text-anchor="middle" class="t-strong">1 Scope</text><text x="72.0" y="70.0" text-anchor="middle">what is</text><text x="72.0" y="88.0" text-anchor="middle">covered</text><line x1="128.0" y1="66.0" x2="140.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="142.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="196.0" y="52.0" text-anchor="middle" class="t-strong">2 Risks</text><text x="196.0" y="70.0" text-anchor="middle">what could</text><text x="196.0" y="88.0" text-anchor="middle">go wrong</text><line x1="252.0" y1="66.0" x2="264.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="266.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="320.0" y="52.0" text-anchor="middle" class="t-strong">3 Controls</text><text x="320.0" y="70.0" text-anchor="middle">set policies</text><text x="320.0" y="88.0" text-anchor="middle">and controls</text><line x1="376.0" y1="66.0" x2="388.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="390.0" y="24" width="108" height="84" rx="6" class="box"/><text x="444.0" y="52.0" text-anchor="middle" class="t-strong">4 Operate</text><text x="444.0" y="70.0" text-anchor="middle">run them,</text><text x="444.0" y="88.0" text-anchor="middle">keep records</text><line x1="500.0" y1="66.0" x2="512.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="514.0" y="24" width="108" height="84" rx="6" class="box"/><text x="568.0" y="52.0" text-anchor="middle" class="t-strong">5 Audit</text><text x="568.0" y="70.0" text-anchor="middle">audit, then</text><text x="568.0" y="88.0" text-anchor="middle">improve</text><path d="M568.0,110 L568.0,138 L72.0,138 L72.0,112" class="arrow-dash" marker-end="url(#p1-iso-a)"/><text x="320.0" y="158" text-anchor="middle" class="t-accent">repeat: yearly check-ups, full re-audit every 3 years</text></svg></div>
+<h4>Key words</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>ISMS</strong></td><td>Information Security Management System: your policies, processes and records together.</td></tr>
+<tr><td><strong>Annex A</strong></td><td>The catalogue of 93 controls you pick from. It is a menu, not a checklist.</td></tr>
+<tr><td><strong>Statement of Applicability (SoA)</strong></td><td>Your list of which controls apply, and why you left others out.</td></tr>
+<tr><td><strong>Surveillance audit</strong></td><td>A smaller yearly check between full audits.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>The 93 controls in four themes</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Theme</th><th>Controls</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td>Organizational</td><td>37</td><td>Policies, roles, suppliers, incidents, legal rules</td></tr>
+<tr><td>People</td><td>8</td><td>Hiring checks, training, remote work, leaving the company</td></tr>
+<tr><td>Physical</td><td>14</td><td>Offices, server rooms, devices, cables</td></tr>
+<tr><td>Technological</td><td>34</td><td>Access, encryption, backups, logging, secure coding</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Example controls</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Example control</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Access control</strong></td><td>Only the right people reach the right data. A new hire gets only what the job needs.</td></tr>
+<tr><td><strong>Cryptography</strong></td><td>Encrypt data on disks and on the network.</td></tr>
+<tr><td><strong>Backup</strong></td><td>Keep copies of data, and test that you can restore them.</td></tr>
+<tr><td><strong>Supplier security</strong></td><td>Check that the vendors you rely on are secure too.</td></tr>
+<tr><td><strong>Incident management</strong></td><td>Have a plan for a breach: who does what, and in which order.</td></tr>
+<tr><td><strong>Security awareness training</strong></td><td>Teach staff to spot phishing and handle data safely.</td></tr>
+<tr><td><strong>Physical security</strong></td><td>Lock server rooms. Use visitor badges.</td></tr>
+<tr><td><strong>Secure development</strong></td><td>Review code, test for vulnerabilities, keep dev and production apart.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Good to know</h4>
+<ul>
+<li>The certificate covers your <strong>scope</strong> (for example one product and the team that runs it), not the whole company by default.</li>
+<li>A certificate is valid for 3 years, with yearly surveillance audits.</li>
+<li>You choose controls by <strong>risk</strong>. If you skip a control, you explain why.</li>
+<li>The official text is sold by ISO. Free guides describe the controls, but only the standard itself is the authority.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="soc2">
+<div class="pattern-head">
+<span class="pattern-num">02</span>
+<h3>SOC 2</h3>
+<span class="pattern-idea">&ldquo;Prove your controls to customers.&rdquo;</span>
+</div>
+<p>A customer asks: "How do I know my data is safe with you?" A SOC 2 report is an independent auditor's answer. It is an <strong>attestation</strong> (a signed statement from the auditor), not a certificate.</p>
+<h4>You choose which criteria apply</h4>
+<p>SOC 2 uses five Trust Services Criteria. Security is always included. You add the others if they match your promises to customers.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Criterion</th><th>Plain meaning</th><th>Required?</th></tr></thead>
+<tbody>
+<tr><td><strong>Security</strong></td><td>Protected against unauthorized access</td><td>Always</td></tr>
+<tr><td><strong>Availability</strong></td><td>The service stays up as promised</td><td>Optional</td></tr>
+<tr><td><strong>Processing integrity</strong></td><td>Data is processed correctly and completely</td><td>Optional</td></tr>
+<tr><td><strong>Confidentiality</strong></td><td>Secret business data stays secret</td><td>Optional</td></tr>
+<tr><td><strong>Privacy</strong></td><td>Personal data is handled properly</td><td>Optional</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Type I or Type II</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 170" role="img" aria-labelledby="p1-soc-t"><title id="p1-soc-t">SOC 2 Type I checks one day, Type II checks a whole period</title><defs><marker id="p1-soc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="16" y="54" text-anchor="start" class="t-strong">Type I</text><line x1="100" y1="50" x2="624" y2="50" class="lane"/><circle cx="200" cy="50" r="8" class="run"/><text x="200" y="28" text-anchor="middle">design checked on one day</text><text x="16" y="114" text-anchor="start" class="t-strong">Type II</text><line x1="100" y1="110" x2="624" y2="110" class="lane"/><rect x="200" y="103" width="360" height="14" rx="2" class="wait"/><text x="380" y="90" text-anchor="middle">controls tested over a period, often 3 to 12 months</text><line x1="570" y1="150" x2="620" y2="150" class="arrow" marker-end="url(#p1-soc-a)"/><text x="500" y="154" text-anchor="middle" class="t-accent">time</text></svg></div>
+<ul>
+<li><strong>Type I</strong>: "Your controls are designed well today." Quicker. A good first step.</li>
+<li><strong>Type II</strong>: "Your controls really worked over a period." The period is often 3 to 12 months, but there is no fixed minimum in the rules. Customers trust this one more.</li>
+</ul>
+<h4>The Security criteria: CC1 to CC9</h4>
+<p>The "common criteria" are nine groups. Every SOC 2 report covers them.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Group</th><th>Name</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td>CC1</td><td>Control environment</td><td>Leadership, ethics, clear roles</td></tr>
+<tr><td>CC2</td><td>Communication and information</td><td>People know the rules and their duties</td></tr>
+<tr><td>CC3</td><td>Risk assessment</td><td>You find and rate your risks</td></tr>
+<tr><td>CC4</td><td>Monitoring activities</td><td>You check that controls still work</td></tr>
+<tr><td>CC5</td><td>Control activities</td><td>Policies and procedures exist and are used</td></tr>
+<tr><td>CC6</td><td>Logical and physical access</td><td>Who can reach systems, data and buildings</td></tr>
+<tr><td>CC7</td><td>System operations</td><td>Monitoring, vulnerabilities, incident response</td></tr>
+<tr><td>CC8</td><td>Change management</td><td>Changes are reviewed, tested and approved</td></tr>
+<tr><td>CC9</td><td>Risk mitigation</td><td>Business continuity and vendor risk</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Example things an auditor looks at</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>What the auditor looks at</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Change management</strong></td><td>Every code change is reviewed and approved before release.</td></tr>
+<tr><td><strong>User access reviews</strong></td><td>Every quarter, someone checks who has access to what, and removes what is not needed.</td></tr>
+<tr><td><strong>Onboarding and offboarding</strong></td><td>Background checks for new hires, and access removed on the last day.</td></tr>
+<tr><td><strong>Monitoring and logging</strong></td><td>You record what happens, and you get alerts on strange activity.</td></tr>
+<tr><td><strong>Disaster recovery</strong></td><td>A tested plan to restore service after an outage.</td></tr>
+<tr><td><strong>Vendor management</strong></td><td>You review the security of your suppliers.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Good to know</h4>
+<ul>
+<li>The auditor is a licensed CPA firm. The report is private, so you share it with customers under NDA.</li>
+<li>There is no "pass" or "fail" stamp. The auditor gives an <strong>opinion</strong>. A clean opinion is what you want.</li>
+<li>The 2022 update added guidance (points of focus). It did not change the criteria.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="gdpr">
+<div class="pattern-head">
+<span class="pattern-num">03</span>
+<h3>GDPR</h3>
+<span class="pattern-idea">&ldquo;Respect the personal data of people.&rdquo;</span>
+</div>
+<p>GDPR is a <strong>law</strong>, not a voluntary standard. It protects the personal data of people in the EU and EEA. If your company is in the EU, it covers your processing. If you are outside Europe, it still applies when you offer goods or services to people in the EU, or monitor their behaviour there (Article 3). Fines for the most serious breaches (such as breaking the principles or ignoring people's rights) can reach 20 million euros or 4% of worldwide yearly turnover, whichever is higher. Other breaches have lower limits.</p>
+<h4>The seven principles</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Principle</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Lawfulness, fairness, transparency</strong></td><td>Have a valid reason to use the data. Be honest about it.</td></tr>
+<tr><td><strong>Purpose limitation</strong></td><td>Use data only for the reason you stated.</td></tr>
+<tr><td><strong>Data minimization</strong></td><td>Collect only what you need.</td></tr>
+<tr><td><strong>Accuracy</strong></td><td>Keep data correct.</td></tr>
+<tr><td><strong>Storage limitation</strong></td><td>Delete data when you no longer need it.</td></tr>
+<tr><td><strong>Integrity and confidentiality</strong></td><td>Keep it secure.</td></tr>
+<tr><td><strong>Accountability</strong></td><td>Be able to prove that you comply.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Privacy by Design (Article 25)</h4>
+<p>Build privacy into the product from day one, not as a patch later. The law calls this "data protection by design and by default".</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Privacy by Design example</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Minimal forms</strong></td><td>Do not ask for a birth date or phone number if you do not need it.</td></tr>
+<tr><td><strong>Privacy by default</strong></td><td>Tracking and marketing emails are off until the user turns them on.</td></tr>
+<tr><td><strong>Pseudonymization</strong></td><td>Use IDs instead of names in analytics, so data is harder to link to a person.</td></tr>
+<tr><td><strong>Retention rules</strong></td><td>Delete inactive accounts automatically after a set time.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>People's rights</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Right</th><th>What the person says</th></tr></thead>
+<tbody>
+<tr><td><strong>Access</strong></td><td>"Show me all the data you have about me."</td></tr>
+<tr><td><strong>Erasure</strong></td><td>"Delete my data." (the right to be forgotten)</td></tr>
+<tr><td><strong>Rectification</strong></td><td>"Fix my wrong data."</td></tr>
+<tr><td><strong>Portability</strong></td><td>"Give me my data in a format I can move."</td></tr>
+<tr><td><strong>Objection</strong></td><td>"Stop using my data for marketing."</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Other duties</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Duty</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Breach notification</strong></td><td>Tell the authority without undue delay, and within 72 hours of becoming aware of a breach, unless it is unlikely to put people at risk. If you are late, explain why. If you are a processor, tell the controller.</td></tr>
+<tr><td><strong>DPIA</strong> (Data Protection Impact Assessment)</td><td>Check the privacy risks before launching something risky for people.</td></tr>
+<tr><td><strong>DPO</strong> (Data Protection Officer)</td><td>Some organizations must appoint one.</td></tr>
+<tr><td><strong>DPA</strong> (Data Processing Agreement)</td><td>A contract with vendors that handle data for you.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What a breach looks like</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 170" role="img" aria-labelledby="p1-breach-t"><title id="p1-breach-t">GDPR breach flow: discover, assess, notify the authority within 72 hours, tell people if high risk</title><defs><marker id="p1-breach-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="24" y="20" width="130" height="70" rx="6" class="box"/><text x="89.0" y="50.0" text-anchor="middle" class="t-strong">Breach</text><text x="89.0" y="68.0" text-anchor="middle">discovered</text><line x1="156" y1="55" x2="176" y2="55" class="arrow" marker-end="url(#p1-breach-a)"/><rect x="178" y="20" width="130" height="70" rx="6" class="box"/><text x="243.0" y="50.0" text-anchor="middle" class="t-strong">Assess</text><text x="243.0" y="68.0" text-anchor="middle">the risk</text><line x1="310" y1="55" x2="330" y2="55" class="arrow" marker-end="url(#p1-breach-a)"/><rect x="332" y="20" width="130" height="70" rx="6" class="box-accent"/><text x="397.0" y="50.0" text-anchor="middle" class="t-strong">Notify the</text><text x="397.0" y="68.0" text-anchor="middle">authority</text><line x1="464" y1="55" x2="484" y2="55" class="arrow" marker-end="url(#p1-breach-a)"/><rect x="486" y="20" width="130" height="70" rx="6" class="box-faint"/><text x="551.0" y="50.0" text-anchor="middle">Tell people</text><text x="551.0" y="68.0" text-anchor="middle">if high risk</text><line x1="24" y1="116" x2="462" y2="116" class="deadline"/><line x1="24" y1="108" x2="24" y2="124" class="deadline"/><line x1="462" y1="108" x2="462" y2="124" class="deadline"/><text x="243" y="146" text-anchor="middle" class="t-red">within 72 hours of becoming aware</text></svg></div>
+<h4>Good to know</h4>
+<ul>
+<li>There is no official certificate that proves you comply. GDPR does allow approved certification schemes (Article 42), but they do not replace compliance. In practice you show compliance with records: what data, why, where, how long.</li>
+<li>Each use of personal data needs a <strong>lawful basis</strong>, such as consent, a contract, or a legal duty.</li>
+<li>Sending data to a vendor or to a non-EU country has extra rules.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="casa">
+<div class="pattern-head">
+<span class="pattern-num">04</span>
+<h3>CASA</h3>
+<span class="pattern-idea">&ldquo;Pass a security test to use Google data.&rdquo;</span>
+</div>
+<p>CASA is a security check for apps that want sensitive Google user data. It is run by the App Defense Alliance (ADA), an industry group under the Linux Foundation. It is <strong>not</strong> a company-wide certificate like ISO 27001 or SOC 2. It tests one specific app.</p>
+<h4>When you need it</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Scope level</th><th>Example scopes</th><th>What Google asks</th></tr></thead>
+<tbody>
+<tr><td><strong>Non-sensitive</strong></td><td>Basic sign-in info, <code>drive.file</code></td><td>Basic checks</td></tr>
+<tr><td><strong>Sensitive</strong></td><td><code>gmail.send</code>, calendar, contacts</td><td>OAuth app verification</td></tr>
+<tr><td><strong>Restricted</strong></td><td><code>gmail.readonly</code>, <code>gmail.modify</code>, <code>gmail.compose</code>, <code>drive</code></td><td>Verification plus a security assessment (CASA)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Google's rule: if you store or transmit <strong>restricted scope</strong> data on servers, you must complete a security assessment. Which scopes are restricted can change, so check Google's current scope lists. Choosing narrower scopes (for example <code>drive.file</code> instead of <code>drive</code>) can mean no CASA at all.</p>
+<p>Google lists a few exceptions, such as personal use, apps still in testing, and internal apps for your own organization.</p>
+<h4>How it works</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 174" role="img" aria-labelledby="p1-casa-t"><title id="p1-casa-t">CASA flow: apply, lab assessment, fix, Letter of Assessment, Google approves, renew at least every 12 months</title><defs><marker id="p1-casa-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="18.0" y="24" width="108" height="84" rx="6" class="box"/><text x="72.0" y="52.0" text-anchor="middle" class="t-strong">1 Apply</text><text x="72.0" y="70.0" text-anchor="middle">OAuth app</text><text x="72.0" y="88.0" text-anchor="middle">verification</text><line x1="128.0" y1="66.0" x2="140.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="142.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="196.0" y="52.0" text-anchor="middle" class="t-strong">2 Assess</text><text x="196.0" y="70.0" text-anchor="middle">lab tests</text><text x="196.0" y="88.0" text-anchor="middle">your app</text><line x1="252.0" y1="66.0" x2="264.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="266.0" y="24" width="108" height="84" rx="6" class="box"/><text x="320.0" y="52.0" text-anchor="middle" class="t-strong">3 Fix</text><text x="320.0" y="70.0" text-anchor="middle">close the</text><text x="320.0" y="88.0" text-anchor="middle">findings</text><line x1="376.0" y1="66.0" x2="388.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="390.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="444.0" y="52.0" text-anchor="middle" class="t-strong">4 LOA</text><text x="444.0" y="70.0" text-anchor="middle">Letter of</text><text x="444.0" y="88.0" text-anchor="middle">Assessment</text><line x1="500.0" y1="66.0" x2="512.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="514.0" y="24" width="108" height="84" rx="6" class="box"/><text x="568.0" y="52.0" text-anchor="middle" class="t-strong">5 Approved</text><text x="568.0" y="70.0" text-anchor="middle">Google</text><text x="568.0" y="88.0" text-anchor="middle">grants scope</text><path d="M568.0,110 L568.0,138 L72.0,138 L72.0,112" class="arrow-dash" marker-end="url(#p1-casa-a)"/><text x="320.0" y="158" text-anchor="middle" class="t-accent">renew at least every 12 months</text></svg></div>
+<ul>
+<li>The lab tests your app against the <strong>CASA specification</strong>. It is a short list of testable requirements, built on the OWASP ASVS.</li>
+<li>When the assessment is approved, you get a <strong>Letter of Assessment (LOA)</strong> and Google verifies your app.</li>
+<li>You must be reassessed at least every 12 months after the LOA approval date.</li>
+</ul>
+<h4>Assurance levels</h4>
+<p>The ADA uses two assurance levels. The platform (here, Google), not you, decides which one applies to your app. Both are done with an ADA-approved lab.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Level</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>AL1</strong></td><td>You give evidence for each test case, and an approved lab reviews it. The lab does not test your app directly</td></tr>
+<tr><td><strong>AL2</strong></td><td>The approved lab tests your app directly against every requirement</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What the lab checks</h4>
+<p>The spec has six areas:</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Area</th><th>Example requirement in simple words</th></tr></thead>
+<tbody>
+<tr><td><strong>Authentication</strong></td><td>Logins resist brute force. No default passwords on public pages.</td></tr>
+<tr><td><strong>Session management</strong></td><td>Session cookies are Secure and HttpOnly. Logout really ends the session. No tokens in URLs.</td></tr>
+<tr><td><strong>Access control</strong></td><td>Least privilege on the server. Users cannot read other users' data by changing an ID (IDOR). Safe OAuth: PKCE, checked redirect and state. Admin pages use MFA.</td></tr>
+<tr><td><strong>Communications</strong></td><td>TLS everywhere, trusted certificates, no weak crypto.</td></tr>
+<tr><td><strong>Data validation</strong></td><td>Protection against injection, XSS and SSRF. Uploads are limited to expected types and cannot run.</td></tr>
+<tr><td><strong>Configuration</strong></td><td>Libraries without known holes. Debug mode off in production. No credentials in logs. Server-side secrets stored safely.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Is CASA only for Google?</h4>
+<p>In practice, Google is the main place you will meet CASA, through its OAuth verification. But CASA is not a Google product. The ADA is an industry group under the Linux Foundation. Other platforms run their own separate app-review programs.</p>
+<blockquote>
+These rules change from time to time. Read the current Google and ADA pages before you plan. This is a simple overview.
+</blockquote>
+<h4>CASA and SOC 2 or ISO 27001</h4>
+<p>Google does not accept SOC 2 or ISO 27001 instead of CASA. But many controls overlap, so having them helps. The ADA also has a <strong>CASA Accelerator</strong>: you share your existing certifications with your chosen assessor, who can use them to tailor your requirements. The public page does not list which certifications count, so ask your assessor whether your SOC 2 or ISO 27001 qualifies.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+
+<h2 id="together">How They Fit Together</h2>
+<div class="table-container">
+<table>
+<thead><tr><th></th><th>ISO 27001</th><th>SOC 2</th><th>GDPR</th><th>CASA</th></tr></thead>
+<tbody>
+<tr><td><strong>Type</strong></td><td>Standard</td><td>Audit report</td><td>Law</td><td>App assessment</td></tr>
+<tr><td><strong>Optional?</strong></td><td>Yes</td><td>Yes, but customers often demand it</td><td>No. Mandatory if it applies</td><td>Required for Google restricted scopes</td></tr>
+<tr><td><strong>Focus</strong></td><td>Security management</td><td>Proof of controls</td><td>Personal data and rights</td><td>Security of one app</td></tr>
+<tr><td><strong>Scope</strong></td><td>Your ISMS</td><td>Your service and system</td><td>All personal data you process</td><td>One app</td></tr>
+<tr><td><strong>Proof</strong></td><td>Certificate</td><td>Auditor's report</td><td>Records. Regulators can fine you</td><td>Letter of Assessment (LOA)</td></tr>
+<tr><td><strong>Repeats</strong></td><td>Yearly checks, re-audit at 3 years</td><td>Usually yearly (Type II period)</td><td>Always on</td><td>At least every 12 months</td></tr>
+</tbody>
+</table>
+</div>
+<p>The security controls overlap a lot. Doing one well makes the others easier. This table shows where one control lands in each framework.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>One control</th><th>ISO 27001</th><th>SOC 2</th><th>GDPR</th><th>CASA</th></tr></thead>
+<tbody>
+<tr><td><strong>Strong login and MFA</strong></td><td>Access control</td><td>CC6</td><td>Art. 32 security</td><td>Authentication, admin MFA</td></tr>
+<tr><td><strong>Encryption</strong></td><td>Cryptography</td><td>CC6</td><td>Art. 32 / Art. 25</td><td>Communications, secrets</td></tr>
+<tr><td><strong>Logging and alerts</strong></td><td>Logging, monitoring</td><td>CC7</td><td>Prove accountability</td><td>No credentials in logs</td></tr>
+<tr><td><strong>Code review and testing</strong></td><td>Secure development</td><td>CC8</td><td>Art. 25 and 32</td><td>Data validation</td></tr>
+<tr><td><strong>Incident plan</strong></td><td>Incident management</td><td>CC7</td><td>72-hour notice</td><td>Not the focus</td></tr>
+<tr><td><strong>Vendor checks</strong></td><td>Supplier security</td><td>CC9.2</td><td>DPA with processors</td><td>Not the focus</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="which">Which One Do You Need?</h2>
+<p>Start from your situation, not from the names.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 214" role="img" aria-labelledby="p1-decide-t"><title id="p1-decide-t">Decision flow: which framework do you need</title><defs><marker id="p1-decide-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="16" width="380" height="46" rx="6" class="box"/><text x="206.0" y="43.0" text-anchor="middle">Do you serve or track people in the EU?</text><line x1="398" y1="39" x2="440" y2="39" class="arrow" marker-end="url(#p1-decide-a)"/><text x="419" y="31" text-anchor="middle" class="t-accent">yes</text><rect x="442" y="16" width="182" height="46" rx="6" class="box-red"/><text x="533.0" y="34.0" text-anchor="middle" class="t-strong">GDPR (law)</text><text x="533.0" y="52.0" text-anchor="middle">required</text><rect x="16" y="84" width="380" height="46" rx="6" class="box"/><text x="206.0" y="111.0" text-anchor="middle">Do customers ask for proof of security?</text><line x1="398" y1="107" x2="440" y2="107" class="arrow" marker-end="url(#p1-decide-a)"/><text x="419" y="99" text-anchor="middle" class="t-accent">yes</text><rect x="442" y="84" width="182" height="46" rx="6" class="box-accent"/><text x="533.0" y="102.0" text-anchor="middle" class="t-strong">SOC 2 or ISO 27001</text><text x="533.0" y="120.0" text-anchor="middle">customers decide</text><rect x="16" y="152" width="380" height="46" rx="6" class="box"/><text x="206.0" y="179.0" text-anchor="middle">Restricted Google scopes on your server?</text><line x1="398" y1="175" x2="440" y2="175" class="arrow" marker-end="url(#p1-decide-a)"/><text x="419" y="167" text-anchor="middle" class="t-accent">yes</text><rect x="442" y="152" width="182" height="46" rx="6" class="box-accent"/><text x="533.0" y="170.0" text-anchor="middle" class="t-strong">CASA</text><text x="533.0" y="188.0" text-anchor="middle">required by Google</text></svg></div>
+<p>If all answers are "no", you may need none of these four yet, though other laws may apply. Many small teams still follow the basic controls early, because the habits are cheaper to build before the first audit.</p>
+
+<h2 id="mistakes">Common Mistakes</h2>
+<ul>
+<li><strong>Treating it as a one-time project.</strong> All four are repeated. Auditors look for habits, not a clean week.</li>
+<li><strong>Buying tools first.</strong> Tools help, but you still need owners, policies and records.</li>
+<li><strong>Mixing up SOC 2 and ISO 27001.</strong> SOC 2 proves controls to customers in a report. ISO certifies your management system.</li>
+<li><strong>Thinking a certificate means GDPR compliance.</strong> It helps with security (Article 32), but GDPR also needs a lawful basis, rights handling, and records.</li>
+<li><strong>Asking for too many Google scopes.</strong> Narrower scopes can mean no CASA at all. Check which of your scopes are restricted.</li>
+<li><strong>Writing policies nobody follows.</strong> The auditor will ask people how they work, not only what the document says.</li>
+</ul>
+
+<h2 id="next">What Comes Next</h2>
+<p>All four frameworks ask a similar question: <em>do you know how your system can be attacked, and what you did about it?</em> A simple way to answer it is threat modeling.</p>
+<p>In <a href="./security-compliance-part-2-stride-threat-modeling.html">Part 2</a>, I explain the STRIDE framework and show how to use it as evidence for SOC 2 and CASA.</p>
+
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>

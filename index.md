@@ -33,6 +33,8 @@ This file acts as a directory map for the entire static website. **Whenever a ne
 └── blog/                       (Blog section)
     ├── index.html              (Blog post list/index page)
     ├── post-template.html      (Template for new blog posts)
+    ├── security-compliance-part-2-stride-threat-modeling.html (Security Compliance Part 2: STRIDE Threat Modeling for SOC 2 and CASA - October 25, 2026)
+    ├── security-compliance-part-1-iso-soc2-gdpr-casa.html (Security Compliance Part 1: ISO 27001, SOC 2, GDPR and CASA - October 25, 2026)
     ├── flow-control-patterns.html (Debounce, Throttle, Rate Limit and Friends - October 23, 2026)
     ├── agentic-golden-paths.html (Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You - October 20, 2026)
     ├── code-review-in-the-ai-era.html (How to Review Code When AI Writes Most of It - October 18, 2026)

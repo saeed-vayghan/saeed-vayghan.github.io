@@ -8,6 +8,858 @@
     <atom:link href="https://saeed-vayghan.github.io/rss.xml" rel="self" type="application/rss+xml" />
 
     <item>
+        <title>Security Compliance in Simple English, Part 2: STRIDE Threat Modeling for SOC 2 and CASA</title>
+        <link>https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html</link>
+        <guid>https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html</guid>
+        <pubDate>Sun, 25 Oct 2026 00:00:00 +0000</pubDate>
+        <description>How to use the STRIDE threat model to prepare for SOC 2 and Google CASA: a simple method, a worked example, control mappings and an evidence checklist.</description>
+        <content:encoded><![CDATA[<div class="post-header">
+                <div class="post-title-group">
+                    <h1 class="post-title">Security Compliance in Simple English</h1>
+                    <h2 class="post-title">Part 2: STRIDE Threat Modeling for SOC 2 and CASA</h2>
+                </div>
+                <time class="post-date">October 25, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Security</span>
+                    <span class="pill-tag pill-media">Threat Modeling</span>
+                    <span class="pill-tag pill-realestate">SOC 2</span>
+                </div>
+            </div>
+
+<p>
+In <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1</a> we looked at ISO 27001, SOC 2, GDPR and CASA. They all ask a similar question: <em>do you know how your system can be attacked, and what did you do about it?</em> STRIDE is a simple way to answer it, and to leave behind the evidence an auditor wants to see.
+</p>
+<blockquote>
+STRIDE is not required by SOC 2 or CASA. It is a practical method that produces the risk records and secure-design proof they look for.
+</blockquote>
+
+<div class="toc-container card" id="toc">
+<h3>Table of Contents</h3>
+<ol>
+<li><a href="#why">1. Where STRIDE Fits</a></li>
+<li><a href="#what">2. What STRIDE Is</a></li>
+<li><a href="#how">3. How to Run a STRIDE Session</a></li>
+<li><a href="#ex1">4. Example 1: Inbox Summarizer</a></li>
+<li><a href="#ex2">5. Example 2: File Sharing App</a></li>
+<li><a href="#ex3">6. Example 3: Payment Webhooks</a></li>
+<li><a href="#trace">7. Follow One Threat to the End</a></li>
+<li><a href="#soc2">8. Using STRIDE for SOC 2</a></li>
+<li><a href="#casa">9. Using STRIDE for CASA</a></li>
+<li><a href="#evidence">10. Turning Threats into Evidence</a></li>
+<li><a href="#pitfalls">11. Common Pitfalls</a></li>
+<li><a href="#cheat">12. Quick Answers</a></li>
+<li><a href="#takeaways">13. Takeaways</a></li>
+</ol>
+</div>
+
+<h2 id="why">Where STRIDE Fits</h2>
+<p>SOC 2 and CASA are the <strong>exam</strong>. STRIDE is the <strong>study plan</strong>. You use it early, at design time, to find problems while they are cheap to fix. Then your controls and your records become the answers.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 132" role="img" aria-labelledby="p2-where-t"><title id="p2-where-t">Where STRIDE fits: design, controls, evidence, audit</title><defs><marker id="p2-where-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="38.0" y="24" width="120" height="84" rx="6" class="box-accent"/><text x="98.0" y="52.0" text-anchor="middle" class="t-strong">1 Design</text><text x="98.0" y="70.0" text-anchor="middle">find threats</text><text x="98.0" y="88.0" text-anchor="middle">with STRIDE</text><line x1="160.0" y1="66.0" x2="184.0" y2="66.0" class="arrow" marker-end="url(#p2-where-a)"/><rect x="186.0" y="24" width="120" height="84" rx="6" class="box"/><text x="246.0" y="52.0" text-anchor="middle" class="t-strong">2 Controls</text><text x="246.0" y="70.0" text-anchor="middle">fix them with</text><text x="246.0" y="88.0" text-anchor="middle">real controls</text><line x1="308.0" y1="66.0" x2="332.0" y2="66.0" class="arrow" marker-end="url(#p2-where-a)"/><rect x="334.0" y="24" width="120" height="84" rx="6" class="box"/><text x="394.0" y="52.0" text-anchor="middle" class="t-strong">3 Evidence</text><text x="394.0" y="70.0" text-anchor="middle">save proof:</text><text x="394.0" y="88.0" text-anchor="middle">tickets, logs</text><line x1="456.0" y1="66.0" x2="480.0" y2="66.0" class="arrow" marker-end="url(#p2-where-a)"/><rect x="482.0" y="24" width="120" height="84" rx="6" class="box"/><text x="542.0" y="52.0" text-anchor="middle" class="t-strong">4 Audit</text><text x="542.0" y="70.0" text-anchor="middle">SOC 2 or CASA</text><text x="542.0" y="88.0" text-anchor="middle">reviews it</text></svg></div>
+
+<div class="category-head" id="method">
+<span class="category-eyebrow">The method</span>
+<h2>Learn STRIDE</h2>
+<p>What the six threats are, and how to run a short session with your team.</p>
+<p class="category-items">What it is &middot; How to run it</p>
+</div>
+
+<section class="pattern" id="what">
+<div class="pattern-head">
+<span class="pattern-num">01</span>
+<h3>What STRIDE Is</h3>
+<span class="pattern-idea">&ldquo;Six questions for every part of the system.&rdquo;</span>
+</div>
+<p><strong>STRIDE</strong> is a threat modeling checklist from Microsoft. Its name is the first letter of six threat types. For each part of your system you ask: "Could an attacker do this?"</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="p2-wheel-t"><title id="p2-wheel-t">The six STRIDE threats and the security property each one breaks</title><defs><marker id="p2-wheel-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="14" width="296" height="62" rx="6" class="box-accent"/><text x="42" y="52" text-anchor="middle" class="t-accent">S</text><text x="68" y="42" text-anchor="start" class="t-strong">Spoofing</text><text x="68" y="62" text-anchor="start">breaks: authentication</text><rect x="328" y="14" width="296" height="62" rx="6" class="box-accent"/><text x="354" y="52" text-anchor="middle" class="t-accent">T</text><text x="380" y="42" text-anchor="start" class="t-strong">Tampering</text><text x="380" y="62" text-anchor="start">breaks: integrity</text><rect x="16" y="86" width="296" height="62" rx="6" class="box-accent"/><text x="42" y="124" text-anchor="middle" class="t-accent">R</text><text x="68" y="114" text-anchor="start" class="t-strong">Repudiation</text><text x="68" y="134" text-anchor="start">breaks: accountability</text><rect x="328" y="86" width="296" height="62" rx="6" class="box-accent"/><text x="354" y="124" text-anchor="middle" class="t-accent">I</text><text x="380" y="114" text-anchor="start" class="t-strong">Info disclosure</text><text x="380" y="134" text-anchor="start">breaks: confidentiality</text><rect x="16" y="158" width="296" height="62" rx="6" class="box-accent"/><text x="42" y="196" text-anchor="middle" class="t-accent">D</text><text x="68" y="186" text-anchor="start" class="t-strong">Denial of service</text><text x="68" y="206" text-anchor="start">breaks: availability</text><rect x="328" y="158" width="296" height="62" rx="6" class="box-accent"/><text x="354" y="196" text-anchor="middle" class="t-accent">E</text><text x="380" y="186" text-anchor="start" class="t-strong">Elevation of privilege</text><text x="380" y="206" text-anchor="start">breaks: authorization</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Letter</th><th>Threat</th><th>Plain meaning</th><th>Example</th><th>Typical fix</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong></td><td>Spoofing</td><td>Pretending to be someone else</td><td>Using a stolen login token</td><td>Strong login, MFA, short sessions</td></tr>
+<tr><td><strong>T</strong></td><td>Tampering</td><td>Changing data you should not change</td><td>Editing a request to change a price</td><td>Input checks, signatures, access limits</td></tr>
+<tr><td><strong>R</strong></td><td>Repudiation</td><td>Denying you did something</td><td>An admin deletes data and no log shows it</td><td>Audit logs that cannot be edited</td></tr>
+<tr><td><strong>I</strong></td><td>Information disclosure</td><td>Leaking data</td><td>An API returns other users' emails</td><td>Encryption, access checks, less data</td></tr>
+<tr><td><strong>D</strong></td><td>Denial of service</td><td>Making the service unavailable</td><td>Flooding the login endpoint</td><td>Rate limits, queues, autoscaling</td></tr>
+<tr><td><strong>E</strong></td><td>Elevation of privilege</td><td>Getting more access than allowed</td><td>A normal user reaches admin features</td><td>Role checks on every request</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each letter breaks one security property: authentication, integrity, accountability, confidentiality, availability, authorization. That makes it easy to link each threat to a control.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="how">
+<div class="pattern-head">
+<span class="pattern-num">02</span>
+<h3>How to Run a Session</h3>
+<span class="pattern-idea">&ldquo;Draw, ask, rank, fix, record.&rdquo;</span>
+</div>
+<p>You do not need special tools. A whiteboard and an hour are enough for the first round.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 132" role="img" aria-labelledby="p2-flow-t"><title id="p2-flow-t">STRIDE workflow: draw, mark boundaries, apply STRIDE, rank, fix, record</title><defs><marker id="p2-flow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="24" width="98" height="84" rx="6" class="box"/><text x="55.0" y="52.0" text-anchor="middle" class="t-strong">1 Draw</text><text x="55.0" y="70.0" text-anchor="middle">data flow</text><text x="55.0" y="88.0" text-anchor="middle">diagram</text><line x1="106.0" y1="66.0" x2="110.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="112.0" y="24" width="98" height="84" rx="6" class="box"/><text x="161.0" y="52.0" text-anchor="middle" class="t-strong">2 Mark</text><text x="161.0" y="70.0" text-anchor="middle">trust</text><text x="161.0" y="88.0" text-anchor="middle">boundaries</text><line x1="212.0" y1="66.0" x2="216.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="218.0" y="24" width="98" height="84" rx="6" class="box-accent"/><text x="267.0" y="52.0" text-anchor="middle" class="t-strong">3 Apply</text><text x="267.0" y="70.0" text-anchor="middle">STRIDE to</text><text x="267.0" y="88.0" text-anchor="middle">each part</text><line x1="318.0" y1="66.0" x2="322.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="324.0" y="24" width="98" height="84" rx="6" class="box"/><text x="373.0" y="52.0" text-anchor="middle" class="t-strong">4 Rank</text><text x="373.0" y="70.0" text-anchor="middle">by risk:</text><text x="373.0" y="88.0" text-anchor="middle">H, M or L</text><line x1="424.0" y1="66.0" x2="428.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="430.0" y="24" width="98" height="84" rx="6" class="box"/><text x="479.0" y="52.0" text-anchor="middle" class="t-strong">5 Fix</text><text x="479.0" y="70.0" text-anchor="middle">add a</text><text x="479.0" y="88.0" text-anchor="middle">control</text><line x1="530.0" y1="66.0" x2="534.0" y2="66.0" class="arrow" marker-end="url(#p2-flow-a)"/><rect x="536.0" y="24" width="98" height="84" rx="6" class="box"/><text x="585.0" y="52.0" text-anchor="middle" class="t-strong">6 Record</text><text x="585.0" y="70.0" text-anchor="middle">save the</text><text x="585.0" y="88.0" text-anchor="middle">evidence</text></svg></div>
+<ol>
+<li><strong>Draw</strong> a data flow diagram: users, services, databases, and the arrows between them.</li>
+<li><strong>Mark trust boundaries.</strong> A boundary is a line where the level of trust changes, such as the internet to your backend, or your backend to a vendor.</li>
+<li><strong>Apply STRIDE</strong> to each part. The table below shows which letters usually apply.</li>
+<li><strong>Rank</strong> each threat as high, medium or low.</li>
+<li><strong>Fix</strong> the threat with a control, or accept it and write down why.</li>
+<li><strong>Record</strong> the result and link it to tickets and tests.</li>
+</ol>
+<h4>Which letters apply to which part</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Part</th><th>What it is</th><th>STRIDE threats that usually apply</th></tr></thead>
+<tbody>
+<tr><td><strong>External entity</strong></td><td>A user or another system you do not control</td><td>S, R</td></tr>
+<tr><td><strong>Process</strong></td><td>Code that does work, like an API or a worker</td><td>S, T, R, I, D, E</td></tr>
+<tr><td><strong>Data store</strong></td><td>A database, a bucket, a cache</td><td>T, I, D (and R if it holds logs)</td></tr>
+<tr><td><strong>Data flow</strong></td><td>Data moving between two parts</td><td>T, I, D</td></tr>
+</tbody>
+</table>
+</div>
+<h4>A simple risk ranking</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Risk</th><th>Meaning</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><td><strong>High</strong></td><td>Easy to attack and a big impact (for example all user data)</td><td>Fix before launch</td></tr>
+<tr><td><strong>Medium</strong></td><td>Harder to attack, or a smaller impact</td><td>Fix soon, with a date</td></tr>
+<tr><td><strong>Low</strong></td><td>Hard to attack and a small impact</td><td>Accept it, and write down why</td></tr>
+</tbody>
+</table>
+</div>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<div class="category-head" id="examples">
+<span class="category-eyebrow">Practice</span>
+<h2>Worked Examples</h2>
+<p>Three small apps with three different shapes. Each one has a diagram, a threat table, and fixes you can copy. A fourth card follows one threat all the way to the evidence.</p>
+<p class="category-items">Gmail summarizer &middot; File sharing &middot; Payment webhooks &middot; One threat end to end</p>
+</div>
+<div class="table-container">
+<table>
+<thead><tr><th>Example</th><th>What it is</th><th>Why it is useful to study</th><th>Letters you will see most</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Inbox Summarizer</strong></td><td>Web app that reads Gmail and summarizes it with AI</td><td>Needs both SOC 2 and CASA. Has OAuth and AI risks</td><td>S, E, I</td></tr>
+<tr><td><strong>2. File Sharing App</strong></td><td>Users upload files and share links</td><td>Storage, untrusted files and links that leave your trust boundary</td><td>I, T, D</td></tr>
+<tr><td><strong>3. Payment Webhooks</strong></td><td>Receives billing events from a payment provider</td><td>A public endpoint that trusts outside messages</td><td>S, T</td></tr>
+</tbody>
+</table>
+</div>
+<section class="pattern" id="ex1">
+<div class="pattern-head">
+<span class="pattern-num">03</span>
+<h3>Example 1: Inbox Summarizer</h3>
+<span class="pattern-idea">&ldquo;An app that reads Gmail.&rdquo;</span>
+</div>
+<p>Imagine a web app called <strong>Inbox Summarizer</strong>. Users connect their Gmail, and the app uses AI to summarize their email. It needs a Gmail restricted scope, so it will need <strong>CASA</strong>. Business customers will also ask for <strong>SOC 2</strong>.</p>
+<h4>Step 1 and 2: draw it and mark the boundary</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 250" role="img" aria-labelledby="p2-dfd-t"><title id="p2-dfd-t">Data flow diagram of the Inbox Summarizer app with a trust boundary around the backend</title><defs><marker id="p2-dfd-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="14" y="100" width="96" height="60" rx="6" class="box"/><text x="62.0" y="125.0" text-anchor="middle" class="t-strong">User</text><text x="62.0" y="143.0" text-anchor="middle">browser</text><text x="62" y="182" text-anchor="middle" class="t-accent">S · R</text><rect x="150" y="26" width="340" height="206" rx="8" class="box-faint"/><text x="164" y="48" text-anchor="start">your backend (trust boundary)</text><rect x="170" y="100" width="110" height="60" rx="6" class="box-accent"/><text x="225.0" y="125.0" text-anchor="middle" class="t-strong">Web API</text><text x="225.0" y="143.0" text-anchor="middle">+ AI step</text><text x="225" y="182" text-anchor="middle" class="t-accent">S T R I D E</text><rect x="350" y="56" width="110" height="60" rx="6" class="box"/><text x="405.0" y="81.0" text-anchor="middle" class="t-strong">Database</text><text x="405.0" y="99.0" text-anchor="middle">tokens + data</text><text x="405" y="134" text-anchor="middle" class="t-accent">T · I</text><rect x="520" y="100" width="100" height="60" rx="6" class="box"/><text x="570.0" y="125.0" text-anchor="middle" class="t-strong">Gmail API</text><text x="570.0" y="143.0" text-anchor="middle">(Google)</text><text x="570" y="182" text-anchor="middle" class="t-accent">S · I</text><line x1="112" y1="130" x2="168" y2="130" class="arrow" marker-end="url(#p2-dfd-a)"/><text x="131" y="120" text-anchor="middle">HTTPS</text><line x1="282" y1="112" x2="348" y2="90" class="arrow" marker-end="url(#p2-dfd-a)"/><text x="318" y="82" text-anchor="middle">query</text><line x1="282" y1="150" x2="518" y2="150" class="arrow" marker-end="url(#p2-dfd-a)"/><text x="400" y="170" text-anchor="middle">OAuth + HTTPS</text><text x="320" y="218" text-anchor="middle">letters = STRIDE threats to check for each part</text></svg></div>
+<h4>Step 3 to 5: threats, fixes and ranks</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>ID</th><th>Part</th><th>Type</th><th>Threat</th><th>Fix</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>T1</td><td>Web API</td><td>S</td><td>Attacker reuses a stolen session cookie</td><td>Secure, HttpOnly and SameSite cookies, new session ID at login, server-side revocation, idle timeout (MFA at login does not stop a stolen cookie)</td><td>Medium</td></tr>
+<tr><td>T2</td><td>Web API</td><td>E</td><td>A user changes an ID in the URL and reads another user's summaries</td><td>Check the owner on every request, add a test</td><td>High</td></tr>
+<tr><td>T3</td><td>Database</td><td>I</td><td>Gmail refresh tokens leak from the database or a backup</td><td>Encrypt tokens with a managed key, limit DB access, never log tokens</td><td>High</td></tr>
+<tr><td>T4</td><td>Database</td><td>T</td><td>Someone edits summary rows directly</td><td>Least-privilege DB roles, audit trail, approved changes only</td><td>Medium</td></tr>
+<tr><td>T5</td><td>Web API</td><td>R</td><td>An admin reads a user's data and no record exists</td><td>Log every admin action in append-only storage.</td><td>Medium</td></tr>
+<tr><td>T6</td><td>Web API</td><td>D</td><td>A flood of requests uses up the server and the AI budget</td><td>Per-user rate limits, a queue, budget alerts</td><td>Medium</td></tr>
+<tr><td>T7</td><td>Gmail API flow</td><td>S</td><td>A fake redirect steals the OAuth code</td><td>Exact redirect allowlist, state value, PKCE</td><td>High</td></tr>
+<tr><td>T8</td><td>Web API + AI</td><td>T, I</td><td>Text inside an email tricks the AI into leaking data</td><td>Treat email text as untrusted, give the model only that user's data, limit the tools it can call, do not auto-render model-written links or images, ask the user to confirm actions</td><td>High</td></tr>
+</tbody>
+</table>
+</div>
+<p>Look at how the table reads like a to-do list. Every row has a fix and a rank. That is exactly what an auditor wants: risks that are found, rated and followed to the end.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="ex2">
+<div class="pattern-head">
+<span class="pattern-num">04</span>
+<h3>Example 2: File Sharing App</h3>
+<span class="pattern-idea">&ldquo;Untrusted files and shared links.&rdquo;</span>
+</div>
+<p>A team app where people upload files and share them with a link. The new risk here is <strong>untrusted files</strong> and <strong>links that leave your system</strong>.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 276" role="img" aria-labelledby="p2-dfd2-t"><title id="p2-dfd2-t">Data flow diagram of a file sharing app with storage, a scan worker and an external link recipient</title><defs><marker id="p2-dfd2-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="14" y="92" width="96" height="60" rx="6" class="box"/><text x="62.0" y="117.0" text-anchor="middle" class="t-strong">User</text><text x="62.0" y="135.0" text-anchor="middle">browser</text><text x="62" y="174" text-anchor="middle" class="t-accent">S · R</text><rect x="140" y="14" width="380" height="226" rx="8" class="box-faint"/><text x="154" y="34" text-anchor="start">your cloud (trust boundary)</text><rect x="160" y="92" width="100" height="60" rx="6" class="box-accent"/><text x="210.0" y="117.0" text-anchor="middle" class="t-strong">Web API</text><text x="210.0" y="135.0" text-anchor="middle">(uploads)</text><text x="210" y="174" text-anchor="middle" class="t-accent">S T R I D E</text><rect x="360" y="56" width="130" height="56" rx="6" class="box"/><text x="425.0" y="79.0" text-anchor="middle" class="t-strong">Object storage</text><text x="425.0" y="97.0" text-anchor="middle">the files</text><text x="455" y="140" text-anchor="middle" class="t-accent">T · I · D</text><rect x="360" y="160" width="130" height="52" rx="6" class="box"/><text x="425.0" y="181.0" text-anchor="middle" class="t-strong">Scan worker</text><text x="425.0" y="199.0" text-anchor="middle">checks files</text><text x="425" y="230" text-anchor="middle" class="t-accent">T · D · E</text><rect x="540" y="92" width="86" height="60" rx="6" class="box"/><text x="583.0" y="117.0" text-anchor="middle" class="t-strong">Link</text><text x="583.0" y="135.0" text-anchor="middle">recipient</text><text x="583" y="174" text-anchor="middle" class="t-accent">S · I</text><line x1="112" y1="122" x2="158" y2="122" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="131" y="112" text-anchor="middle">HTTPS</text><line x1="262" y1="108" x2="358" y2="84" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="304" y="82" text-anchor="middle">upload</text><line x1="400" y1="114" x2="400" y2="158" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="372" y="140" text-anchor="middle">new</text><line x1="538" y1="124" x2="492" y2="104" class="arrow" marker-end="url(#p2-dfd2-a)"/><text x="583" y="84" text-anchor="middle">signed link</text><text x="320" y="266" text-anchor="middle">letters = STRIDE threats to check for each part</text></svg></div>
+<p>The dashed line is the trust boundary. A person who opens a shared link is outside it, so if a setting is wrong, every file they can reach is exposed.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>ID</th><th>Part</th><th>Type</th><th>Threat</th><th>Fix</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>D1</td><td>Object storage</td><td>I</td><td>A public bucket or guessable file URLs expose private files</td><td>Private bucket by default, short-lived signed URLs, random file IDs</td><td>High</td></tr>
+<tr><td>D2</td><td>Web API</td><td>E</td><td>A viewer-role user calls the delete or share endpoint</td><td>Role check for each action, one test per role</td><td>High</td></tr>
+<tr><td>D3</td><td>Object storage</td><td>T</td><td>Someone uploads a malicious file (malware, or HTML that runs script when opened)</td><td>Check type by content, serve files from a separate domain with <code>Content-Disposition: attachment</code> and <code>X-Content-Type-Options: nosniff</code>, run the scan worker</td><td>High</td></tr>
+<tr><td>D4</td><td>Scan worker</td><td>D</td><td>A huge file or zip bomb uses up the worker</td><td>Size limits, timeouts, a sandboxed worker</td><td>Medium</td></tr>
+<tr><td>D5</td><td>Signed link</td><td>I</td><td>A link is forwarded and a stranger opens it</td><td>Expiry time, optional login, view history</td><td>Medium</td></tr>
+<tr><td>D6</td><td>Web API</td><td>R</td><td>A user shares a file outside the company and denies it</td><td>Log every share with user, time and recipient</td><td>Medium</td></tr>
+<tr><td>D7</td><td>Scan worker</td><td>E</td><td>A parser bug lets a file reach the worker's cloud permissions</td><td>Least-privilege role, no network except storage</td><td>Medium</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What is different from Example 1</h4>
+<ul>
+<li>The big risks are <strong>information disclosure</strong> (a wrong link or bucket setting) and <strong>tampering</strong> (a bad file).</li>
+<li>One config setting (a public bucket) can break everything. Put the setting and a check for it in your evidence.</li>
+<li>For CASA, uploads fall under data validation: limit them to expected file types, and make sure uploaded content cannot run by itself.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="ex3">
+<div class="pattern-head">
+<span class="pattern-num">05</span>
+<h3>Example 3: Payment Webhooks</h3>
+<span class="pattern-idea">&ldquo;A public endpoint that must be trusted.&rdquo;</span>
+</div>
+<p>Your app receives events from a payment provider, such as "invoice paid". The endpoint is <strong>public</strong>, and you must trust what arrives. This is a small system, but spoofing and replay are classic problems.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 306" role="img" aria-labelledby="p2-dfd3-t"><title id="p2-dfd3-t">Data flow diagram of a payment webhook: provider and attacker send events to an endpoint, a queue, a billing worker and a database</title><defs><marker id="p2-dfd3-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="14" y="70" width="100" height="60" rx="6" class="box"/><text x="64.0" y="95.0" text-anchor="middle" class="t-strong">Payment</text><text x="64.0" y="113.0" text-anchor="middle">provider</text><text x="64" y="150" text-anchor="middle" class="t-accent">S · T</text><rect x="14" y="176" width="100" height="50" rx="6" class="box-red"/><text x="64.0" y="196.0" text-anchor="middle" class="t-strong">Attacker</text><text x="64.0" y="214.0" text-anchor="middle">fake sender</text><text x="64" y="246" text-anchor="middle" class="t-red">fake events</text><rect x="150" y="14" width="476" height="256" rx="8" class="box-faint"/><text x="164" y="34" text-anchor="start">your backend (trust boundary)</text><text x="225" y="74" text-anchor="middle" class="t-accent">S · T · I · D</text><rect x="170" y="84" width="110" height="60" rx="6" class="box-accent"/><text x="225.0" y="109.0" text-anchor="middle" class="t-strong">Webhook</text><text x="225.0" y="127.0" text-anchor="middle">endpoint</text><text x="385" y="74" text-anchor="middle" class="t-accent">T · D</text><rect x="340" y="84" width="90" height="60" rx="6" class="box"/><text x="385.0" y="109.0" text-anchor="middle" class="t-strong">Queue</text><text x="385.0" y="127.0" text-anchor="middle">events</text><text x="555" y="74" text-anchor="middle" class="t-accent">T · R · E</text><rect x="500" y="84" width="110" height="60" rx="6" class="box"/><text x="555.0" y="109.0" text-anchor="middle" class="t-strong">Billing</text><text x="555.0" y="127.0" text-anchor="middle">worker</text><rect x="340" y="196" width="90" height="46" rx="6" class="box"/><text x="385.0" y="214.0" text-anchor="middle" class="t-strong">Signing</text><text x="385.0" y="232.0" text-anchor="middle">secret</text><text x="385" y="260" text-anchor="middle" class="t-accent">I</text><rect x="500" y="188" width="110" height="54" rx="6" class="box"/><text x="555.0" y="210.0" text-anchor="middle" class="t-strong">Database</text><text x="555.0" y="228.0" text-anchor="middle">plans, invoices</text><text x="555" y="260" text-anchor="middle" class="t-accent">T · I</text><line x1="116" y1="100" x2="168" y2="108" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="142" y="90" text-anchor="middle">HTTPS</text><line x1="116" y1="196" x2="168" y2="138" class="arrow-red" marker-end="url(#p2-dfd3-a)"/><line x1="282" y1="114" x2="338" y2="114" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="310" y="104" text-anchor="middle">OK</text><line x1="432" y1="114" x2="498" y2="114" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="465" y="104" text-anchor="middle">event</text><line x1="555" y1="146" x2="555" y2="186" class="arrow" marker-end="url(#p2-dfd3-a)"/><text x="590" y="170" text-anchor="middle">update</text><line x1="338" y1="208" x2="272" y2="148" class="arrow-dash" marker-end="url(#p2-dfd3-a)"/><text x="256" y="196" text-anchor="middle">verify</text><text x="320" y="296" text-anchor="middle">letters = STRIDE threats to check for each part</text></svg></div>
+<p>The red dashed arrow is an attacker pretending to be the payment provider. The only thing that tells the two senders apart is the signature, which the endpoint checks with the signing secret.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>ID</th><th>Part</th><th>Type</th><th>Threat</th><th>Fix</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td>W1</td><td>Webhook</td><td>S</td><td>An attacker posts a fake "payment succeeded" event</td><td>Verify the provider's signature on the raw body, with the provider's library or a timing-safe compare</td><td>High</td></tr>
+<tr><td>W2</td><td>Webhook</td><td>T</td><td>The event body is changed on the way</td><td>Signature over the exact bytes, HTTPS only</td><td>High</td></tr>
+<tr><td>W3</td><td>Webhook</td><td>T</td><td>An old valid event is sent again (replay)</td><td>Check the timestamp, store event IDs, ignore duplicates. Events can also arrive out of order, so check the current state</td><td>Medium</td></tr>
+<tr><td>W4</td><td>Billing</td><td>E</td><td>An event for account A upgrades account B</td><td>Find the account from the stored provider customer ID, not from free text</td><td>High</td></tr>
+<tr><td>W5</td><td>Webhook</td><td>I</td><td>The signing secret ends up in code or logs</td><td>Secrets manager, rotation, never log the signing secret</td><td>High</td></tr>
+<tr><td>W6</td><td>Queue</td><td>D</td><td>An event flood or retry storm</td><td>Reply fast, queue the work, add a dead-letter queue</td><td>Medium</td></tr>
+<tr><td>W7</td><td>Billing</td><td>R</td><td>A plan changes and nobody can say why</td><td>Save the event ID with every plan change</td><td>Medium</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What is different from Example 1</h4>
+<ul>
+<li>There are no user logins here. The proof of who is calling is a <strong>signature</strong>, so spoofing (S) is about the signature check.</li>
+<li>The rule of thumb: do not act on an event you did not verify.</li>
+<li>For SOC 2 this supports CC6 (access) and CC7 (monitoring). Failed signature checks are a good alert.</li>
+<li>CASA has no webhook-specific section, so follow your provider's own webhook guide.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="trace">
+<div class="pattern-head">
+<span class="pattern-num">06</span>
+<h3>Follow One Threat to the End</h3>
+<span class="pattern-idea">&ldquo;From the model to the proof.&rdquo;</span>
+</div>
+<p>A threat model is only useful if the fix is proven. Here is one row, <strong>T2</strong> from Example 1, followed from the model to the evidence. In T2 a user changes an ID in the URL and reads another user's summary. Security people call this an <strong>IDOR</strong> (insecure direct object reference).</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Step</th><th>What you do</th><th>What you save (evidence)</th></tr></thead>
+<tbody>
+<tr><td><strong>1. Threat</strong></td><td>Row T2 in the threat model, rated High</td><td>The threat model file, with date and owner</td></tr>
+<tr><td><strong>2. Ticket</strong></td><td>Create SEC-114 with a clear done condition</td><td>Link to the ticket</td></tr>
+<tr><td><strong>3. Fix</strong></td><td>Pull request with a code review and approval</td><td>Link to the merged PR and its approval</td></tr>
+<tr><td><strong>4. Test</strong></td><td>Add an automated test that runs in CI</td><td>Link to the CI run that passes</td></tr>
+<tr><td><strong>5. Record</strong></td><td>Mark T2 as done in the model with the links</td><td>Updated model and review log entry</td></tr>
+</tbody>
+</table>
+</div>
+<h4>The fix</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-javascript">// Before: any signed-in user can read any summary by guessing the ID
+app.get('/summaries/:id', auth, async (req, res) =&gt; {
+  res.json(await db.summaries.findById(req.params.id));
+});
+
+// After: the query is limited to the signed-in user's own rows
+app.get('/summaries/:id', auth, async (req, res) =&gt; {
+  const row = await db.summaries.findOne({
+    id: req.params.id,
+    ownerId: req.user.id,
+  });
+  if (!row) return res.status(404).end();   // same answer for "missing" and "not yours"
+  res.json(row);
+});</code></pre>
+</div>
+<h4>The test</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-javascript">test('owner can read a summary, another user cannot', async () =&gt; {
+  const summary = await createSummary(userA);
+
+  const own = await api.as(userA).get(`/summaries/${summary.id}`);
+  expect(own.status).toBe(200);
+  expect(own.body.id).toBe(summary.id);
+
+  const other = await api.as(userB).get(`/summaries/${summary.id}`);
+  expect(other.status).toBe(404);
+});</code></pre>
+</div>
+<p>The code returns the same <code>404</code> for "not found" and "not yours", so an attacker cannot learn which IDs exist. The test has two halves on purpose: the first proves the endpoint works for the owner, so a route that returns 404 for everyone cannot pass.</p>
+<h4>Where this one threat counts</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Framework</th><th>Where this one threat counts</th></tr></thead>
+<tbody>
+<tr><td><strong>SOC 2</strong></td><td>CC3.2 (risk found and rated), CC6.3 (least privilege), CC8.1 (reviewed change)</td></tr>
+<tr><td><strong>CASA</strong></td><td>Access control (IDOR). Your test is supporting evidence. The lab runs its own test cases, and under AL1 you submit evidence for each one</td></tr>
+<tr><td><strong>ISO 27001</strong></td><td>Access control and secure development controls</td></tr>
+<tr><td><strong>GDPR</strong></td><td>Article 32 security, and Article 25 Privacy by Design: users cannot see other people's data</td></tr>
+</tbody>
+</table>
+</div>
+<p>One small row gave you proof for three or four frameworks. Do this for every high-risk threat and your evidence folder fills up with real, dated records.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+
+<div class="category-head" id="compliance">
+<span class="category-eyebrow">The payoff</span>
+<h2>Use It for SOC 2 and CASA</h2>
+<p>Map each threat to the controls and tests that auditors and labs expect, and keep the proof.</p>
+<p class="category-items">SOC 2 &middot; CASA &middot; Evidence</p>
+</div>
+
+<section class="pattern" id="soc2">
+<div class="pattern-head">
+<span class="pattern-num">07</span>
+<h3>Using STRIDE for SOC 2</h3>
+<span class="pattern-idea">&ldquo;Show that you find and rate risks.&rdquo;</span>
+</div>
+<p>SOC 2 does not ask for STRIDE. It asks whether you <strong>identify and assess risks</strong> (CC3). In a Type II report, the auditor then tests whether your controls worked over the whole period. A threat model does not replace the company-wide risk assessment, which auditors usually expect as a risk register that management reviews every year. But it is the detailed input to that register, and every STRIDE letter points to controls you already need.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>STRIDE</th><th>SOC 2 criteria it supports</th><th>What an auditor may ask to see</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong> Spoofing</td><td>CC6.1, CC6.2 (logical access)</td><td>MFA settings, SSO setup, the user list</td></tr>
+<tr><td><strong>T</strong> Tampering</td><td>CC6.1, CC6.7 (data in transit), CC8.1 (change management)</td><td>Branch protection, code review records, TLS settings</td></tr>
+<tr><td><strong>R</strong> Repudiation</td><td>CC7.2, CC7.3 (monitoring and evaluating events)</td><td>Log samples, alert rules, retention policy</td></tr>
+<tr><td><strong>I</strong> Info disclosure</td><td>CC6.1, CC6.7, C1.1 (if Confidentiality is in scope)</td><td>Encryption settings, key management, data classes</td></tr>
+<tr><td><strong>D</strong> Denial of service</td><td>A1.1, A1.2 (if Availability is in scope), CC6.6 (threats from outside)</td><td>Rate-limit config, capacity monitoring, recovery tests</td></tr>
+<tr><td><strong>E</strong> Elevation of privilege</td><td>CC6.1, CC6.3 (roles and least privilege)</td><td>Role definitions, access review records</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Where the threat model itself is evidence</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>SOC 2 area</th><th>How the threat model helps</th></tr></thead>
+<tbody>
+<tr><td><strong>CC3.2</strong> Identify and analyze risks</td><td>Feeds your company risk register. The threat models are the detailed input for your software risks.</td></tr>
+<tr><td><strong>CC3.4</strong> Assess changes that affect risk</td><td>Update it when the design changes, such as a new vendor or a new data type.</td></tr>
+<tr><td><strong>CC8.1</strong> Change management</td><td>Each major change has a short threat review linked in the pull request.</td></tr>
+<tr><td><strong>CC5.1</strong> Control activities that mitigate risks</td><td>Each high risk has an owner, a fix and a date.</td></tr>
+</tbody>
+</table>
+</div>
+<blockquote>
+Criteria numbers follow the 2017 Trust Services Criteria. Only the Security criteria (the common criteria, CC) are always in scope. The A1 (Availability) and C1 (Confidentiality) rows apply only if you chose those categories. Confirm the mapping with your auditor, because each firm tests slightly different things.
+</blockquote>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="casa">
+<div class="pattern-head">
+<span class="pattern-num">08</span>
+<h3>Using STRIDE for CASA</h3>
+<span class="pattern-idea">&ldquo;Fix it before the lab finds it.&rdquo;</span>
+</div>
+<p>CASA does not ask for STRIDE either, and its own v2 specification has no threat-modeling requirement. (OWASP ASVS, which CASA builds on, does ask for threat modeling at its higher levels.) The lab tests your app against the CASA specification. The best way to pass is to find and fix those problems <strong>before</strong> the lab does, and a threat model is a good way to do that.</p>
+<p>The table maps each STRIDE letter to the CASA areas. Notice that CASA is narrower than STRIDE: it says little about audit logging or denial of service, so Repudiation and Denial of service matter more for SOC 2 than for CASA.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>STRIDE</th><th>CASA area</th><th>What to test before the lab does</th></tr></thead>
+<tbody>
+<tr><td><strong>S</strong> Spoofing</td><td>Authentication, Session management, OAuth rules</td><td>Login limits, cookie flags (Secure, HttpOnly), logout, OAuth redirect_uri and state, PKCE</td></tr>
+<tr><td><strong>T</strong> Tampering</td><td>Data validation, Access control, Token protection</td><td>Injection and XSS tests, uploads, forged or replayed tokens</td></tr>
+<tr><td><strong>R</strong> Repudiation</td><td>Logging rules (no credentials in logs)</td><td>Logs never contain passwords or tokens. (Audit trails are a SOC 2 matter)</td></tr>
+<tr><td><strong>I</strong> Info disclosure</td><td>Communications, Server-side secrets, No tokens in URLs</td><td>TLS settings, secret storage, token encryption, no sensitive data in URLs</td></tr>
+<tr><td><strong>D</strong> Denial of service</td><td>Brute-force resistance, Anti-automation</td><td>Login rate limits. (Wider availability is a SOC 2 matter)</td></tr>
+<tr><td><strong>E</strong> Elevation of privilege</td><td>Access control: least privilege, IDOR, admin MFA</td><td>Owner checks, role checks, IDOR tests, MFA on admin pages</td></tr>
+</tbody>
+</table>
+</div>
+<h4>How to use it for CASA</h4>
+<ol>
+<li>Run the STRIDE session for the app, with the Google data flow on the diagram.</li>
+<li>Use the table above to turn each high-risk threat into a test.</li>
+<li>Run your own scans and tests. Fix the findings.</li>
+<li>Keep the reports. Under AL1 you hand your evidence to the lab. Under AL2 the lab tests the app itself. Keep everything for the renewal, which is at least every 12 months.</li>
+</ol>
+<blockquote>
+CASA is updated from time to time. Check the current spec and the assurance level Google gives your app before you plan.
+</blockquote>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="evidence">
+<div class="pattern-head">
+<span class="pattern-num">09</span>
+<h3>Turning Threats into Evidence</h3>
+<span class="pattern-idea">&ldquo;If it is not written down, it did not happen.&rdquo;</span>
+</div>
+<p>A threat model on a shared drive proves little. Auditors want to see the <strong>whole chain</strong>: threat, ticket, fix, test, proof.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 174" role="img" aria-labelledby="p2-chain-t"><title id="p2-chain-t">Evidence chain: threat, ticket, fix, test, evidence</title><defs><marker id="p2-chain-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="18.0" y="24" width="108" height="84" rx="6" class="box"/><text x="72.0" y="52.0" text-anchor="middle" class="t-strong">1 Threat</text><text x="72.0" y="70.0" text-anchor="middle">named in the</text><text x="72.0" y="88.0" text-anchor="middle">threat model</text><line x1="128.0" y1="66.0" x2="140.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="142.0" y="24" width="108" height="84" rx="6" class="box"/><text x="196.0" y="52.0" text-anchor="middle" class="t-strong">2 Ticket</text><text x="196.0" y="70.0" text-anchor="middle">tracked in</text><text x="196.0" y="88.0" text-anchor="middle">your backlog</text><line x1="252.0" y1="66.0" x2="264.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="266.0" y="24" width="108" height="84" rx="6" class="box"/><text x="320.0" y="52.0" text-anchor="middle" class="t-strong">3 Fix</text><text x="320.0" y="70.0" text-anchor="middle">pull request</text><text x="320.0" y="88.0" text-anchor="middle">with review</text><line x1="376.0" y1="66.0" x2="388.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="390.0" y="24" width="108" height="84" rx="6" class="box"/><text x="444.0" y="52.0" text-anchor="middle" class="t-strong">4 Test</text><text x="444.0" y="70.0" text-anchor="middle">automated or</text><text x="444.0" y="88.0" text-anchor="middle">manual test</text><line x1="500.0" y1="66.0" x2="512.0" y2="66.0" class="arrow" marker-end="url(#p2-chain-a)"/><rect x="514.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="568.0" y="52.0" text-anchor="middle" class="t-strong">5 Proof</text><text x="568.0" y="70.0" text-anchor="middle">link and</text><text x="568.0" y="88.0" text-anchor="middle">date saved</text><path d="M568.0,110 L568.0,138 L72.0,138 L72.0,112" class="arrow-dash" marker-end="url(#p2-chain-a)"/><text x="320.0" y="158" text-anchor="middle" class="t-accent">repeat for every major change</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Save this</th><th>Why</th><th>SOC 2</th><th>CASA</th></tr></thead>
+<tbody>
+<tr><td><strong>The threat model document</strong>, with a date and an owner</td><td>Shows you assess risks on purpose</td><td>CC3</td><td>Not required by CASA</td></tr>
+<tr><td><strong>Tickets</strong> for each threat, linked to the fix</td><td>Shows risks are followed to the end</td><td>CC3, CC5</td><td>Fixes before the LOA</td></tr>
+<tr><td><strong>Pull requests</strong> with review and a security note</td><td>Shows change management</td><td>CC8</td><td>Validation and configuration</td></tr>
+<tr><td><strong>Test results</strong> (scans, IDOR tests, pen test)</td><td>Shows the fix works</td><td>CC4, CC7</td><td>AL1 evidence</td></tr>
+<tr><td><strong>Config exports with timestamps</strong> (MFA, TLS, encryption). Screenshots only as a backup</td><td>Type II samples across the whole period, so one undated screenshot proves little</td><td>CC6</td><td>Access control, communications</td></tr>
+<tr><td><strong>Review log</strong>: when you re-checked the model</td><td>Shows the process repeats</td><td>CC3.4, CC4</td><td>Yearly renewal</td></tr>
+</tbody>
+</table>
+</div>
+<h4>A folder layout that keeps evidence easy to find</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-bash">security/
+├── threat-models/
+│   ├── inbox-summarizer-2026-10.md     (the model above)
+│   └── diagrams/
+│       └── inbox-summarizer-dfd.png
+├── evidence/
+│   ├── 2026-10-mfa-settings.png
+│   ├── 2026-10-idor-test-report.pdf
+│   └── 2026-11-casa-scan-report.pdf
+└── reviews/
+    └── review-log.md                   (dates of every re-check)</code></pre>
+</div>
+<h4>A template for the threat model file</h4>
+<div class="mac-window">
+<div class="mac-header">
+<span class="mac-dot red"></span>
+<span class="mac-dot yellow"></span>
+<span class="mac-dot green"></span>
+</div>
+<pre><code class="language-markdown"># Threat model: Inbox Summarizer
+Owner: &lt;name&gt;       Date: 2026-10-25       Next review: 2027-04-25
+Scope: web app, API, database, Gmail API flow
+
+## Diagram
+(link to the data flow diagram, with trust boundaries)
+
+## Threats
+| ID | Part     | STRIDE | Threat                       | Fix                          | Risk | Ticket   | Status |
+|----|----------|--------|------------------------------|------------------------------|------|----------|--------|
+| T2 | Web API  | E      | User reads another's summary | Owner check on every request | High | SEC-114  | Done   |
+
+## Accepted risks
+- &lt;risk&gt;: &lt;why we accept it&gt;, approved by &lt;name&gt; on &lt;date&gt;
+
+## Review log
+- 2026-10-25: first version
+</code></pre>
+</div>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+
+<h2 id="pitfalls">Common Pitfalls</h2>
+<ul>
+<li><strong>Doing it once and forgetting it.</strong> SOC 2 Type II looks at a whole period. Review the model after major changes and at least yearly.</li>
+<li><strong>A model with no owner.</strong> Every threat needs a person and a ticket.</li>
+<li><strong>Listing threats but not fixing them.</strong> The auditor will pick a few rows and ask for the proof.</li>
+<li><strong>Only the happy path.</strong> Include vendors, admin tools, backups, logs and CI/CD. Attackers use those too.</li>
+<li><strong>Treating STRIDE as a replacement for testing.</strong> It finds design problems. You still need scans and tests.</li>
+<li><strong>Forgetting AI-specific threats.</strong> If an AI model reads untrusted text, add prompt injection to the model, as in T8 above.</li>
+</ul>
+
+<h2 id="cheat">Quick Answers</h2>
+<div class="table-container">
+<table>
+<thead><tr><th>Question</th><th>Answer</th></tr></thead>
+<tbody>
+<tr><td>Is STRIDE required by SOC 2 or CASA?</td><td>No. Neither names it. It is one good way to meet their risk and secure-design needs.</td></tr>
+<tr><td>How long does a session take?</td><td>A short meeting with a developer, someone who knows security, and the product owner.</td></tr>
+<tr><td>When do I run it?</td><td>At design time, before big changes, and at least once a year.</td></tr>
+<tr><td>Does it replace a pen test?</td><td>No. The model finds design problems. A pen test and the CASA scan find implementation bugs.</td></tr>
+<tr><td>Does it cover privacy?</td><td>Only partly. Privacy threats need their own method, such as LINDDUN.</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="takeaways">Takeaways</h2>
+<ul>
+<li>STRIDE is an <strong>internal design tool</strong>. SOC 2 and CASA are how others check your work.</li>
+<li>The loop is: <strong>draw, apply STRIDE, rank, fix, record</strong>.</li>
+<li>Each STRIDE letter maps to controls that SOC 2 criteria and CASA requirements already ask for.</li>
+<li>The value is in the <strong>evidence chain</strong>: threat, ticket, fix, test, proof.</li>
+<li>Start small. One feature, one hour, one table. Then repeat it with each major change.</li>
+</ul>
+<p>Back to <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1: ISO 27001, SOC 2, GDPR and CASA</a>.</p>]]></content:encoded>
+    </item>
+    <item>
+        <title>Security Compliance in Simple English, Part 1: ISO 27001, SOC 2, GDPR and CASA</title>
+        <link>https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html</link>
+        <guid>https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html</guid>
+        <pubDate>Sun, 25 Oct 2026 00:00:00 +0000</pubDate>
+        <description>ISO 27001, SOC 2, GDPR and CASA explained in simple English, with tables, diagrams, example controls and a simple guide to which one you need.</description>
+        <content:encoded><![CDATA[<div class="post-header">
+                <div class="post-title-group">
+                    <h1 class="post-title">Security Compliance in Simple English</h1>
+                    <h2 class="post-title">Part 1: ISO 27001, SOC 2, GDPR and CASA</h2>
+                </div>
+                <time class="post-date">October 25, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">Security</span>
+                    <span class="pill-tag pill-media">Compliance</span>
+                    <span class="pill-tag pill-realestate">SOC 2</span>
+                </div>
+            </div>
+
+<p>
+ISO 27001, SOC 2, GDPR and CASA come up in almost every serious customer or platform conversation. They are often mixed up. This guide explains each one in simple English, with tables and diagrams. <strong>Part 2</strong> then shows how to use the STRIDE threat model to prepare for SOC 2 and CASA.
+</p>
+<blockquote>
+This is a simple overview, not legal or audit advice. Check the official texts and talk to your auditor before you decide.
+</blockquote>
+
+<div class="toc-container card" id="toc">
+<h3>Table of Contents</h3>
+<ol>
+<li><a href="#big-picture">1. The Big Picture</a></li>
+<li><a href="#iso">2. ISO 27001</a></li>
+<li><a href="#soc2">3. SOC 2</a></li>
+<li><a href="#gdpr">4. GDPR</a></li>
+<li><a href="#casa">5. CASA</a></li>
+<li><a href="#together">6. How They Fit Together</a></li>
+<li><a href="#which">7. Which One Do You Need?</a></li>
+<li><a href="#mistakes">8. Common Mistakes</a></li>
+<li><a href="#next">9. What Comes Next</a></li>
+</ol>
+</div>
+
+<h2 id="big-picture">The Big Picture</h2>
+<p>The four are different kinds of things. One is a standard, one is an audit report, one is a law, and one is an app check. Do not compare them as if they were the same.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="p1-over-t"><title id="p1-over-t">Four frameworks: ISO 27001 is a standard, SOC 2 an audit report, GDPR a law, CASA an app assessment</title><defs><marker id="p1-over-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="86" y="28" text-anchor="middle" class="t-accent">STANDARD</text><rect x="16" y="40" width="140" height="90" rx="6" class="box-accent"/><text x="86.0" y="71.0" text-anchor="middle" class="t-strong">ISO 27001</text><text x="86.0" y="89.0" text-anchor="middle">manage security</text><text x="86.0" y="107.0" text-anchor="middle">as a system</text><text x="86" y="160" text-anchor="middle">certificate</text><text x="242" y="28" text-anchor="middle" class="t-accent">AUDIT REPORT</text><rect x="172" y="40" width="140" height="90" rx="6" class="box-accent"/><text x="242.0" y="71.0" text-anchor="middle" class="t-strong">SOC 2</text><text x="242.0" y="89.0" text-anchor="middle">prove controls</text><text x="242.0" y="107.0" text-anchor="middle">to customers</text><text x="242" y="160" text-anchor="middle">auditor report</text><text x="398" y="28" text-anchor="middle" class="t-red">LAW</text><rect x="328" y="40" width="140" height="90" rx="6" class="box-red"/><text x="398.0" y="71.0" text-anchor="middle" class="t-strong">GDPR</text><text x="398.0" y="89.0" text-anchor="middle">protect personal</text><text x="398.0" y="107.0" text-anchor="middle">data of people</text><text x="398" y="160" text-anchor="middle">legal duty</text><text x="554" y="28" text-anchor="middle" class="t-accent">APP CHECK</text><rect x="484" y="40" width="140" height="90" rx="6" class="box"/><text x="554.0" y="71.0" text-anchor="middle" class="t-strong">CASA</text><text x="554.0" y="89.0" text-anchor="middle">test one app</text><text x="554.0" y="107.0" text-anchor="middle">for Google data</text><text x="554" y="160" text-anchor="middle">LOA letter</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Name</th><th>What it is</th><th>Who asks for it</th><th>What you get</th></tr></thead>
+<tbody>
+<tr><td><strong>ISO 27001</strong></td><td>An international standard for running information security as a managed system</td><td>Customers, partners and regulators worldwide</td><td>A certificate from an accredited auditor</td></tr>
+<tr><td><strong>SOC 2</strong></td><td>An audit of your controls against the AICPA Trust Services Criteria</td><td>Business customers, mostly in the US and in SaaS</td><td>An auditor's report (shared under NDA)</td></tr>
+<tr><td><strong>GDPR</strong></td><td>An EU law that protects the personal data of people in the EU/EEA</td><td>Nobody has to ask. It is the law, if it applies to you</td><td>No certificate. You comply, or regulators can fine you</td></tr>
+<tr><td><strong>CASA</strong></td><td>A security assessment of one app that wants sensitive Google user data</td><td>Google</td><td>A Letter of Assessment (LOA) from an approved lab</td></tr>
+</tbody>
+</table>
+</div>
+
+<div class="category-head" id="frameworks">
+<span class="category-eyebrow">The four frameworks</span>
+<h2>One by One</h2>
+<p>Each card has the main idea, a diagram, and example titles you will meet in real audits.</p>
+<p class="category-items">ISO 27001 &middot; SOC 2 &middot; GDPR &middot; CASA</p>
+</div>
+
+<section class="pattern" id="iso">
+<div class="pattern-head">
+<span class="pattern-num">01</span>
+<h3>ISO 27001</h3>
+<span class="pattern-idea">&ldquo;Run security as a managed system.&rdquo;</span>
+</div>
+<p>You run security as a process that repeats, not as a one-time project. You find your risks, choose controls for them, run those controls, and let an outside auditor check. Then you do it again and improve.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 174" role="img" aria-labelledby="p1-iso-t"><title id="p1-iso-t">ISO 27001 cycle: scope, risks, controls, operate, audit, then repeat</title><defs><marker id="p1-iso-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="18.0" y="24" width="108" height="84" rx="6" class="box"/><text x="72.0" y="52.0" text-anchor="middle" class="t-strong">1 Scope</text><text x="72.0" y="70.0" text-anchor="middle">what is</text><text x="72.0" y="88.0" text-anchor="middle">covered</text><line x1="128.0" y1="66.0" x2="140.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="142.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="196.0" y="52.0" text-anchor="middle" class="t-strong">2 Risks</text><text x="196.0" y="70.0" text-anchor="middle">what could</text><text x="196.0" y="88.0" text-anchor="middle">go wrong</text><line x1="252.0" y1="66.0" x2="264.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="266.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="320.0" y="52.0" text-anchor="middle" class="t-strong">3 Controls</text><text x="320.0" y="70.0" text-anchor="middle">set policies</text><text x="320.0" y="88.0" text-anchor="middle">and controls</text><line x1="376.0" y1="66.0" x2="388.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="390.0" y="24" width="108" height="84" rx="6" class="box"/><text x="444.0" y="52.0" text-anchor="middle" class="t-strong">4 Operate</text><text x="444.0" y="70.0" text-anchor="middle">run them,</text><text x="444.0" y="88.0" text-anchor="middle">keep records</text><line x1="500.0" y1="66.0" x2="512.0" y2="66.0" class="arrow" marker-end="url(#p1-iso-a)"/><rect x="514.0" y="24" width="108" height="84" rx="6" class="box"/><text x="568.0" y="52.0" text-anchor="middle" class="t-strong">5 Audit</text><text x="568.0" y="70.0" text-anchor="middle">audit, then</text><text x="568.0" y="88.0" text-anchor="middle">improve</text><path d="M568.0,110 L568.0,138 L72.0,138 L72.0,112" class="arrow-dash" marker-end="url(#p1-iso-a)"/><text x="320.0" y="158" text-anchor="middle" class="t-accent">repeat: yearly check-ups, full re-audit every 3 years</text></svg></div>
+<h4>Key words</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Word</th><th>Meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>ISMS</strong></td><td>Information Security Management System: your policies, processes and records together.</td></tr>
+<tr><td><strong>Annex A</strong></td><td>The catalogue of 93 controls you pick from. It is a menu, not a checklist.</td></tr>
+<tr><td><strong>Statement of Applicability (SoA)</strong></td><td>Your list of which controls apply, and why you left others out.</td></tr>
+<tr><td><strong>Surveillance audit</strong></td><td>A smaller yearly check between full audits.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>The 93 controls in four themes</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Theme</th><th>Controls</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td>Organizational</td><td>37</td><td>Policies, roles, suppliers, incidents, legal rules</td></tr>
+<tr><td>People</td><td>8</td><td>Hiring checks, training, remote work, leaving the company</td></tr>
+<tr><td>Physical</td><td>14</td><td>Offices, server rooms, devices, cables</td></tr>
+<tr><td>Technological</td><td>34</td><td>Access, encryption, backups, logging, secure coding</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Example controls</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Example control</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Access control</strong></td><td>Only the right people reach the right data. A new hire gets only what the job needs.</td></tr>
+<tr><td><strong>Cryptography</strong></td><td>Encrypt data on disks and on the network.</td></tr>
+<tr><td><strong>Backup</strong></td><td>Keep copies of data, and test that you can restore them.</td></tr>
+<tr><td><strong>Supplier security</strong></td><td>Check that the vendors you rely on are secure too.</td></tr>
+<tr><td><strong>Incident management</strong></td><td>Have a plan for a breach: who does what, and in which order.</td></tr>
+<tr><td><strong>Security awareness training</strong></td><td>Teach staff to spot phishing and handle data safely.</td></tr>
+<tr><td><strong>Physical security</strong></td><td>Lock server rooms. Use visitor badges.</td></tr>
+<tr><td><strong>Secure development</strong></td><td>Review code, test for vulnerabilities, keep dev and production apart.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Good to know</h4>
+<ul>
+<li>The certificate covers your <strong>scope</strong> (for example one product and the team that runs it), not the whole company by default.</li>
+<li>A certificate is valid for 3 years, with yearly surveillance audits.</li>
+<li>You choose controls by <strong>risk</strong>. If you skip a control, you explain why.</li>
+<li>The official text is sold by ISO. Free guides describe the controls, but only the standard itself is the authority.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="soc2">
+<div class="pattern-head">
+<span class="pattern-num">02</span>
+<h3>SOC 2</h3>
+<span class="pattern-idea">&ldquo;Prove your controls to customers.&rdquo;</span>
+</div>
+<p>A customer asks: "How do I know my data is safe with you?" A SOC 2 report is an independent auditor's answer. It is an <strong>attestation</strong> (a signed statement from the auditor), not a certificate.</p>
+<h4>You choose which criteria apply</h4>
+<p>SOC 2 uses five Trust Services Criteria. Security is always included. You add the others if they match your promises to customers.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Criterion</th><th>Plain meaning</th><th>Required?</th></tr></thead>
+<tbody>
+<tr><td><strong>Security</strong></td><td>Protected against unauthorized access</td><td>Always</td></tr>
+<tr><td><strong>Availability</strong></td><td>The service stays up as promised</td><td>Optional</td></tr>
+<tr><td><strong>Processing integrity</strong></td><td>Data is processed correctly and completely</td><td>Optional</td></tr>
+<tr><td><strong>Confidentiality</strong></td><td>Secret business data stays secret</td><td>Optional</td></tr>
+<tr><td><strong>Privacy</strong></td><td>Personal data is handled properly</td><td>Optional</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Type I or Type II</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 170" role="img" aria-labelledby="p1-soc-t"><title id="p1-soc-t">SOC 2 Type I checks one day, Type II checks a whole period</title><defs><marker id="p1-soc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="16" y="54" text-anchor="start" class="t-strong">Type I</text><line x1="100" y1="50" x2="624" y2="50" class="lane"/><circle cx="200" cy="50" r="8" class="run"/><text x="200" y="28" text-anchor="middle">design checked on one day</text><text x="16" y="114" text-anchor="start" class="t-strong">Type II</text><line x1="100" y1="110" x2="624" y2="110" class="lane"/><rect x="200" y="103" width="360" height="14" rx="2" class="wait"/><text x="380" y="90" text-anchor="middle">controls tested over a period, often 3 to 12 months</text><line x1="570" y1="150" x2="620" y2="150" class="arrow" marker-end="url(#p1-soc-a)"/><text x="500" y="154" text-anchor="middle" class="t-accent">time</text></svg></div>
+<ul>
+<li><strong>Type I</strong>: "Your controls are designed well today." Quicker. A good first step.</li>
+<li><strong>Type II</strong>: "Your controls really worked over a period." The period is often 3 to 12 months, but there is no fixed minimum in the rules. Customers trust this one more.</li>
+</ul>
+<h4>The Security criteria: CC1 to CC9</h4>
+<p>The "common criteria" are nine groups. Every SOC 2 report covers them.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Group</th><th>Name</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td>CC1</td><td>Control environment</td><td>Leadership, ethics, clear roles</td></tr>
+<tr><td>CC2</td><td>Communication and information</td><td>People know the rules and their duties</td></tr>
+<tr><td>CC3</td><td>Risk assessment</td><td>You find and rate your risks</td></tr>
+<tr><td>CC4</td><td>Monitoring activities</td><td>You check that controls still work</td></tr>
+<tr><td>CC5</td><td>Control activities</td><td>Policies and procedures exist and are used</td></tr>
+<tr><td>CC6</td><td>Logical and physical access</td><td>Who can reach systems, data and buildings</td></tr>
+<tr><td>CC7</td><td>System operations</td><td>Monitoring, vulnerabilities, incident response</td></tr>
+<tr><td>CC8</td><td>Change management</td><td>Changes are reviewed, tested and approved</td></tr>
+<tr><td>CC9</td><td>Risk mitigation</td><td>Business continuity and vendor risk</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Example things an auditor looks at</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>What the auditor looks at</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Change management</strong></td><td>Every code change is reviewed and approved before release.</td></tr>
+<tr><td><strong>User access reviews</strong></td><td>Every quarter, someone checks who has access to what, and removes what is not needed.</td></tr>
+<tr><td><strong>Onboarding and offboarding</strong></td><td>Background checks for new hires, and access removed on the last day.</td></tr>
+<tr><td><strong>Monitoring and logging</strong></td><td>You record what happens, and you get alerts on strange activity.</td></tr>
+<tr><td><strong>Disaster recovery</strong></td><td>A tested plan to restore service after an outage.</td></tr>
+<tr><td><strong>Vendor management</strong></td><td>You review the security of your suppliers.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Good to know</h4>
+<ul>
+<li>The auditor is a licensed CPA firm. The report is private, so you share it with customers under NDA.</li>
+<li>There is no "pass" or "fail" stamp. The auditor gives an <strong>opinion</strong>. A clean opinion is what you want.</li>
+<li>The 2022 update added guidance (points of focus). It did not change the criteria.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="gdpr">
+<div class="pattern-head">
+<span class="pattern-num">03</span>
+<h3>GDPR</h3>
+<span class="pattern-idea">&ldquo;Respect the personal data of people.&rdquo;</span>
+</div>
+<p>GDPR is a <strong>law</strong>, not a voluntary standard. It protects the personal data of people in the EU and EEA. If your company is in the EU, it covers your processing. If you are outside Europe, it still applies when you offer goods or services to people in the EU, or monitor their behaviour there (Article 3). Fines for the most serious breaches (such as breaking the principles or ignoring people's rights) can reach 20 million euros or 4% of worldwide yearly turnover, whichever is higher. Other breaches have lower limits.</p>
+<h4>The seven principles</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Principle</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Lawfulness, fairness, transparency</strong></td><td>Have a valid reason to use the data. Be honest about it.</td></tr>
+<tr><td><strong>Purpose limitation</strong></td><td>Use data only for the reason you stated.</td></tr>
+<tr><td><strong>Data minimization</strong></td><td>Collect only what you need.</td></tr>
+<tr><td><strong>Accuracy</strong></td><td>Keep data correct.</td></tr>
+<tr><td><strong>Storage limitation</strong></td><td>Delete data when you no longer need it.</td></tr>
+<tr><td><strong>Integrity and confidentiality</strong></td><td>Keep it secure.</td></tr>
+<tr><td><strong>Accountability</strong></td><td>Be able to prove that you comply.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Privacy by Design (Article 25)</h4>
+<p>Build privacy into the product from day one, not as a patch later. The law calls this "data protection by design and by default".</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Privacy by Design example</th><th>Simple meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Minimal forms</strong></td><td>Do not ask for a birth date or phone number if you do not need it.</td></tr>
+<tr><td><strong>Privacy by default</strong></td><td>Tracking and marketing emails are off until the user turns them on.</td></tr>
+<tr><td><strong>Pseudonymization</strong></td><td>Use IDs instead of names in analytics, so data is harder to link to a person.</td></tr>
+<tr><td><strong>Retention rules</strong></td><td>Delete inactive accounts automatically after a set time.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>People's rights</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Right</th><th>What the person says</th></tr></thead>
+<tbody>
+<tr><td><strong>Access</strong></td><td>"Show me all the data you have about me."</td></tr>
+<tr><td><strong>Erasure</strong></td><td>"Delete my data." (the right to be forgotten)</td></tr>
+<tr><td><strong>Rectification</strong></td><td>"Fix my wrong data."</td></tr>
+<tr><td><strong>Portability</strong></td><td>"Give me my data in a format I can move."</td></tr>
+<tr><td><strong>Objection</strong></td><td>"Stop using my data for marketing."</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Other duties</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Duty</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>Breach notification</strong></td><td>Tell the authority without undue delay, and within 72 hours of becoming aware of a breach, unless it is unlikely to put people at risk. If you are late, explain why. If you are a processor, tell the controller.</td></tr>
+<tr><td><strong>DPIA</strong> (Data Protection Impact Assessment)</td><td>Check the privacy risks before launching something risky for people.</td></tr>
+<tr><td><strong>DPO</strong> (Data Protection Officer)</td><td>Some organizations must appoint one.</td></tr>
+<tr><td><strong>DPA</strong> (Data Processing Agreement)</td><td>A contract with vendors that handle data for you.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What a breach looks like</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 170" role="img" aria-labelledby="p1-breach-t"><title id="p1-breach-t">GDPR breach flow: discover, assess, notify the authority within 72 hours, tell people if high risk</title><defs><marker id="p1-breach-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="24" y="20" width="130" height="70" rx="6" class="box"/><text x="89.0" y="50.0" text-anchor="middle" class="t-strong">Breach</text><text x="89.0" y="68.0" text-anchor="middle">discovered</text><line x1="156" y1="55" x2="176" y2="55" class="arrow" marker-end="url(#p1-breach-a)"/><rect x="178" y="20" width="130" height="70" rx="6" class="box"/><text x="243.0" y="50.0" text-anchor="middle" class="t-strong">Assess</text><text x="243.0" y="68.0" text-anchor="middle">the risk</text><line x1="310" y1="55" x2="330" y2="55" class="arrow" marker-end="url(#p1-breach-a)"/><rect x="332" y="20" width="130" height="70" rx="6" class="box-accent"/><text x="397.0" y="50.0" text-anchor="middle" class="t-strong">Notify the</text><text x="397.0" y="68.0" text-anchor="middle">authority</text><line x1="464" y1="55" x2="484" y2="55" class="arrow" marker-end="url(#p1-breach-a)"/><rect x="486" y="20" width="130" height="70" rx="6" class="box-faint"/><text x="551.0" y="50.0" text-anchor="middle">Tell people</text><text x="551.0" y="68.0" text-anchor="middle">if high risk</text><line x1="24" y1="116" x2="462" y2="116" class="deadline"/><line x1="24" y1="108" x2="24" y2="124" class="deadline"/><line x1="462" y1="108" x2="462" y2="124" class="deadline"/><text x="243" y="146" text-anchor="middle" class="t-red">within 72 hours of becoming aware</text></svg></div>
+<h4>Good to know</h4>
+<ul>
+<li>There is no official certificate that proves you comply. GDPR does allow approved certification schemes (Article 42), but they do not replace compliance. In practice you show compliance with records: what data, why, where, how long.</li>
+<li>Each use of personal data needs a <strong>lawful basis</strong>, such as consent, a contract, or a legal duty.</li>
+<li>Sending data to a vendor or to a non-EU country has extra rules.</li>
+</ul>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+<section class="pattern" id="casa">
+<div class="pattern-head">
+<span class="pattern-num">04</span>
+<h3>CASA</h3>
+<span class="pattern-idea">&ldquo;Pass a security test to use Google data.&rdquo;</span>
+</div>
+<p>CASA is a security check for apps that want sensitive Google user data. It is run by the App Defense Alliance (ADA), an industry group under the Linux Foundation. It is <strong>not</strong> a company-wide certificate like ISO 27001 or SOC 2. It tests one specific app.</p>
+<h4>When you need it</h4>
+<div class="table-container">
+<table>
+<thead><tr><th>Scope level</th><th>Example scopes</th><th>What Google asks</th></tr></thead>
+<tbody>
+<tr><td><strong>Non-sensitive</strong></td><td>Basic sign-in info, <code>drive.file</code></td><td>Basic checks</td></tr>
+<tr><td><strong>Sensitive</strong></td><td><code>gmail.send</code>, calendar, contacts</td><td>OAuth app verification</td></tr>
+<tr><td><strong>Restricted</strong></td><td><code>gmail.readonly</code>, <code>gmail.modify</code>, <code>gmail.compose</code>, <code>drive</code></td><td>Verification plus a security assessment (CASA)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Google's rule: if you store or transmit <strong>restricted scope</strong> data on servers, you must complete a security assessment. Which scopes are restricted can change, so check Google's current scope lists. Choosing narrower scopes (for example <code>drive.file</code> instead of <code>drive</code>) can mean no CASA at all.</p>
+<p>Google lists a few exceptions, such as personal use, apps still in testing, and internal apps for your own organization.</p>
+<h4>How it works</h4>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 174" role="img" aria-labelledby="p1-casa-t"><title id="p1-casa-t">CASA flow: apply, lab assessment, fix, Letter of Assessment, Google approves, renew at least every 12 months</title><defs><marker id="p1-casa-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="18.0" y="24" width="108" height="84" rx="6" class="box"/><text x="72.0" y="52.0" text-anchor="middle" class="t-strong">1 Apply</text><text x="72.0" y="70.0" text-anchor="middle">OAuth app</text><text x="72.0" y="88.0" text-anchor="middle">verification</text><line x1="128.0" y1="66.0" x2="140.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="142.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="196.0" y="52.0" text-anchor="middle" class="t-strong">2 Assess</text><text x="196.0" y="70.0" text-anchor="middle">lab tests</text><text x="196.0" y="88.0" text-anchor="middle">your app</text><line x1="252.0" y1="66.0" x2="264.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="266.0" y="24" width="108" height="84" rx="6" class="box"/><text x="320.0" y="52.0" text-anchor="middle" class="t-strong">3 Fix</text><text x="320.0" y="70.0" text-anchor="middle">close the</text><text x="320.0" y="88.0" text-anchor="middle">findings</text><line x1="376.0" y1="66.0" x2="388.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="390.0" y="24" width="108" height="84" rx="6" class="box-accent"/><text x="444.0" y="52.0" text-anchor="middle" class="t-strong">4 LOA</text><text x="444.0" y="70.0" text-anchor="middle">Letter of</text><text x="444.0" y="88.0" text-anchor="middle">Assessment</text><line x1="500.0" y1="66.0" x2="512.0" y2="66.0" class="arrow" marker-end="url(#p1-casa-a)"/><rect x="514.0" y="24" width="108" height="84" rx="6" class="box"/><text x="568.0" y="52.0" text-anchor="middle" class="t-strong">5 Approved</text><text x="568.0" y="70.0" text-anchor="middle">Google</text><text x="568.0" y="88.0" text-anchor="middle">grants scope</text><path d="M568.0,110 L568.0,138 L72.0,138 L72.0,112" class="arrow-dash" marker-end="url(#p1-casa-a)"/><text x="320.0" y="158" text-anchor="middle" class="t-accent">renew at least every 12 months</text></svg></div>
+<ul>
+<li>The lab tests your app against the <strong>CASA specification</strong>. It is a short list of testable requirements, built on the OWASP ASVS.</li>
+<li>When the assessment is approved, you get a <strong>Letter of Assessment (LOA)</strong> and Google verifies your app.</li>
+<li>You must be reassessed at least every 12 months after the LOA approval date.</li>
+</ul>
+<h4>Assurance levels</h4>
+<p>The ADA uses two assurance levels. The platform (here, Google), not you, decides which one applies to your app. Both are done with an ADA-approved lab.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Level</th><th>Plain meaning</th></tr></thead>
+<tbody>
+<tr><td><strong>AL1</strong></td><td>You give evidence for each test case, and an approved lab reviews it. The lab does not test your app directly</td></tr>
+<tr><td><strong>AL2</strong></td><td>The approved lab tests your app directly against every requirement</td></tr>
+</tbody>
+</table>
+</div>
+<h4>What the lab checks</h4>
+<p>The spec has six areas:</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Area</th><th>Example requirement in simple words</th></tr></thead>
+<tbody>
+<tr><td><strong>Authentication</strong></td><td>Logins resist brute force. No default passwords on public pages.</td></tr>
+<tr><td><strong>Session management</strong></td><td>Session cookies are Secure and HttpOnly. Logout really ends the session. No tokens in URLs.</td></tr>
+<tr><td><strong>Access control</strong></td><td>Least privilege on the server. Users cannot read other users' data by changing an ID (IDOR). Safe OAuth: PKCE, checked redirect and state. Admin pages use MFA.</td></tr>
+<tr><td><strong>Communications</strong></td><td>TLS everywhere, trusted certificates, no weak crypto.</td></tr>
+<tr><td><strong>Data validation</strong></td><td>Protection against injection, XSS and SSRF. Uploads are limited to expected types and cannot run.</td></tr>
+<tr><td><strong>Configuration</strong></td><td>Libraries without known holes. Debug mode off in production. No credentials in logs. Server-side secrets stored safely.</td></tr>
+</tbody>
+</table>
+</div>
+<h4>Is CASA only for Google?</h4>
+<p>In practice, Google is the main place you will meet CASA, through its OAuth verification. But CASA is not a Google product. The ADA is an industry group under the Linux Foundation. Other platforms run their own separate app-review programs.</p>
+<blockquote>
+These rules change from time to time. Read the current Google and ADA pages before you plan. This is a simple overview.
+</blockquote>
+<h4>CASA and SOC 2 or ISO 27001</h4>
+<p>Google does not accept SOC 2 or ISO 27001 instead of CASA. But many controls overlap, so having them helps. The ADA also has a <strong>CASA Accelerator</strong>: you share your existing certifications with your chosen assessor, who can use them to tailor your requirements. The public page does not list which certifications count, so ask your assessor whether your SOC 2 or ISO 27001 qualifies.</p>
+<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+</section>
+
+<h2 id="together">How They Fit Together</h2>
+<div class="table-container">
+<table>
+<thead><tr><th></th><th>ISO 27001</th><th>SOC 2</th><th>GDPR</th><th>CASA</th></tr></thead>
+<tbody>
+<tr><td><strong>Type</strong></td><td>Standard</td><td>Audit report</td><td>Law</td><td>App assessment</td></tr>
+<tr><td><strong>Optional?</strong></td><td>Yes</td><td>Yes, but customers often demand it</td><td>No. Mandatory if it applies</td><td>Required for Google restricted scopes</td></tr>
+<tr><td><strong>Focus</strong></td><td>Security management</td><td>Proof of controls</td><td>Personal data and rights</td><td>Security of one app</td></tr>
+<tr><td><strong>Scope</strong></td><td>Your ISMS</td><td>Your service and system</td><td>All personal data you process</td><td>One app</td></tr>
+<tr><td><strong>Proof</strong></td><td>Certificate</td><td>Auditor's report</td><td>Records. Regulators can fine you</td><td>Letter of Assessment (LOA)</td></tr>
+<tr><td><strong>Repeats</strong></td><td>Yearly checks, re-audit at 3 years</td><td>Usually yearly (Type II period)</td><td>Always on</td><td>At least every 12 months</td></tr>
+</tbody>
+</table>
+</div>
+<p>The security controls overlap a lot. Doing one well makes the others easier. This table shows where one control lands in each framework.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>One control</th><th>ISO 27001</th><th>SOC 2</th><th>GDPR</th><th>CASA</th></tr></thead>
+<tbody>
+<tr><td><strong>Strong login and MFA</strong></td><td>Access control</td><td>CC6</td><td>Art. 32 security</td><td>Authentication, admin MFA</td></tr>
+<tr><td><strong>Encryption</strong></td><td>Cryptography</td><td>CC6</td><td>Art. 32 / Art. 25</td><td>Communications, secrets</td></tr>
+<tr><td><strong>Logging and alerts</strong></td><td>Logging, monitoring</td><td>CC7</td><td>Prove accountability</td><td>No credentials in logs</td></tr>
+<tr><td><strong>Code review and testing</strong></td><td>Secure development</td><td>CC8</td><td>Art. 25 and 32</td><td>Data validation</td></tr>
+<tr><td><strong>Incident plan</strong></td><td>Incident management</td><td>CC7</td><td>72-hour notice</td><td>Not the focus</td></tr>
+<tr><td><strong>Vendor checks</strong></td><td>Supplier security</td><td>CC9.2</td><td>DPA with processors</td><td>Not the focus</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="which">Which One Do You Need?</h2>
+<p>Start from your situation, not from the names.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 214" role="img" aria-labelledby="p1-decide-t"><title id="p1-decide-t">Decision flow: which framework do you need</title><defs><marker id="p1-decide-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="16" width="380" height="46" rx="6" class="box"/><text x="206.0" y="43.0" text-anchor="middle">Do you serve or track people in the EU?</text><line x1="398" y1="39" x2="440" y2="39" class="arrow" marker-end="url(#p1-decide-a)"/><text x="419" y="31" text-anchor="middle" class="t-accent">yes</text><rect x="442" y="16" width="182" height="46" rx="6" class="box-red"/><text x="533.0" y="34.0" text-anchor="middle" class="t-strong">GDPR (law)</text><text x="533.0" y="52.0" text-anchor="middle">required</text><rect x="16" y="84" width="380" height="46" rx="6" class="box"/><text x="206.0" y="111.0" text-anchor="middle">Do customers ask for proof of security?</text><line x1="398" y1="107" x2="440" y2="107" class="arrow" marker-end="url(#p1-decide-a)"/><text x="419" y="99" text-anchor="middle" class="t-accent">yes</text><rect x="442" y="84" width="182" height="46" rx="6" class="box-accent"/><text x="533.0" y="102.0" text-anchor="middle" class="t-strong">SOC 2 or ISO 27001</text><text x="533.0" y="120.0" text-anchor="middle">customers decide</text><rect x="16" y="152" width="380" height="46" rx="6" class="box"/><text x="206.0" y="179.0" text-anchor="middle">Restricted Google scopes on your server?</text><line x1="398" y1="175" x2="440" y2="175" class="arrow" marker-end="url(#p1-decide-a)"/><text x="419" y="167" text-anchor="middle" class="t-accent">yes</text><rect x="442" y="152" width="182" height="46" rx="6" class="box-accent"/><text x="533.0" y="170.0" text-anchor="middle" class="t-strong">CASA</text><text x="533.0" y="188.0" text-anchor="middle">required by Google</text></svg></div>
+<p>If all answers are "no", you may need none of these four yet, though other laws may apply. Many small teams still follow the basic controls early, because the habits are cheaper to build before the first audit.</p>
+
+<h2 id="mistakes">Common Mistakes</h2>
+<ul>
+<li><strong>Treating it as a one-time project.</strong> All four are repeated. Auditors look for habits, not a clean week.</li>
+<li><strong>Buying tools first.</strong> Tools help, but you still need owners, policies and records.</li>
+<li><strong>Mixing up SOC 2 and ISO 27001.</strong> SOC 2 proves controls to customers in a report. ISO certifies your management system.</li>
+<li><strong>Thinking a certificate means GDPR compliance.</strong> It helps with security (Article 32), but GDPR also needs a lawful basis, rights handling, and records.</li>
+<li><strong>Asking for too many Google scopes.</strong> Narrower scopes can mean no CASA at all. Check which of your scopes are restricted.</li>
+<li><strong>Writing policies nobody follows.</strong> The auditor will ask people how they work, not only what the document says.</li>
+</ul>
+
+<h2 id="next">What Comes Next</h2>
+<p>All four frameworks ask a similar question: <em>do you know how your system can be attacked, and what you did about it?</em> A simple way to answer it is threat modeling.</p>
+<p>In <a href="./security-compliance-part-2-stride-threat-modeling.html">Part 2</a>, I explain the STRIDE framework and show how to use it as evidence for SOC 2 and CASA.</p>]]></content:encoded>
+    </item>
+    <item>
         <title>Debounce, Throttle, Rate Limit and Friends: 18 Flow-Control Patterns in Simple English</title>
         <link>https://saeed-vayghan.github.io/blog/flow-control-patterns.html</link>
         <guid>https://saeed-vayghan.github.io/blog/flow-control-patterns.html</guid>
