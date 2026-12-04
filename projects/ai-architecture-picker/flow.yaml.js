@@ -116,13 +116,15 @@ screens:
     first_label: "Best fit"
     second_label: "Runner-up"
     not_enough_title: "We need a little more to go on"
-    not_enough_text: "Too many answers are \"not sure\" to make a fair recommendation. Go back and answer a few more questions."
+    not_enough_text: "Too few questions have a clear answer to make a fair recommendation. Some are \"not sure\" or not answered yet. Go back and answer a few more."
     nothing_left_title: "Your limits rule out every option"
     # The list between these two lines is built from the hard limits that apply.
     nothing_left_lead: "These limits cannot all be met at once:"
     nothing_left_after: "Change one of them on the review page."
     weak_title: "No option fits well"
     weak_text: "Your answers pull in different directions, so even the top option has more against it than for it. Look at the answers marked \"works against it\" on the cards; one of them may not match your case."
+    weak_limited_text: "Your limits rule out most options, so the ones left score low. That is expected: the low score comes from your limits, not from a bad fit. Read the notes on the cards."
+    weak_second_text: "This option fits poorly (zero points or less). It is shown only for comparison, not as a second recommendation."
     close_call_text: "This is a close call. Try both on about 20 real cases before you choose."
     as_of_text: "Tools and prices as of {date}."
     # "In plain words" summary at the end of the "Your case" box.

@@ -421,7 +421,8 @@
     }
 
     function ratingWord(rating, n) { return n <= 2 ? rating.low : (n >= 4 ? rating.high : 'medium'); }
-    function strength(s) { return Math.abs(s) >= 3 ? 'strong match' : (Math.abs(s) === 2 ? 'good match' : 'small plus'); }
+    // Per-answer weight. Not called 'match': that word is for the whole option.
+    function strength(s) { return Math.abs(s) >= 3 ? 'strong reason' : (Math.abs(s) === 2 ? 'good reason' : 'small reason'); }
 
     function points(n) { return (n > 0 ? '+' : '') + n + (Math.abs(n) === 1 ? ' point' : ' points'); }
 
@@ -436,6 +437,7 @@
             '<div class="wz-fit"><span class="wz-fit-track"><span class="wz-fit-fill" data-w="' + Core.barWidth(ev, row) + '"></span></span>' +
             '<span class="wz-fit-num ap-match">' + esc(Core.matchLabel(K, row, ev.real)) + '</span><span class="wz-fit-label">' + esc(points(row.score)) + '</span></div>' +
             '<p class="wz-pick-what">' + esc(a.what) + '</p>';
+        if (rank === 2 && row.score <= 0) h += '<p class="wz-small">' + esc(t.weak_second_text) + '</p>';
 
         h += '<h4>Why it fits your case</h4>' + (why.pro.length ? list(why.pro.map(function (x) {
             return '<span class="wz-reason-q">' + esc(x.question.label) + ':</span> ' + esc(x.choice.label) +
@@ -485,7 +487,10 @@
         h += ctx.caseHTML(r, ex && ex.name, ex && ex.blurb);
 
         if (ev.weak) {
-            h += '<div class="wz-callout"><h4>' + esc(t.weak_title) + '</h4><p>' + esc(t.weak_text) + '</p></div>';
+            // If the visitor's own limits removed most options, say so instead.
+            var out = ev.rows.filter(function (x) { return x.ruledOut.length; }).length;
+            h += '<div class="wz-callout"><h4>' + esc(t.weak_title) + '</h4><p>' +
+                esc(out >= K.settings.limited_when_ruled_out ? t.weak_limited_text : t.weak_text) + '</p></div>';
         }
         if (ev.gateApplied) {
             h += '<div class="wz-callout wz-callout-accent"><h4>' + esc(K.gate.title) + '</h4><p>' + esc(K.gate.text) + '</p></div>';

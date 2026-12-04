@@ -238,8 +238,10 @@
             var i = r.visible.map(function (n) { return n.id; }).indexOf(S.node);
             var following = r.visible[i + 1];
             if (S.editing) {
-                // Show a notice triggered by this answer, then any question the new answer revealed.
-                if (following && following.type === 'notice' && node(S.node).type === 'question') return go2(following.id);
+                // Show every notice the change made visible (wherever it sits in
+                // the flow), then any question the new answer revealed.
+                var fresh = r.visible.filter(function (n) { return n.type === 'notice' && !S.seen[n.id]; })[0];
+                if (fresh) { S.seen[fresh.id] = true; return go2(fresh.id); }
                 var open = r.visible.filter(function (n) { return n.type === 'question' && S.answers[n.question] == null; })[0];
                 return open ? go2(open.id) : go('review');
             }
@@ -482,7 +484,12 @@
             else if (act === 'answer') answer(btn.getAttribute('data-v'));
             else if (act === 'next') next();
             else if (act === 'back') back();
-            else if (act === 'edit') { S.editing = true; go2(btn.getAttribute('data-id')); }
+            else if (act === 'edit') {
+                // Remember which notices were already visible, so only new ones are shown.
+                S.editing = true; S.seen = {};
+                Kit.resolve(F, S.answers).visible.forEach(function (n) { if (n.type === 'notice') S.seen[n.id] = true; });
+                go2(btn.getAttribute('data-id'));
+            }
             else if (act === 'review') go('review');
             else if (act === 'results') go('results');
             else if (act === 'restart') { S.answers = {}; S.example = null; go('intro'); }
@@ -531,6 +538,16 @@
             ctx.K = K; ctx.F = F;
             if (/[?&]selftest/.test(location.search)) return showSelfTest();
             readHash();
+            // A different shared link opened in a tab that already shows the picker
+            // changes only the hash, so the page does not reload: read it again.
+            // (The kit's own updates use history.replaceState, which does not fire this.)
+            if (typeof window !== 'undefined' && window.addEventListener) {
+                window.addEventListener('hashchange', function () {
+                    S.answers = {}; S.example = null; S.editing = false; S.screen = 'intro';
+                    readHash();
+                    render(true);
+                });
+            }
             app.addEventListener('click', onClick);
             document.addEventListener('keydown', onKey);
             render(false);

@@ -67,6 +67,7 @@ settings:
   guard_questions: [language, input, steps, audit]
   combo_margin: 4          # points; show "combine them" advice when the top 2 are this close
   close_call_margin: 2     # points; at or below this lead the result says it is a close call
+  limited_when_ruled_out: 3  # if at least this many options are ruled out, a weak result is blamed on the limits
   min_real_answers: 5      # fewer real answers than this = not enough to recommend
   min_example_lead: 3      # self-test: each example must win by at least this many points
   max_flip_share: 0.4      # self-test: fail if more than this share of single-answer changes change number 1
@@ -81,7 +82,7 @@ match_labels:
 
 ratings:
   - { id: cost,    label: "Cost per run",   low: "cheap",    high: "expensive" }
-  - { id: wait,    label: "Waiting time",   low: "instant",  high: "slow" }
+  - { id: wait,    label: "Waiting time",   low: "fast",     high: "slow" }
   - { id: upkeep,  label: "Upkeep effort",  low: "light",    high: "heavy" }
   - { id: flex,    label: "Flexibility",    low: "rigid",    high: "adapts" }
   - { id: explain, label: "Easy to explain", low: "black box", high: "clear" }
@@ -625,7 +626,7 @@ questions:
     choices:
       - value: "no"
         label: "No, keep it the same"
-        says: "should stay the same"
+        says: "does not need to learn on its own"
         example: "It should change only when you change it on purpose."
         scores: { code: 2, workflow: 2, llm_workflow: 1, rag: 0, agent: -1, multi_agent: -1 }
       - value: manual
@@ -667,8 +668,8 @@ questions:
 hard_limits:
   - id: speed_limit
     when: { q: latency, is: realtime }
-    rule_out: [llm_workflow, rag, agent, multi_agent]
-    reason: "It must respond in under a tenth of a second, and a single call to an AI language model takes longer than that."
+    rule_out: [workflow, llm_workflow, rag, agent, multi_agent]
+    reason: "It must respond in under a tenth of a second. A single call to an AI language model takes longer than that, and workflow tools add delay too."
 
   - id: certification
     when: { q: audit, is: certified }
@@ -723,6 +724,10 @@ warnings:
   - when: { q: audit, is: certified }
     applies_to: [llm_workflow, rag]
     text: "Because this must be certified, the AI may only help: read, draft or suggest. A fixed rule or a qualified person must make each decision."
+
+  - when: { all: [ { q: audit, is: trail }, { q: risk, is: irreversible } ] }
+    applies_to: [llm_workflow, rag, agent, multi_agent]
+    text: "For decisions with money or legal weight, such as a loan: let the AI read and suggest, but a fixed rule, a tested scoring model or a person makes the decision and records the reason."
 
   - when: { q: audit, is: trail }
     applies_to: [llm_workflow, rag, agent, multi_agent]
@@ -1007,6 +1012,10 @@ examples:
 # as the examples.
 # -----------------------------------------------------------------------------
 reach_checks:
+  - expect: code
+    why: "Payment routing that must answer instantly: plain code, because workflow tools add delay too."
+    answers: { job: process, input: known, language: none, branches: most, steps: fixed, latency: realtime, audit: trail, risk: irreversible, volume: massive, change: periodic }
+
   - expect: rag
     why: "Questions over a large document base, where a workflow with AI steps ties on points: the knowledge answer decides for the Q&A assistant."
     close_call: true

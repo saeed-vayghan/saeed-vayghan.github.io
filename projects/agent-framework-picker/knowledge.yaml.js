@@ -749,7 +749,7 @@ nearly_made_it: "Cloudflare Agents SDK is the strongest number 16: popular, but 
 # unanswered or "not sure" question never opens the gate.
 # -----------------------------------------------------------------------------
 gate:
-  when: { all: [ { q: scope, in: [single, small_loop] }, { q: run_length, in: [seconds, minutes] }, { q: human, is: none }, { q: builders, in: [developers, mixed] } ] }
+  when: { all: [ { q: scope, in: [single, small_loop] }, { q: run_length, in: [seconds, minutes] }, { q: human, is: none }, { q: builders, in: [developers, mixed] }, { not: { q: work, is: research_team } } ] }
   headline: raw_api
   headline_rules:
     - when: { all: [ { q: work, is: computer }, { q: model, is: anthropic } ] }
@@ -1139,7 +1139,7 @@ questions:
         scores: { langgraph: 3, ms_agent: 2, google_adk: 2, mastra: 1, pydantic_ai: 1, strands: 1, crewai: -1, openai_agents: -1 }
       - value: mesh
         label: "Agents from other teams or vendors"
-        says: "together with agents from other teams or vendors"
+        says: "with agents from other teams or vendors"
         example: "Our agent must talk to agents we did not build (A2A)."
         scores: { google_adk: 3, ms_agent: 3, agno: 2, strands: 2, pydantic_ai: 1, langgraph: -1, crewai: -1, openai_agents: -1, llamaindex: -1, vercel_ai: -1 }
 
@@ -1291,7 +1291,7 @@ hard_limits:
 
   - id: java_go
     when: { q: language, is: java_go }
-    rule_out: [langgraph, vercel_ai, openai_agents, claude_agent, crewai, mastra, pydantic_ai, strands, llamaindex, agno, smolagents, haystack]
+    rule_out: [langgraph, vercel_ai, openai_agents, claude_agent, crewai, mastra, pydantic_ai, strands, llamaindex, agno, smolagents, haystack, ms_agent]
     reason: "None of these has a Java or Go version. Google ADK is the main framework that does."
 
   - id: claude_only
@@ -1325,7 +1325,7 @@ hard_limits:
     reason: "Without developers, a code framework cannot be built or looked after. If the logic outgrows a visual builder, bring in developers and run the picker again."
 
   - id: needs_framework
-    when: { any: [ { q: run_length, is: long }, { q: human, in: [approvals, deep] }, { q: scope, is: multi } ] }
+    when: { any: [ { q: run_length, is: long }, { q: human, is: deep }, { all: [ { q: human, is: approvals }, { q: run_length, in: [minutes, long] } ] }, { q: scope, is: multi } ] }
     rule_out: [raw_api]
     reason: "Your case needs saved progress, approval pauses or several agents. Your own loop would have to rebuild all of that. If you still want no framework, run your loop on a durable engine such as Temporal or DBOS."
 
@@ -1335,6 +1335,16 @@ hard_limits:
 # (any of the listed ratings).
 # =============================================================================
 warnings:
+  # Answers that do not fit together. Notices catch these on the way through
+  # the questions; shared links and examples skip notices, so say it here too.
+  - when: { all: [ { q: compliance, is: air_gapped }, { q: model, in: [openai, anthropic, google] } ] }
+    add_to: all
+    text: "Your answers conflict: the system must run with no internet, but the chosen model only runs in the vendor's cloud. Pick a model you run yourself, or allow a private cloud connection."
+
+  - when: { all: [ { q: compliance, is: air_gapped }, { q: cloud, is: edge } ] }
+    add_to: all
+    text: "Your answers conflict: the system must run with no internet, but edge or serverless hosting runs on a vendor's network. Plan to host it yourself."
+
   - when: { q: stage, is: prototype }
     add_to: all
     text: "This is a trial. Before real users depend on it, run the picker again with Production and plan the move."
@@ -1442,7 +1452,7 @@ warnings:
 # 'except' removes ids from 'all'.
 # =============================================================================
 layer_rules:
-  - when: { all: [ { q: tuning, is: "yes" }, { not: { q: language, in: [typescript, dotnet, java_go] } } ] }
+  - when: { all: [ { q: tuning, is: "yes" }, { q: language, is: python } ] }
     add_to: all
     except: [low_code]
     layer: dspy
@@ -1454,6 +1464,13 @@ layer_rules:
     except: [low_code]
     layer: dspy
     text: "DSPy is Python only. Run it as a small separate script to tune your prompts against your examples, then copy the tuned prompts into your app."
+
+  # Language not given: say both ways.
+  - when: { all: [ { q: tuning, is: "yes" }, { not: { q: language, in: [python, typescript, dotnet, java_go] } } ] }
+    add_to: all
+    except: [low_code]
+    layer: dspy
+    text: "Use DSPy to tune your prompts against your examples. It is Python only: in Python, run it in your app; in other languages, run it as a separate script and copy the tuned prompts in."
 
   - when: { q: work, is: documents }
     add_to: all

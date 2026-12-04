@@ -65,7 +65,7 @@ screens:
     title: "Which agent framework should you use, if any?"
     text: "There are dozens of agent frameworks, and new ones appear every month. Most choices are decided by a few hard limits: your language, your model and cloud, how long tasks run, and who must approve what. Answer plain questions one at a time, and get the two options that fit best, what to add beside them, and what to watch out for."
     points:
-      - "Up to 20 short questions. Questions that do not apply to you are skipped."
+      - "Up to 21 short questions. Questions that do not apply to you are skipped."
       - "Not sure about one? Choose \"I'm not sure\" and move on."
       - "The first question is whether you need a framework at all. Often you do not."
     start_label: "Start"
@@ -93,6 +93,7 @@ screens:
     second_label: "Runner-up"
     gate_first_label: "Start here"
     gate_second_label: "When you outgrow it"
+    weak_second_text: "This option fits poorly (zero points or less). It is shown only for comparison, not as a second recommendation."
     not_enough_title: "We need a little more to go on"
     not_enough_text: "Too many answers are \"not sure\" or missing to make a fair recommendation. Go back and answer a few more questions."
     nothing_left_title: "Your limits rule out every option"
@@ -198,7 +199,7 @@ path:
     type: notice
     phase: running
     tone: hint
-    when: { all: [ { q: scope, in: [single, small_loop] }, { q: run_length, in: [seconds, minutes] }, { q: human, is: none }, { q: builders, in: [developers, mixed] } ] }
+    when: { all: [ { q: scope, in: [single, small_loop] }, { q: run_length, in: [seconds, minutes] }, { q: human, is: none }, { q: builders, in: [developers, mixed] }, { not: { q: work, is: research_team } } ] }
     title: "You may not need a framework"
     text: "A short loop, no long waits, no approvals, one agent: a few dozen lines of your own code are easier to read, test and change than a framework. The rest of the questions pick the framework to move to when you outgrow that."
 
@@ -262,6 +263,7 @@ path:
     type: question
     question: tuning
     phase: work
+    when: { not: { q: builders, is: no_code } }   # the low-code builder gets no tuning layer
 
   # ------------------------------------------------------------- Your team
   - id: q_team_skill

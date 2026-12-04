@@ -251,6 +251,19 @@
                 if (!ok) err('option ' + o.id + ': has a name for ' + lang + ' but does not list that language');
             });
         });
+        // ...and must remove every option with code that does not support it
+        // (options for any language or no code at all are not language-bound).
+        (langQ ? langQ.choices : []).forEach(function (c) {
+            var lims = (K.hard_limits || []).filter(function (h) { return h.when && h.when.q === 'language' && String(h.when.is) === String(c.value); });
+            if (!lims.length) return;
+            K.options.forEach(function (o) {
+                var ls = o.languages || [];
+                if (ls.indexOf('any') >= 0 || ls.indexOf('none') >= 0) return;
+                var serves = ls.some(function (l) { return (K.language_labels[l] || {}).serves === String(c.value); });
+                var removed = lims.some(function (h) { return h.rule_out.indexOf(o.id) >= 0; });
+                if (!serves && !removed) err('option ' + o.id + ' does not support ' + c.value + ', but no language limit removes it');
+            });
+        });
         // A language hard limit must never remove an option that supports that language.
         (K.hard_limits || []).forEach(function (h) {
             if (!h.when || h.when.q !== 'language' || h.when.is == null) return;
@@ -466,6 +479,7 @@
             badgesHTML(o) +
             (lf ? '<p class="afp-lang' + (lf.supported ? '' : ' is-missing') + '"><strong>' + (lf.supported ? 'Works in your language' : 'Check your language') + ':</strong> ' +
                 esc(lf.labels.join(', ')) + '</p>' : '') +
+            (rank === 2 && row.score <= 0 && !ev.gateApplied ? '<p class="wz-small">' + esc(t.weak_second_text) + '</p>' : '') +
             '<p class="wz-pick-like">' + esc(o.idea) + '</p>' +
             stackHTML(row, 'big', r.eff, r.derived) +
             '<div class="wz-fit"><span class="wz-fit-track"><span class="wz-fit-fill" data-w="' + Core.barWidth(ev, row) + '"></span></span>' +
@@ -490,7 +504,7 @@
         }).concat((o.tradeoffs || []).slice(0, 2).map(esc));
         h += '<h4>Keep in mind</h4>' + list(cons);
 
-        var watch = row.warnings.concat(o.caveats || []);
+        var watch = row.warnings.concat(o.caveats || []).filter(function (w, i, all) { return all.indexOf(w) === i; });
         if (watch.length) h += '<h4>Watch out</h4>' + list(watch.map(esc));
 
         if (row.layers.length) {
@@ -511,7 +525,7 @@
             '<h4>Strengths</h4>' + list((o.strengths || []).map(esc)) +
             '<h4>Facts</h4>' + list([
                 '<strong>Maintainer:</strong> ' + esc(o.maintainer),
-                '<strong>Languages:</strong> ' + esc((o.languages || []).join(', ')),
+                '<strong>Languages:</strong> ' + esc((o.languages || []).map(function (l) { return (K.language_labels[l] || {}).label || l; }).join(', ')),
                 '<strong>Licence:</strong> ' + esc(o.license),
                 '<strong>Status:</strong> ' + esc(o.status)
             ].concat(o.protocols ? ['<strong>Protocols:</strong> MCP ' + esc(p.mcp) + ', A2A ' + esc(p.a2a) + ', AG-UI ' + esc(p.ag_ui)] : [])) +
@@ -592,7 +606,7 @@
                 '<span class="wz-score-num">' + (isOut ? 'ruled out' : (x.score > 0 ? '+' : '') + x.score) + '</span></div>';
         }).join('') + '</div></details>';
 
-        h += '<p class="wz-small afp-asof">Facts as of ' + esc(K.meta.as_of) + '. Badges show API stability and maintenance; they never change the score.</p>';
+        h += '<p class="wz-small afp-asof">Facts as of ' + esc(K.meta.as_of) + '. Badges show API stability and maintenance. They add no points themselves; the question about upgrades uses the same facts.</p>';
         return h + nav;
     }
 
