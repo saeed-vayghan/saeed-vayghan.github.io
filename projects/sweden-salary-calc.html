@@ -137,9 +137,25 @@
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto text-left">
         <div class="relative">
-          <label class="block text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Total Annual Billing (SEK)</label>
+          <label class="block text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">
+            <span class="tooltip">Total Annual Billing (SEK)
+              <span class="tooltiptext normal-case tracking-normal font-normal">
+                <strong>What is this?</strong><br>
+                The full yearly amount a client pays for your work, excluding VAT.<br>
+                As an employee, this is your employer's total cost for you: your gross salary plus the employer fee.<br>
+                As an AB owner, this is your company's revenue.
+              </span>
+            </span>
+          </label>
           <input type="number" id="revenueInput" value="1600000" step="50000"
             class="w-full bg-white/10 border-2 border-blue-400/50 rounded-2xl py-4 px-6 text-2xl font-bold text-white text-center focus:outline-none focus:border-blue-400 transition-all shadow-inner" oninput="calculate()">
+          <p class="text-sm text-blue-200 mt-2 text-center">
+            <span class="tooltip">
+              ≈ <strong class="text-white" id="grossEquivMonthly">...</strong> SEK/month gross salary as an employee
+              (<span id="grossEquivYearly">...</span>/year)
+              <span class="tooltiptext" id="grossEquivTooltip">...</span>
+            </span>
+          </p>
         </div>
 
         <div class="relative">
@@ -571,6 +587,15 @@
       };
 
       document.querySelectorAll('.data-val[data-type="revenue"]').forEach(el => el.innerText = format(revenue));
+      document.getElementById('grossEquivMonthly').innerText = format(cols.c1.salary / 12);
+      document.getElementById('grossEquivYearly').innerText = format(cols.c1.salary);
+      document.getElementById('grossEquivTooltip').innerHTML =
+        `<strong>How it is calculated</strong><br>` +
+        `The employer pays a ${pct(y.employerFee)} fee on top of the salary, so:<br>` +
+        `Yearly salary = ${format(revenue)} ÷ ${(1 + y.employerFee).toFixed(4)} = ${format(cols.c1.salary)}<br>` +
+        `Employer fee = ${format(cols.c1.salary)} × ${pct(y.employerFee)} = ${format(cols.c1.employerFee)}<br>` +
+        `Monthly salary = ${format(cols.c1.salary)} ÷ 12 = ${format(cols.c1.salary / 12)}<br>` +
+        `<em>Occupational pension (tjänstepension) is not included. With it, the salary would be lower.</em>`;
       document.querySelectorAll('.year-label').forEach(el => el.innerText = y.label);
       document.getElementById('employerFeeLabel').innerText = pct(y.employerFee);
       document.getElementById('corpTaxLabel').innerText = pct(y.corpTax);
