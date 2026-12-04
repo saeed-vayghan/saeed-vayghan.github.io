@@ -12,37 +12,72 @@
 #   architectures  the six possible answers, from simplest to most autonomous
 #   questions      every question, its choices, and how each choice scores
 #   hard_limits    answers that remove an architecture completely
+#   gate           the "you may not need an AI model" rule
 #   warnings       answers that add a "must-have" guardrail to an architecture
 #   component_rules answers that add a building block to an architecture
-#   combos         advice for combining two architectures that score close
+#   combos         advice for combining two architectures (one per pair)
 #   examples       ready-made cases a visitor can load
+#   reach_checks   extra test cases for the self-test (not shown to visitors)
 #
 # Check your edits: open the page with ?selftest at the end of the address.
-# It lists broken ids and runs every example.
+# It lists broken ids, runs every example and reach check, and fails when an
+# example wins by too little, when a result is too fragile, or when an
+# architecture can never come out as number 1.
+#
+# Each choice has 'says': a short plain-English phrase used by the
+# "In plain words" summary on the results page (see case_sentences in
+# flow.yaml.js).
 #
 # The ORDER of the questions and which ones are shown or skipped is NOT here.
 # That lives in flow.yaml.js.
 #
 # How scoring works
 #   Each choice gives every architecture a score from -3 (bad match) to +3
-#   (great match). The picker adds up the scores of the chosen answers and
-#   turns the total into a 0-100% "fit". "Not sure" answers add nothing.
+#   (great match). 0 means "this answer says nothing about it".
+#   The picker adds up the scores of the real answers; the highest total wins.
+#   These add nothing: "not sure" answers, answers filled in automatically
+#   (see 'otherwise' in flow.yaml.js) and questions marked 'scored: false'.
+#   Filled-in answers still trigger hard limits, warnings and the gate.
 #   An architecture hit by a hard limit is removed, whatever its score.
-#   Answers filled in automatically (see 'otherwise' in flow.yaml.js) trigger
-#   hard limits and warnings, but add no points.
-#   Simplicity rule: if the best architecture's 'simpler' step (one rung down)
-#   is within 'simplicity_margin' points, the simpler one becomes number 1.
+#   The score rows are not perfectly balanced: some architectures collect
+#   more points on average. The self-test prints each one's average total
+#   for random answers ("built-in lean"), so you can see if a row leans too far.
+#   Then, in this order:
+#   1. Gate: if 'gate.when' is true and the winner is not one of
+#      'gate.candidates', the best open candidate goes first.
+#   2. Simplicity rule: if the winner's 'simpler' step (one rung down) is
+#      within 'simplicity_margin' points AND scores no lower on any of the
+#      'guard_questions', the simpler one becomes number 1. On an exact tie,
+#      the option earlier in the list keeps first place only if it passes the
+#      same guard. An architecture can add its own 'guard_questions': the
+#      answers that are the reason it exists (rag: knowledge).
+#   Results show a match word (strong, good, weak, poor) from the total
+#   divided by the most points possible (3 per answer), not a percentage.
 #
 # Architecture ids (used everywhere below):
 #   code, workflow, llm_workflow, rag, agent, multi_agent
 # =============================================================================
 
+meta:
+  as_of: "2026-12"         # when the tools, prices and advice were last checked
+  as_of_label: "December 2026"   # the same date, as shown on the results page
+
 settings:
-  simplicity_margin: 6     # points; a simpler option this close to the best wins
-  combo_margin: 15         # points; show "combine them" advice when top 2 are this close
-  min_real_answers: 4      # fewer real answers than this = not enough to recommend
-  # Used when the top 2 are close and no combo below matches the pair.
-  combo_fallback: "Use {simpler} as the backbone, and bring in a {other} only for the cases where {simpler} keeps falling short."
+  simplicity_margin: 2     # points; the simpler step wins if this close and not worse on the guard questions
+  guard_questions: [language, input, steps, audit]
+  combo_margin: 4          # points; show "combine them" advice when the top 2 are this close
+  close_call_margin: 2     # points; at or below this lead the result says it is a close call
+  min_real_answers: 5      # fewer real answers than this = not enough to recommend
+  min_example_lead: 3      # self-test: each example must win by at least this many points
+  max_flip_share: 0.4      # self-test: fail if more than this share of single-answer changes change number 1
+
+# The word shown on each result card. ratio = total / (3 x answers counted).
+# The first line whose 'min' the ratio reaches is used.
+match_labels:
+  - { min: 0.5,  label: "Strong match" }
+  - { min: 0.3,  label: "Good match" }
+  - { min: 0.01, label: "Weak match" }
+  - { min: -99,  label: "Poor match" }
 
 ratings:
   - { id: cost,    label: "Cost per run",   low: "cheap",    high: "expensive" }
@@ -79,7 +114,7 @@ architectures:
     name: "Plain code"
     short: "Code"
     like: "Like a calculator: same input, same output, every time."
-    what: "Normal software with fixed rules. No AI model is called while it runs. A classic trained model, such as a fraud score, also belongs here."
+    what: "Normal software with fixed rules, or a small classic trained model such as a fraud score. No AI language model is called while it runs."
     best_for:
       - "The input always has the same shape."
       - "You can describe the right output for every case."
@@ -90,7 +125,7 @@ architectures:
       - "Tax and payroll calculations"
     strengths:
       - "The fastest and cheapest option"
-      - "Easy to test: you know the exact right answer"
+      - "Easy to test: rules have exact right answers, and a trained model has a score you can measure"
       - "Easy to explain to anyone"
     weaknesses:
       - "Fails on any input it was not written for"
@@ -98,7 +133,7 @@ architectures:
     guardrails:
       - "Check inputs strictly and raise an alert when something unexpected arrives."
     tools: "Python, Go, SQL, a rules engine, or a classic ML library such as scikit-learn"
-    testing: "Normal automated tests with exact expected results."
+    testing: "Normal automated tests with exact expected results. For a trained model, also test it on past cases it has never seen, and get an alert when its accuracy drops."
     move_up_when: "You keep adding special cases for new kinds of input every week."
     ratings: { cost: 1, wait: 1, upkeep: 1, flex: 1, explain: 5 }
     components: { rules: 3 }
@@ -158,19 +193,20 @@ architectures:
       - "Fix the model version, and rerun your test set before you upgrade."
     tools: "Your workflow tool plus an AI model API with structured (JSON) output"
     testing: "A set of real examples with known right answers for each AI step."
-    move_up_when: "The order of the steps itself starts to depend on what earlier steps found."
+    move_up_when: "The order of the steps itself starts to depend on what earlier steps found. If the model knows the facts but keeps getting the style or format wrong at high volume, a small fine-tuned model can help; if it lacks facts, add a look-up step instead."
     ratings: { cost: 3, wait: 3, upkeep: 3, flex: 3, explain: 4 }
     components: { rules: 1, steps: 2, llm: 3 }
 
   - id: rag
-    name: "Q&A assistant over your documents"
+    name: "Q&A assistant over your documents or data"
     short: "Q&A assistant"
     # no "simpler": it is a different kind of tool, not a step down from an agent
+    guard_questions: [knowledge]   # on a tie, a simpler option must not score lower on "knowledge"
     like: "Like a librarian: finds the right pages and explains them, but does not do the job for you."
-    what: "A chat assistant that looks up the most relevant parts of your documents and writes an answer from them. This is often called RAG. It gives information; it does not take actions."
+    what: "A chat assistant that finds the most relevant parts of your documents, or reads live records through a few read-only look-ups, and writes an answer from them. Document search is often called RAG. It gives information; it does not take actions."
     best_for:
       - "The main job is answering questions."
-      - "The answers live in documents that are large or change often."
+      - "The answers live in documents or systems that are large or change often."
       - "It does not need to change anything in other systems."
     examples:
       - "An IT help desk that explains how to set up a new work laptop"
@@ -186,7 +222,8 @@ architectures:
     guardrails:
       - "Show the sources with every answer, and let it say \"I don't know\" when it finds little."
       - "Keep the document index fresh, and remove deleted documents from it."
-    tools: "A vector search store, an embedding model, and an AI model that cites its sources"
+      - "Only index documents from trusted sources, and make search respect each user's access rights."
+    tools: "Start with the search you already have. Add vector or hybrid search and a reranker when it falls short. Use an AI model that cites its sources."
     testing: "Check that it finds the right passages, and that answers stick to them."
     move_up_when: "People keep asking it to do things, not only to explain them."
     ratings: { cost: 3, wait: 3, upkeep: 3, flex: 3, explain: 3 }
@@ -268,22 +305,27 @@ questions:
     choices:
       - value: transform
         label: "Turn data into other data"
+        says: "turn data into other data"
         example: "Convert, calculate, clean or check records using clear rules."
         scores: { code: 3, workflow: 1, llm_workflow: 1, rag: -3, agent: -2, multi_agent: -3 }
       - value: process
         label: "Move work through set steps"
+        says: "move work through a set of steps"
         example: "Receive, check, approve, notify. Think of an order or an expense report."
         scores: { code: 0, workflow: 3, llm_workflow: 2, rag: -2, agent: 0, multi_agent: -1 }
       - value: answer
         label: "Answer people's questions"
+        says: "answer people's questions"
         example: "Staff or customers ask about your documents, policies or products."
-        scores: { code: -2, workflow: -2, llm_workflow: -1, rag: 3, agent: 2, multi_agent: -1 }
+        scores: { code: -2, workflow: -2, llm_workflow: -1, rag: 3, agent: 1, multi_agent: -1 }
       - value: act
         label: "Handle requests and take action"
+        says: "handle requests and take action"
         example: "Read a request, decide what to do, then do it: refunds, tickets, bookings, code fixes."
         scores: { code: -2, workflow: 0, llm_workflow: 1, rag: -3, agent: 3, multi_agent: 2 }
       - value: investigate
         label: "Research and report"
+        says: "research a topic and report back"
         example: "Dig through many sources and write up what it found."
         scores: { code: -3, workflow: -2, llm_workflow: 0, rag: 0, agent: 1, multi_agent: 3 }
 
@@ -294,18 +336,22 @@ questions:
     choices:
       - value: fixed
         label: "Always the same shape"
+        says: "always has the same shape"
         example: "Every record looks alike: sensor readings, web forms, logs from one system."
         scores: { code: 3, workflow: 1, llm_workflow: -2, rag: -2, agent: -3, multi_agent: -3 }
       - value: known
         label: "A few known formats"
+        says: "comes in a few known formats"
         example: "You can list them all, such as a spreadsheet, an email form and a PDF."
         scores: { code: 1, workflow: 3, llm_workflow: 1, rag: -1, agent: -2, multi_agent: -2 }
       - value: semi
         label: "The same kind of thing, in many layouts"
+        says: "is the same kind of thing in many layouts"
         example: "Receipts, CVs or invoices from thousands of different senders."
         scores: { code: -2, workflow: 0, llm_workflow: 3, rag: 1, agent: 1, multi_agent: 0 }
       - value: free
         label: "Free text, anything goes"
+        says: "is free text"
         example: "Emails, chat messages, photos or reports written in any style."
         scores: { code: -3, workflow: -2, llm_workflow: 1, rag: 2, agent: 3, multi_agent: 2 }
 
@@ -316,15 +362,23 @@ questions:
     choices:
       - value: none
         label: "No, only numbers and fixed fields"
+        says: "no human language"
         example: "Totals, scores, flags, dates and records that are already structured."
-        scores: { code: 3, workflow: 2, llm_workflow: -2, rag: -3, agent: -2, multi_agent: -2 }
+        scores: { code: 3, workflow: 2, llm_workflow: -3, rag: -3, agent: -3, multi_agent: -3 }
+      - value: template
+        label: "Only fill-in-the-blank text"
+        says: "filling in fixed text templates"
+        example: "Order confirmations, reminders or reports where only names, dates and numbers change."
+        scores: { code: 2, workflow: 2, llm_workflow: -1, rag: -3, agent: -2, multi_agent: -2 }
       - value: read
         label: "Yes, it must read and understand"
+        says: "reading human language"
         example: "Make sense of emails, documents, chats or images, then sort them, pull out details or decide something."
         scores: { code: -3, workflow: -3, llm_workflow: 3, rag: 1, agent: 2, multi_agent: 1 }
       - value: write
-        label: "Yes, it must write"
-        example: "Produce new text: answers, summaries, drafts, replies or translations."
+        label: "Yes, it must write new text in its own words"
+        says: "writing new text"
+        example: "Answers, summaries, drafts, replies or translations that are different every time."
         scores: { code: -3, workflow: -3, llm_workflow: 2, rag: 2, agent: 2, multi_agent: 2 }
 
   - id: branches
@@ -334,18 +388,22 @@ questions:
     choices:
       - value: all
         label: "Everything"
+        says: "a flowchart could cover every case"
         example: "Every case, and what to do about it, fits on the chart."
         scores: { code: 3, workflow: 2, llm_workflow: 0, rag: -1, agent: -3, multi_agent: -3 }
       - value: most
         label: "Almost everything"
+        says: "a flowchart could cover almost every case"
         example: "A few odd cases go to a person."
         scores: { code: 0, workflow: 3, llm_workflow: 2, rag: 0, agent: -1, multi_agent: -2 }
       - value: some
         label: "Only the common cases"
+        says: "a flowchart covers only the common cases"
         example: "There is a long list of special cases."
         scores: { code: -2, workflow: 0, llm_workflow: 2, rag: 1, agent: 2, multi_agent: 1 }
       - value: none
         label: "Very little"
+        says: "a flowchart would cover very little"
         example: "Almost every case needs its own judgement."
         scores: { code: -3, workflow: -3, llm_workflow: -1, rag: 1, agent: 3, multi_agent: 3 }
 
@@ -356,20 +414,24 @@ questions:
     choices:
       - value: none
         label: "Nothing"
+        says: "nothing else"
         example: "Everything it needs is in the input."
         scores: { code: 1, workflow: 1, llm_workflow: 1, rag: -3, agent: 0, multi_agent: 0 }
       - value: small
         label: "A short guide"
+        says: "a short guide"
         example: "A few pages of rules or examples that rarely change."
         scores: { code: 0, workflow: 0, llm_workflow: 2, rag: -1, agent: 1, multi_agent: 0 }
       - value: large
         label: "Lots of documents"
+        says: "lots of documents"
         example: "Manuals, wikis, contracts, old tickets. Too much to read each time."
         scores: { code: -2, workflow: -1, llm_workflow: 0, rag: 3, agent: 2, multi_agent: 1 }
       - value: live
         label: "Live data from other systems"
+        says: "live data from other systems"
         example: "Stock levels, customer records, calendars: things that change all day."
-        scores: { code: 0, workflow: 1, llm_workflow: 0, rag: -1, agent: 3, multi_agent: 2 }
+        scores: { code: 0, workflow: 1, llm_workflow: 0, rag: 1, agent: 3, multi_agent: 2 }
 
   - id: steps
     label: "Steps"
@@ -378,20 +440,29 @@ questions:
     choices:
       - value: single
         label: "One step"
+        says: "is a single step"
         example: "Something goes in, a result comes out."
         scores: { code: 2, workflow: -1, llm_workflow: 1, rag: 2, agent: -2, multi_agent: -3 }
       - value: fixed
         label: "The same steps every time"
+        says: "follows the same steps every time"
         example: "Like a checklist that never changes order."
         scores: { code: 1, workflow: 3, llm_workflow: 2, rag: -1, agent: -1, multi_agent: -2 }
       - value: adaptive
         label: "It depends on what it finds"
+        says: "depends on what it finds along the way"
         example: "Like a detective: each finding decides the next move."
         scores: { code: -3, workflow: -1, llm_workflow: 0, rag: -1, agent: 3, multi_agent: 2 }
+      - value: fanout
+        label: "The same task over many items"
+        says: "repeats the same task over many items"
+        example: "Read 40 papers or check 30 websites the same way, then combine the results."
+        scores: { code: -1, workflow: 1, llm_workflow: 3, rag: -2, agent: 0, multi_agent: -2 }
       - value: parallel
-        label: "Several big pieces at once"
-        example: "Separate pieces that each need their own research or judgement, then get combined."
-        scores: { code: -2, workflow: 1, llm_workflow: 1, rag: -2, agent: -1, multi_agent: 3 }
+        label: "Different specialist pieces at once"
+        says: "splits into different specialist pieces at once"
+        example: "Finance, legal and market each need their own tools and judgement, then one report combines them."
+        scores: { code: -2, workflow: -1, llm_workflow: 0, rag: -2, agent: 0, multi_agent: 3 }
 
   - id: latency
     label: "Response time"
@@ -400,38 +471,48 @@ questions:
     choices:
       - value: realtime
         label: "Instantly"
-        example: "Under a tenth of a second. A machine, a payment or a web page is waiting."
-        scores: { code: 3, workflow: -2, llm_workflow: -3, rag: -3, agent: -3, multi_agent: -3 }
+        says: "instantly"
+        example: "Under a tenth of a second. A machine or a payment system is waiting."
+        scores: { code: 3, workflow: -3, llm_workflow: -3, rag: -3, agent: -3, multi_agent: -3 }
       - value: interactive
         label: "A moment"
+        says: "within a moment"
         example: "Under two seconds. A person is waiting on screen."
         scores: { code: 1, workflow: 1, llm_workflow: 1, rag: 1, agent: -1, multi_agent: -3 }
       - value: seconds
         label: "Up to half a minute"
+        says: "within half a minute"
         example: "The user can see it is working on something."
         scores: { code: 0, workflow: 1, llm_workflow: 1, rag: 1, agent: 2, multi_agent: 1 }
       - value: async
         label: "Minutes or hours"
+        says: "within minutes or hours"
         example: "It runs in the background and reports back later."
         scores: { code: 0, workflow: 2, llm_workflow: 1, rag: 0, agent: 2, multi_agent: 3 }
 
   - id: data
     label: "Where data may go"
+    # Scored: false: this answer only drives the hard limits and warnings
+    # below. It adds no points and does not count towards "Based on N answers".
+    scored: false
     title: "Where is the data allowed to go?"
     why: "Most AI models run as cloud services, so your data is sent to another company. Some data, such as health or financial records, may have to stay inside your own systems."
     choices:
       - value: anywhere
         label: "A cloud AI service is fine"
+        says: "can go to a cloud AI service"
         example: "The data is not sensitive, or sharing it is already approved."
         scores: { code: 0, workflow: 0, llm_workflow: 0, rag: 0, agent: 0, multi_agent: 0 }
       - value: contract
         label: "Only to approved providers"
+        says: "may only go to approved providers"
         example: "Allowed under a signed data agreement, perhaps only in one region."
         scores: { code: 0, workflow: 0, llm_workflow: 0, rag: 0, agent: 0, multi_agent: 0 }
       - value: onprem
         label: "It must stay on our own servers"
+        says: "must stay on your own servers"
         example: "No outside services at all. Any AI model must run on our own hardware."
-        scores: { code: 1, workflow: 1, llm_workflow: 0, rag: 0, agent: -1, multi_agent: -2 }
+        scores: { code: 0, workflow: 0, llm_workflow: 0, rag: 0, agent: 0, multi_agent: 0 }
 
   - id: audit
     label: "Explaining decisions"
@@ -440,18 +521,22 @@ questions:
     choices:
       - value: certified
         label: "It must pass certification"
-        example: "Medical devices, aircraft systems, regulated lending or safety decisions."
+        says: "must pass certification"
+        example: "Medical devices, aircraft systems or safety decisions."
         scores: { code: 3, workflow: 2, llm_workflow: -2, rag: -2, agent: -3, multi_agent: -3 }
       - value: trail
         label: "Every decision needs a record"
-        example: "Auditors may ask what happened, who approved it and why."
+        says: "needs a record"
+        example: "Auditors or regulators may ask what happened, who approved it and why, for example in lending or insurance."
         scores: { code: 2, workflow: 3, llm_workflow: 1, rag: 0, agent: -1, multi_agent: -2 }
       - value: review
         label: "People check samples"
+        says: "is checked by people on samples"
         example: "Someone reviews a share of the results, not every one."
         scores: { code: 0, workflow: 1, llm_workflow: 1, rag: 1, agent: 1, multi_agent: 1 }
       - value: low
         label: "Best effort is fine"
+        says: "needs only best effort"
         example: "Low stakes. Mostly right is good enough."
         scores: { code: 0, workflow: 0, llm_workflow: 1, rag: 1, agent: 2, multi_agent: 2 }
 
@@ -462,18 +547,22 @@ questions:
     choices:
       - value: irreversible
         label: "Hard or impossible to undo"
+        says: "is hard or impossible to undo"
         example: "It moves money, deletes data or sends messages to customers."
         scores: { code: 2, workflow: 2, llm_workflow: 0, rag: 0, agent: -1, multi_agent: -2 }
       - value: costly
         label: "Costly, but fixable"
+        says: "is costly but fixable"
         example: "Rework, a refund or an apology."
         scores: { code: 1, workflow: 1, llm_workflow: 1, rag: 0, agent: 0, multi_agent: -1 }
       - value: cheap
         label: "Easy to fix"
+        says: "is easy to fix"
         example: "A person or a later check catches it."
         scores: { code: 0, workflow: 0, llm_workflow: 1, rag: 1, agent: 1, multi_agent: 1 }
       - value: readonly
         label: "Nothing changes: it only suggests"
+        says: "changes nothing, since it only suggests"
         example: "It answers or drafts. A person makes the final call."
         scores: { code: 0, workflow: 0, llm_workflow: 1, rag: 2, agent: 2, multi_agent: 2 }
 
@@ -484,18 +573,22 @@ questions:
     choices:
       - value: massive
         label: "Millions a day, tiny value each"
+        says: "millions of items a day, each worth very little"
         example: "Each item is worth a fraction of a cent."
         scores: { code: 3, workflow: 1, llm_workflow: -2, rag: -2, agent: -3, multi_agent: -3 }
       - value: high
         label: "Thousands a day"
+        says: "thousands of items a day"
         example: "Steady volume, where the cost per item matters."
         scores: { code: 1, workflow: 1, llm_workflow: 2, rag: 1, agent: 0, multi_agent: -1 }
       - value: moderate
         label: "Hundreds a day"
+        says: "hundreds of items a day"
         example: "Each one saves a person a few minutes."
         scores: { code: 0, workflow: 1, llm_workflow: 1, rag: 1, agent: 2, multi_agent: 1 }
       - value: rare
         label: "A few, each very valuable"
+        says: "a few items, each very valuable"
         example: "Each one replaces hours of expert work."
         scores: { code: -1, workflow: 0, llm_workflow: 0, rag: 0, agent: 2, multi_agent: 3 }
 
@@ -506,18 +599,22 @@ questions:
     choices:
       - value: static
         label: "Almost never"
+        says: "almost never"
         example: "The problem stays the same for years."
         scores: { code: 2, workflow: 1, llm_workflow: 0, rag: -1, agent: -2, multi_agent: -2 }
       - value: periodic
         label: "A few times a year"
+        says: "a few times a year"
         example: "Planned changes that you can schedule."
         scores: { code: 1, workflow: 3, llm_workflow: 1, rag: 1, agent: -1, multi_agent: -1 }
       - value: frequent
         label: "About every month"
+        says: "about every month"
         example: "New exceptions keep showing up."
         scores: { code: -2, workflow: -1, llm_workflow: 2, rag: 2, agent: 2, multi_agent: 1 }
       - value: constant
         label: "Every week"
+        says: "every week"
         example: "New kinds of cases appear all the time."
         scores: { code: -2, workflow: -2, llm_workflow: 0, rag: 1, agent: 2, multi_agent: 2 }
 
@@ -528,16 +625,20 @@ questions:
     choices:
       - value: "no"
         label: "No, keep it the same"
+        says: "should stay the same"
         example: "It should change only when you change it on purpose."
         scores: { code: 2, workflow: 2, llm_workflow: 1, rag: 0, agent: -1, multi_agent: -1 }
       - value: manual
         label: "We will tune it now and then"
+        says: "will be tuned by hand now and then"
         example: "Engineers adjust the rules, prompts or data from time to time."
         scores: { code: 0, workflow: 1, llm_workflow: 2, rag: 1, agent: 1, multi_agent: 1 }
       - value: continuous
         label: "Yes, it should learn from feedback"
+        says: "should learn from feedback"
         example: "It improves from new data, ratings or corrections, with little human work."
-        scores: { code: 1, workflow: -1, llm_workflow: 0, rag: 0, agent: 1, multi_agent: 1 }
+        # code includes classic trained models (see code.what); agents do not learn by themselves
+        scores: { code: 2, workflow: -1, llm_workflow: 0, rag: 0, agent: -1, multi_agent: -1 }
 
   - id: team
     label: "Team"
@@ -546,14 +647,17 @@ questions:
     choices:
       - value: basic
         label: "A small team, new to AI"
+        says: "a small team new to AI"
         example: "No tools yet for testing or watching an AI system."
         scores: { code: 3, workflow: 2, llm_workflow: 0, rag: 0, agent: -2, multi_agent: -3 }
       - value: some
         label: "A team with some AI experience"
+        says: "a team with some AI experience"
         example: "We can write prompts and basic tests."
         scores: { code: 1, workflow: 1, llm_workflow: 2, rag: 1, agent: 1, multi_agent: -1 }
       - value: platform
         label: "A team with AI tooling in place"
+        says: "a team with AI tooling in place"
         example: "We already test, trace and monitor AI systems."
         scores: { code: 0, workflow: 0, llm_workflow: 1, rag: 1, agent: 2, multi_agent: 3 }
 
@@ -569,12 +673,15 @@ hard_limits:
   - id: certification
     when: { q: audit, is: certified }
     rule_out: [agent, multi_agent]
-    reason: "Certified systems need fixed logic that gives the same result every time. An agent decides as it goes, so it cannot be certified."
+    reason: "In a certified system every decision must be repeatable and proven. An agent decides its own steps as it goes, so it cannot make those decisions. AI may only prepare inputs for a fixed rule or a person."
 
+  # One exception: 'answer' + 'instantly'. For 'answer', 'write' is filled in
+  # automatically, and an instant answer can only come from a fixed list of
+  # answers or a search box, which is plain code (see n_speed_answer).
   - id: writes_text
-    when: { q: language, is: write }
+    when: { all: [ { q: language, is: write }, { not: { all: [ { q: job, is: answer }, { q: latency, is: realtime } ] } } ] }
     rule_out: [code, workflow]
-    reason: "It has to write new text, and only an AI language model can do that."
+    reason: "It has to write new text in its own words, and only an AI language model can do that."
 
   - id: needs_actions
     when: { q: job, is: act }
@@ -582,9 +689,31 @@ hard_limits:
     reason: "A Q&A assistant only gives information, and this job needs actions in other systems."
 
   - id: no_documents
-    when: { q: knowledge, in: [none, live] }
+    when: { q: knowledge, is: none }
     rule_out: [rag]
-    reason: "A Q&A assistant works by searching documents, and here there are none to search. Live data from other systems needs tools instead."
+    reason: "A Q&A assistant needs documents or data to look up, and here there are none."
+
+  - id: no_language
+    when: { q: language, in: [none, template] }
+    rule_out: [rag]
+    reason: "A Q&A assistant reads and writes human language, and this task has none."
+
+  - id: team_too_new
+    when: { q: team, is: basic }
+    rule_out: [multi_agent]
+    reason: "A team of agents needs tracing, test sets and cost controls in place first. Start with one agent or a workflow with AI steps."
+
+# -----------------------------------------------------------------------------
+# Gate: "you may not need an AI model". When 'when' is true and the winner is
+# not one of 'candidates', the best open candidate goes first, and the best
+# other option stays as number 2. Only use answers that are never filled in
+# automatically here.
+# -----------------------------------------------------------------------------
+gate:
+  when: { q: language, in: [none, template] }
+  candidates: [code, workflow]
+  title: "You may not need an AI model"
+  text: "Your task has no free human language to read or write. Plain code or a workflow can do it faster, cheaper and more safely. Number 2 is the best other option, in case your case grows."
 
 # -----------------------------------------------------------------------------
 # Warnings: when the answer matches, the text is added to the "must-have
@@ -621,11 +750,39 @@ warnings:
 
   - when: { q: volume, is: massive }
     applies_to: [llm_workflow, rag, agent, multi_agent]
-    text: "At a million items a day, even one cent each is $10,000 a day. Let plain code handle the bulk, and use the smallest model that does the job."
+    text: "At a million items a day, even a tenth of a cent each is $1,000 a day. Let plain code handle the bulk, use the smallest model that does the job, and use cheaper batch pricing where you can."
+
+  - when: { q: volume, is: high }
+    applies_to: [agent, multi_agent]
+    text: "Thousands of tasks a day at many AI calls each adds up fast. Measure the cost per task early, cap the steps, and move the most common cases into a fixed workflow."
 
   - when: { q: team, is: basic }
+    applies_to: [llm_workflow, rag, agent]
+    text: "Your team is new to AI. Before launch, build a test set of 30 to 50 real cases with known right answers, and set up tracing, or you will not notice when quality drops."
+
+  - when: { all: [ { q: team, is: basic }, { q: risk, in: [irreversible, costly] } ] }
+    applies_to: [agent]
+    text: "For the first weeks, let the agent only prepare drafts and let a person do every action. Give it more freedom once its record is good."
+
+  - when: { all: [ { q: input, is: free }, { q: job, in: [act, investigate] } ] }
+    applies_to: [llm_workflow, agent, multi_agent]
+    text: "Emails, web pages and documents can hide instructions. Treat them as data, never as commands. Keep tools that change things or send data out behind a separate check, and never give one agent your private data, untrusted input and a way to send messages out all at once."
+
+  - when: { q: steps, is: fanout }
     applies_to: [agent, multi_agent]
-    text: "Your team is new to AI. Set up tracing and a small test set before launch, or you will not notice when quality drops."
+    text: "The same task over many items is a fan-out: run one AI step per item side by side, then combine the results in a final step. That is cheaper and easier to test than agents."
+
+  - when: { q: knowledge, is: small }
+    applies_to: [rag]
+    text: "A few pages fit straight into the AI model's instructions. Skip the search index until the documents outgrow that."
+
+  - when: { any: [ { q: learning, is: continuous }, { all: [ { q: language, is: none }, { q: change, in: [frequent, constant] } ] } ] }
+    applies_to: [code]
+    text: "If you have many past cases with known outcomes, a small trained model (such as a fraud or churn score) can learn the rules for you. It still runs fast and cheap, but it needs labelled data, tests on cases it has never seen, and regular retraining."
+
+  - when: { all: [ { q: latency, is: realtime }, { q: language, is: read } ] }
+    applies_to: [code]
+    text: "Use a small trained classifier for the reading part, test it on real examples, and send the cases it is unsure about to a slower check or a person."
 
   - when: { q: change, in: [frequent, constant] }
     applies_to: [code, workflow]
@@ -642,7 +799,7 @@ component_rules:
 
   - when: { q: knowledge, is: live }
     add: { tools: 2 }
-    applies_to: [workflow, llm_workflow]
+    applies_to: [workflow, llm_workflow, rag]
 
   - when: { q: branches, is: most }
     add: { human: 1 }
@@ -663,6 +820,7 @@ component_rules:
 # -----------------------------------------------------------------------------
 # Combos: advice shown when the top 2 score within 'combo_margin' points.
 # 'pair' lists the two ids in ladder order (simpler one first).
+# Every pair of architectures needs exactly one combo (the self-test checks).
 # -----------------------------------------------------------------------------
 combos:
   - pair: [code, workflow]
@@ -671,6 +829,12 @@ combos:
     text: "Let plain code handle every input it can read, and send only the leftovers to one AI step. Most items stay fast and cheap, and the odd ones stop failing."
   - pair: [code, rag]
     text: "Let plain code look up the exact facts, such as prices, balances or statuses, and let the Q&A assistant do the explaining. Never let a model calculate what code can look up."
+  - pair: [code, multi_agent]
+    text: "Keep the exact work, such as sums, look-ups and checks, in plain code, and give it to the agents as tools. Let the agents split up the research; let code do anything that must be right every time."
+  - pair: [workflow, multi_agent]
+    text: "Let the workflow run the overall process, with its retries and sign-offs, and call the agent team only for the one big research step in the middle."
+  - pair: [rag, multi_agent]
+    text: "Start with the Q&A assistant. Bring in a team of agents only for the rare big questions that need several sources studied side by side."
   - pair: [code, agent]
     text: "Keep the exact work in plain code and give it to an agent as tools. The agent decides what to do, and your code does it correctly every time."
   - pair: [workflow, llm_workflow]
@@ -684,7 +848,7 @@ combos:
   - pair: [llm_workflow, agent]
     text: "Run the predictable path as a workflow with AI steps, and call an agent only for the cases the workflow cannot place. You keep most of the savings and the control."
   - pair: [rag, agent]
-    text: "Start with the Q&A assistant. When you see people asking it to do things, give it one or two tools, such as opening a ticket. That is the gentlest way to grow into an agent."
+    text: "Start with the Q&A assistant. When the first search is often not enough, or people ask it to do things, give it one or two tools, such as a second search or opening a ticket, with a cap on how many it may use. That is the gentlest way to grow into an agent."
   - pair: [llm_workflow, multi_agent]
     text: "Run each big piece as its own workflow with AI steps, side by side, and combine the results in a final AI step. You get much of the speed of an agent team, with far more control."
   - pair: [agent, multi_agent]
@@ -694,7 +858,13 @@ combos:
 # Examples: each one is a full set of answers. 'expect' is the architecture
 # that should come out as number 1. The self-test (?selftest) checks it, and
 # also reports how many single-answer changes would change number 1.
-# Answers to questions the flow skips for that case can be left out.
+# Only answer questions the flow actually asks for that case.
+# Optional fields, all checked by the self-test:
+#   expect_second  the architecture that must come out as number 2
+#   expect_simpler true: number 1 must win through the simplicity rule
+#   expect_gate    true: number 1 must win through the gate
+#   close_call     true: a deliberately close case; the minimum lead is not
+#                  checked, so 'expect_second' is required
 # -----------------------------------------------------------------------------
 examples:
   - name: "Server logs to dashboard"
@@ -745,6 +915,8 @@ examples:
   - name: "Refund requests by email"
     blurb: "Read refund emails, check them against clear rules, and pay out after approval."
     expect: llm_workflow
+    expect_second: workflow
+    close_call: true      # mostly a workflow; AI is needed only to read the emails
     answers: { job: act, input: free, language: read, branches: most, knowledge: live, steps: fixed, latency: async, data: anywhere, audit: trail, risk: irreversible, volume: high, change: periodic, learning: "no", team: some }
 
   - name: "IT help desk questions"
@@ -777,10 +949,10 @@ examples:
     expect: multi_agent
     answers: { job: investigate, input: free, language: write, branches: none, knowledge: large, steps: parallel, latency: async, data: anywhere, audit: review, risk: readonly, volume: rare, change: constant, learning: manual, team: platform }
 
-  - name: "Competitor scan"
-    blurb: "Check dozens of competitors' websites, prices and news at the same time, then write one comparison."
-    expect: multi_agent
-    answers: { job: investigate, input: free, language: write, branches: none, knowledge: live, steps: parallel, latency: async, data: anywhere, audit: low, risk: readonly, volume: rare, change: constant, learning: manual, team: platform }
+  - name: "Competitor price tracker"
+    blurb: "Every week, read 30 competitors' price pages the same way and list what changed."
+    expect: llm_workflow
+    answers: { job: transform, input: semi, language: read, branches: most, knowledge: live, steps: fanout, latency: async, data: anywhere, audit: low, risk: readonly, volume: moderate, change: periodic, learning: manual, team: some }
 
   - name: "Sign-up form checks"
     blurb: "Check emails, phone numbers and postcodes on a sign-up form while the person types."
@@ -818,8 +990,53 @@ examples:
     answers: { job: act, input: free, language: write, branches: some, knowledge: live, steps: adaptive, latency: seconds, data: contract, audit: review, risk: readonly, volume: moderate, change: frequent, learning: manual, team: platform }
 
   - name: "Research literature review"
-    blurb: "Read dozens of research papers at the same time and write one summary of what is known."
+    blurb: "Search for papers, follow the most useful references, and write one summary of what is known."
+    expect: agent
+    expect_simpler: true
+    answers: { job: investigate, input: free, language: write, branches: none, knowledge: large, steps: adaptive, latency: async, data: anywhere, audit: low, risk: readonly, volume: rare, change: frequent, learning: manual, team: platform }
+
+  - name: "Due diligence on a company purchase"
+    blurb: "Separate specialists study the finances, the legal risks and the market, then one report brings it together."
     expect: multi_agent
-    answers: { job: investigate, input: free, language: write, branches: none, knowledge: large, steps: parallel, latency: async, data: anywhere, audit: low, risk: readonly, volume: rare, change: frequent, learning: manual, team: platform }
+    answers: { job: investigate, input: free, language: write, branches: none, knowledge: large, steps: parallel, latency: async, data: contract, audit: review, risk: readonly, volume: rare, change: frequent, learning: manual, team: platform }
+
+# -----------------------------------------------------------------------------
+# Reach checks: extra cases for the self-test only (not shown to visitors).
+# They prove that rare paths still work. 'expect' may also be 'none' (every
+# option ruled out) or 'not_enough' (too few answers). Same optional fields
+# as the examples.
+# -----------------------------------------------------------------------------
+reach_checks:
+  - expect: rag
+    why: "Questions over a large document base, where a workflow with AI steps ties on points: the knowledge answer decides for the Q&A assistant."
+    close_call: true
+    expect_second: llm_workflow
+    answers: { job: answer, input: known, knowledge: large, latency: interactive, data: contract, audit: trail, risk: costly, volume: high, change: periodic, learning: manual, team: some }
+
+  - expect: none
+    why: "Writing new text and answering instantly cannot both be met."
+    answers: { job: process, input: free, language: write, latency: realtime, audit: low, risk: cheap, volume: high, change: static }
+
+  - expect: not_enough
+    why: "Four answers are not enough to recommend anything."
+    answers: { job: act, input: free, branches: none, steps: adaptive }
+
+  - expect: llm_workflow
+    expect_simpler: true
+    why: "Drafting replies to sales leads: an agent scores highest, but a workflow with AI steps is close and no worse on the guard questions."
+    answers: { job: act, input: semi, language: write, branches: some, knowledge: live, steps: single, latency: async, data: anywhere, audit: review, risk: readonly, volume: moderate, change: frequent, learning: manual, team: some }
+
+  - expect: workflow
+    expect_gate: true
+    why: "No human language at all: the gate puts plain code or a workflow first, even though an agent team scores higher."
+    answers: { job: transform, input: fixed, language: none, branches: some, steps: parallel, latency: async, audit: low, risk: readonly, volume: rare, change: constant, learning: manual, team: platform }
+
+  - expect: code
+    why: "A Q&A tool that must answer instantly: a fixed list of answers or a search box."
+    answers: { job: answer, input: fixed, knowledge: small, latency: realtime, audit: low, risk: readonly, volume: high, change: static }
+
+  - expect: rag
+    why: "A chat that answers order-status questions from live records."
+    answers: { job: answer, input: free, knowledge: live, latency: interactive, data: anywhere, audit: review, risk: readonly, volume: high, change: periodic, learning: manual, team: some }
 
 `;

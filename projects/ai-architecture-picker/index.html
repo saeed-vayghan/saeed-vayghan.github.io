@@ -21,6 +21,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../../statics/styles.css">
+    <link rel="stylesheet" href="../utils/wizard.css">
     <link rel="stylesheet" href="./picker.css">
     <script src="../../statics/theme.js"></script>
 </head>
@@ -73,6 +74,7 @@
         <aside class="wz-disclaimer" role="note">
             <p class="wz-disclaimer-title">A guide, not a final answer</p>
             <p>This tool will not be right in every situation. The questions, scores and rules come from my own experience of building software and AI systems, not from a formal standard. What it really offers is a way of thinking: a step-by-step flow that helps anyone, in any field, weigh their needs and limits and find the simplest approach that is likely to work. Treat the result as a starting point for your own judgement and for a conversation with your team.</p>
+            <p>Facts and tools as of December 2026. The match shows how well an option fits your answers, not how likely it is to succeed. Before you commit, try your top pick on about 20 real cases where you know the right answer.</p>
         </aside>
 
         <section>
@@ -89,7 +91,8 @@
             <ul>
                 <li><strong>Points:</strong> each answer makes some approaches a better match and others a worse one.</li>
                 <li><strong>Hard limits:</strong> some answers remove an approach, such as "respond instantly" removing AI models.</li>
-                <li><strong>Simple first:</strong> when two approaches score close, the simpler one wins.</li>
+                <li><strong>Simple first:</strong> when two approaches score close, the simpler one wins, unless it is clearly worse at something you said you need.</li>
+                <li><strong>No language, no AI:</strong> if your task has no free text to read or write, plain code or a workflow comes first.</li>
                 <li><strong>Only what matters:</strong> your earlier answers decide which questions you see next.</li>
             </ul>
         </section>
@@ -101,7 +104,8 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js" integrity="sha384-+pxiN6T7yvpryuJmE1gM9PX7yQit15auDb+ZwwvJOd/4be2Cie5/IuVXgQb/S9du" crossorigin="anonymous"></script>
+    <script src="../utils/wizard-kit.js"></script>
     <script src="./knowledge.yaml.js"></script>
     <script src="./flow.yaml.js"></script>
     <script src="./picker.js"></script>

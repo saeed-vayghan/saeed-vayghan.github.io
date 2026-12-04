@@ -118,7 +118,27 @@ screens:
     not_enough_title: "We need a little more to go on"
     not_enough_text: "Too many answers are \"not sure\" to make a fair recommendation. Go back and answer a few more questions."
     nothing_left_title: "Your limits rule out every option"
-    nothing_left_text: "The limits you chose cannot all be met at once. Check your answers about response time and certification."
+    # The list between these two lines is built from the hard limits that apply.
+    nothing_left_lead: "These limits cannot all be met at once:"
+    nothing_left_after: "Change one of them on the review page."
+    weak_title: "No option fits well"
+    weak_text: "Your answers pull in different directions, so even the top option has more against it than for it. Look at the answers marked \"works against it\" on the cards; one of them may not match your case."
+    close_call_text: "This is a close call. Try both on about 20 real cases before you choose."
+    as_of_text: "Tools and prices as of {date}."
+    # "In plain words" summary at the end of the "Your case" box.
+    # Each sentence is a list of templates; the first one whose {questions}
+    # all have real answers is used. {id} is replaced by that answer's 'says'
+    # phrase from knowledge.yaml.js. A sentence with no usable template is left out.
+    case_sentences:
+      - ["The system should {job}."]
+      - ["Its input {input}, and it involves {language}.", "Its input {input}.", "It involves {language}."]
+      - ["Beyond the input, it needs {knowledge}."]
+      - ["The work {steps}, and {branches}.", "The work {steps}.", "{branches}."]
+      - ["It must respond {latency}, and the data {data}.", "It must respond {latency}.", "The data {data}."]
+      - ["Each decision {audit}, and a mistake {risk}.", "Each decision {audit}.", "A mistake {risk}."]
+      - ["It handles {volume}."]
+      - ["The rules change {change}, and it {learning}.", "The rules change {change}.", "It {learning}."]
+      - ["It will be built by {team}."]
 
 path:
   # ---------------------------------------------------------------- The task
@@ -144,9 +164,9 @@ path:
     type: notice
     phase: task
     tone: hint
-    when: { all: [ { q: job, is: transform }, { q: input, is: fixed }, { q: language, is: none } ] }
+    when: { all: [ { q: job, is: transform }, { q: input, is: fixed }, { q: language, in: [none, template] } ] }
     title: "This already sounds like a job for plain code"
-    text: "Fixed input, clear rules and no language to read or write rarely need AI. A few more questions will confirm it, or show what would change the picture."
+    text: "Fixed input, clear rules and no free text to read or write rarely need AI. A few more questions will confirm it, or show what would change the picture."
 
   - id: q_branches
     type: question
@@ -187,14 +207,32 @@ path:
     title: "That speed rules out AI models"
     text: "One call to an AI language model takes longer than a tenth of a second, so those options are out. Workflow tools also add delay, so plain code that runs inside your own system is the natural fit. We will skip the questions that only matter for AI."
 
+  - id: n_speed_read
+    type: notice
+    phase: limits
+    tone: guard
+    when: { all: [ { q: latency, is: realtime }, { q: language, is: read } ] }
+    title: "Reading this fast needs a small trained model"
+    text: "Rules cannot really read language, and AI language models are too slow here. What works is a small trained model inside your own code, such as a spam or topic classifier. It counts as plain code in this tool. Test how often it is right on real examples."
+
   - id: n_speed_conflict
     type: notice
     phase: limits
     tone: limit
     # Writing text needs an AI language model, and those cannot respond instantly.
-    when: { all: [ { q: latency, is: realtime }, { q: language, is: write } ] }
+    # (For 'answer', 'write' is filled in automatically: see n_speed_answer.)
+    when: { all: [ { q: latency, is: realtime }, { q: language, is: write }, { not: { q: job, is: answer } } ] }
     title: "These two answers cannot both be met"
-    text: "Writing text needs an AI language model, and no AI language model can respond in under a tenth of a second. Go back and change one of the two: either allow a moment to respond, or drop the need to write text."
+    text: "Writing new text needs an AI language model, and no AI language model can respond in under a tenth of a second. Go back and change one of the two: either allow a moment to respond, or choose fill-in-the-blank text if that is enough."
+
+  - id: n_speed_answer
+    type: notice
+    phase: limits
+    tone: limit
+    when: { all: [ { q: latency, is: realtime }, { q: job, is: answer } ] }
+    hard_limit: speed_limit
+    title: "Instant answers mean a fixed list or a search box"
+    text: "An answer in under a tenth of a second comes from a ready-made list of answers or a plain search box, which is plain code. An AI answer takes at least a second, but showing it word by word makes it feel quick. If a short wait is fine, go back and choose \"A moment\"."
 
   - id: q_data
     type: question
@@ -214,7 +252,7 @@ path:
     when: { q: audit, is: certified }
     hard_limit: certification
     title: "Certification rules out agents"
-    text: "A certified system must give the same result every time and prove why. An agent decides as it goes, so it cannot make certified decisions. AI can still help a person, for example by reading documents or writing drafts."
+    text: "A certified system must give the same result every time and prove why. An agent decides as it goes, so it cannot make certified decisions. AI can still help a person or a fixed rule, for example by reading documents or writing drafts."
 
   - id: q_risk
     type: question
@@ -240,7 +278,7 @@ path:
     tone: guard
     when: { all: [ { q: volume, is: massive }, { not: { q: latency, is: realtime } } ] }
     title: "At this volume, cost decides"
-    text: "AI is paid for on every run. At a million items a day, one cent each is $10,000 a day. Options that call a model for every item lose points here, and a common fix is to let plain code handle most items and use AI only for the hard ones."
+    text: "AI is paid for on every run. At a million items a day, even a tenth of a cent each is $1,000 a day. Options that call a model for every item lose points here. A common fix is to let plain code handle most items and use AI only for the hard ones."
 
   # --------------------------------------------------------------- Over time
   - id: q_change
