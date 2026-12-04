@@ -132,7 +132,7 @@
 
   <div class="max-w-7xl mx-auto px-4 py-12">
     <header class="header-bg text-white rounded-3xl p-10 mb-8 shadow-2xl relative overflow-hidden text-center">
-      <h1 class="text-4xl font-extrabold mb-3 tracking-tight text-white">Sweden Income 2026: AB Strategy Tool</h1>
+      <h1 class="text-4xl font-extrabold mb-3 tracking-tight text-white">Sweden Income <span class="year-label">2026</span>: AB Strategy Tool</h1>
       <p class="text-blue-200 text-xl font-medium mb-8">Compare regular employment vs. your own business contract</p>
 
       <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl mx-auto text-left">
@@ -146,6 +146,31 @@
           <label class="block text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Monthly Perks (Laptop, Lunch, Gym, etc.)</label>
           <input type="number" id="perksInput" value="3000" step="500"
             class="w-full bg-white/10 border-2 border-green-400/50 rounded-2xl py-4 px-6 text-2xl font-bold text-white text-center focus:outline-none focus:border-green-400 transition-all shadow-inner" oninput="calculate()">
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-4xl mx-auto text-left mt-6">
+        <div class="relative">
+          <label for="yearInput" class="block text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Tax Year</label>
+          <select id="yearInput" onchange="calculate()"
+            class="w-full bg-white/10 border-2 border-blue-400/50 rounded-2xl py-3 px-4 text-lg font-bold text-white text-center focus:outline-none focus:border-blue-400">
+            <option value="2026" class="text-slate-900" selected>2026</option>
+            <option value="2027" class="text-slate-900">2027 (preliminary)</option>
+          </select>
+        </div>
+
+        <div class="relative">
+          <label for="municipalInput" class="block text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">Municipal Tax Rate (%)</label>
+          <input type="number" id="municipalInput" value="29.70" step="0.01" min="0" max="40"
+            class="w-full bg-white/10 border-2 border-blue-400/50 rounded-2xl py-3 px-4 text-lg font-bold text-white text-center focus:outline-none focus:border-blue-400" oninput="calculate()">
+          <p class="text-xs text-blue-200 mt-1">Solna 29.70 · Swedish average 32.38 (2026)</p>
+        </div>
+
+        <div class="relative">
+          <label for="costsInput" class="block text-xs font-bold uppercase tracking-widest text-blue-300 mb-2">AB Running Costs / Year</label>
+          <input type="number" id="costsInput" value="35000" step="5000" min="0"
+            class="w-full bg-white/10 border-2 border-blue-400/50 rounded-2xl py-3 px-4 text-lg font-bold text-white text-center focus:outline-none focus:border-blue-400" oninput="calculate()">
+          <p class="text-xs text-blue-200 mt-1">Accounting, bank, insurance</p>
         </div>
       </div>
     </header>
@@ -188,7 +213,15 @@
             </tr>
 
             <tr class="row-hover">
-              <td class="p-4 text-slate-500">Employer Tax (31.42%)</td>
+              <td class="p-4 text-slate-500">AB Running Costs</td>
+              <td class="p-4 italic text-slate-400">None</td>
+              <td class="p-4 val-red" id="c2_costs">...</td>
+              <td class="p-4 val-red" id="c3_costs">...</td>
+              <td class="p-4 val-red" id="c4_costs">...</td>
+            </tr>
+
+            <tr class="row-hover">
+              <td class="p-4 text-slate-500">Employer Tax (<span id="employerFeeLabel">31.42%</span>)</td>
               <td class="p-4 val-red" id="c1_employerTax">...</td>
               <td class="p-4 val-red" id="c2_employerTax">...</td>
               <td class="p-4 val-red" id="c3_employerTax">...</td>
@@ -204,7 +237,7 @@
             </tr>
 
             <tr class="row-hover">
-              <td class="p-4 text-slate-600">Personal Income Tax</td>
+              <td class="p-4 text-slate-600">Personal Income Tax (on Salary)</td>
               <td class="p-4 val-red" id="c1_personalTax">...</td>
               <td class="p-4 val-red" id="c2_personalTax">...</td>
               <td class="p-4 val-red" id="c3_personalTax">...</td>
@@ -220,11 +253,27 @@
             </tr>
 
             <tr class="row-hover">
-              <td class="p-4 text-slate-600">Company Tax (20.6%)</td>
+              <td class="p-4 text-slate-600">Company Tax (<span id="corpTaxLabel">20.6%</span>)</td>
               <td class="p-4 italic text-slate-400">N/A</td>
               <td class="p-4 val-red" id="c2_corpTax">...</td>
               <td class="p-4 val-red" id="c3_corpTax">...</td>
               <td class="p-4 val-red" id="c4_corpTax">...</td>
+            </tr>
+
+            <tr class="row-hover">
+              <td class="p-4 text-slate-500 italic">3:12 Limit (Dividend at 20%)</td>
+              <td class="p-4 italic text-slate-400">N/A</td>
+              <td class="p-4 text-slate-500" id="c2_divLimit">...</td>
+              <td class="p-4 text-slate-500" id="c3_divLimit">...</td>
+              <td class="p-4 text-slate-500" id="c4_divLimit">...</td>
+            </tr>
+
+            <tr class="row-hover">
+              <td class="p-4 text-slate-600">Dividend Tax</td>
+              <td class="p-4 italic text-slate-400">N/A</td>
+              <td class="p-4 val-red" id="c2_divTax">...</td>
+              <td class="p-4 val-red" id="c3_divTax">...</td>
+              <td class="p-4 val-red" id="c4_divTax">...</td>
             </tr>
 
             <tr class="row-hover">
@@ -260,6 +309,14 @@
             </tr>
           </tbody>
         </table>
+      </div>
+      <div class="p-6 text-xs text-slate-500 leading-relaxed border-t border-slate-100">
+        <strong>Assumptions:</strong> Rules for income year <span class="year-label">2026</span> (2027 uses the published 2027 base amounts and state tax threshold; some rates are not final yet).
+        You are under 66, live in Sweden all year, and are not a church member (burial fee at the national rate is included).
+        The AB has one owner, no saved dividend room, and the same salary every year. All profit is paid out as dividend:
+        the part above the 3:12 limit is taxed like salary (about 50%), so in real life you would often keep it in the company instead.
+        The 90 income base amount ceiling on dividend taxed as salary is not modelled, so results above about 2.5 million SEK billing are too pessimistic.
+        Occupational pension, benefit tax on perks, and VAT are not included.
       </div>
     </div>
 
@@ -307,9 +364,9 @@
             The Magic Numbers
           </h3>
           <div class="space-y-4 text-slate-600 text-sm">
-            <p><strong>~660,000 SEK:</strong> The State Tax Limit. Stay under this to avoid the extra 20% tax.</p>
-            <p><strong>~592,000 SEK:</strong> The SGI Cap. This is the max salary that counts for sick leave and parental pay.</p>
-            <p><strong>31.42%:</strong> The tax the company pays just to have you as an employee.</p>
+            <p><strong><span id="stateLimitLabel">660 400</span> SEK/year:</strong> The State Tax Limit (brytpunkt). Salary above this pays an extra 20% state tax.</p>
+            <p><strong><span id="sgiLimitLabel">592 000</span> SEK/year:</strong> The SGI Cap (10 price base amounts). This is the max salary that counts for sick leave and parental pay.</p>
+            <p><strong>31.42%:</strong> The employer fee the company pays on top of every salary.</p>
           </div>
         </div>
 
@@ -319,9 +376,10 @@
             Dividend Rules (3:12)
           </h3>
           <div class="space-y-4 text-slate-600 text-sm leading-relaxed">
-            <p>You can take profit out of the company at only <strong>20% tax</strong>.</p>
-            <p><strong>Simplified Rule:</strong> Every owner can take about 322,400 SEK/year (2026 estimate) at 20% tax, no matter their salary.</p>
-            <p><strong>Salary Rule:</strong> If you pay yourself enough salary, you can take 50% of the company's total salaries as a low-tax dividend.</p>
+            <p>Profit taken out as dividend is taxed at only <strong>20%</strong>, but only up to a yearly limit. Dividend above the limit is taxed like salary.</p>
+            <p><strong>Base Amount:</strong> Each company gets <span id="grundbeloppLabel">322 400</span> SEK/year at 20% tax, no matter the salary. If the company has several owners, they share it.</p>
+            <p><strong>Salary Amount:</strong> On top of that you get 50% of the company's total salaries above <span id="salaryDeductionLabel">644 800</span> SEK.</p>
+            <p>Unused room is saved for later years. This tool assumes one owner and no saved room.</p>
           </div>
         </div>
 
@@ -340,74 +398,186 @@
     </div>
   </div>
 
+  <!-- Tax engine: pure functions, no DOM access (tests load this block on its own). -->
+  <script id="tax-engine">
+    // Sources: Skatteverket SKV 433 (2026, edition 36), "Belopp och procent 2026",
+    // SFS 2026:1919 (skiktgräns 2027), regeringen.se (prisbasbelopp and inkomstbasbelopp 2027),
+    // prop. 2025/26 3:12 rules (in force 1 January 2026).
+    const TAX_YEARS = {
+      2026: {
+        label: '2026',
+        pbb: 59200,          // prisbasbelopp
+        ibb: 83400,          // inkomstbasbelopp (pension fee ceiling, public service fee)
+        ibbPrev: 80600,      // inkomstbasbelopp of the previous year (used by the 3:12 rules)
+        skiktgrans: 643000,  // state tax starts above this taxable income
+        burialRate: 0.00292, // begravningsavgift, national rate (not Stockholm city or Tranås)
+        employerFee: 0.3142,
+        corpTax: 0.206,
+      },
+      2027: {
+        label: '2027 (preliminary)',
+        pbb: 59600,
+        ibb: 86600,
+        ibbPrev: 83400,
+        skiktgrans: 660300,
+        burialRate: 0.00292, // 2027 rate not yet published: 2026 rate used
+        employerFee: 0.3142,
+        corpTax: 0.206,
+      },
+    };
+
+    const roundUp100 = (x) => Math.ceil(x / 100) * 100;
+    const floor100 = (x) => Math.floor(x / 100) * 100;
+    // Pension fee: nearest 100, an amount ending in exactly 50 goes down.
+    // Math.round first: 55000 * 0.07 is 3850.0000000000005 in floating point.
+    const roundPensionFee = (x) => Math.ceil(Math.round(x) / 100 - 0.5) * 100;
+
+    // Grundavdrag for a person under 66 (SKV 433, section 6.1).
+    function grundavdrag(ffi, y) {
+      if (ffi <= 0) return 0;
+      const p = y.pbb;
+      let ga;
+      if (ffi <= 0.99 * p) ga = 0.423 * p;
+      else if (ffi <= 2.72 * p) ga = 0.423 * p + 0.20 * (ffi - 0.99 * p);
+      else if (ffi <= 3.11 * p) ga = 0.77 * p;
+      else if (ffi <= 7.88 * p) ga = 0.77 * p - 0.10 * (ffi - 3.11 * p);
+      else ga = 0.293 * p;
+      return Math.min(roundUp100(ga), ffi);
+    }
+
+    // Jobbskatteavdrag for a person under 66 (SKV 433, section 7.5.2). No phase-out since 2025.
+    function jobbskatteavdrag(workIncome, ga, municipalRate, y) {
+      const ai = floor100(workIncome);
+      const p = y.pbb;
+      let base;
+      if (ai <= 0.91 * p) base = ai;
+      else if (ai <= 3.24 * p) base = 0.91 * p + 0.3874 * (ai - 0.91 * p);
+      else if (ai <= 8.08 * p) base = 1.813 * p + 0.251 * (ai - 3.24 * p);
+      else base = 3.027 * p;
+      return Math.max(0, Math.floor((base - ga) * municipalRate));
+    }
+
+    // Skattereduktion för förvärvsinkomst (SKV 433, section 7.5.4).
+    function forvarvsReduktion(bfi) {
+      if (bfi <= 40000) return 0;
+      if (bfi <= 240000) return Math.floor((bfi - 40000) * 0.0075);
+      return 1500;
+    }
+
+    /**
+     * Annual personal tax for a resident under 66, not a church member.
+     * workIncome: salary (gives jobbskatteavdrag and pension fee).
+     * otherServiceIncome: other income taxed as employment income, e.g. dividend above the 3:12 limit.
+     * municipalRate: total municipal + regional rate as a fraction, e.g. 0.2970 for Solna 2026.
+     */
+    function personalTax(workIncome, otherServiceIncome, municipalRate, y) {
+      const ffi = Math.max(0, workIncome) + Math.max(0, otherServiceIncome);
+      const ga = grundavdrag(ffi, y);
+      const bfi = Math.max(0, ffi - ga);
+
+      const municipal = Math.floor(bfi * municipalRate);
+      const stateBase = bfi - y.skiktgrans;
+      const state = stateBase >= 200 ? Math.floor(stateBase * 0.20) : 0;
+      const burial = Math.floor(bfi * y.burialRate);
+      const publicService = Math.floor(Math.min(bfi, 1.42 * y.ibb) * 0.01);
+
+      // Allmän pensionsavgift: 7% of salary up to 8.07 IBB, fully given back as a tax reduction.
+      const pensionBase = Math.min(Math.max(0, workIncome), 8.07 * y.ibb);
+      const pensionFee = pensionBase < 0.423 * y.pbb ? 0 : roundPensionFee(pensionBase * 0.07);
+      const pensionCredit = Math.min(pensionFee, municipal + state);
+
+      // Reductions on municipal tax, in the legal order.
+      let municipalLeft = municipal - Math.min(pensionCredit, municipal);
+      const jsa = Math.min(jobbskatteavdrag(workIncome, ga, municipalRate, y), municipalLeft);
+      municipalLeft -= jsa;
+      const forvarv = Math.min(forvarvsReduktion(bfi), municipalLeft);
+
+      const total = municipal + state + burial + publicService + pensionFee - pensionCredit - jsa - forvarv;
+      return { ffi, ga, bfi, municipal, state, burial, publicService, pensionFee, pensionCredit, jsa, forvarv, total };
+    }
+
+    // 3:12 limit for a sole owner with one company (rules from 2026).
+    function dividendLimit(ownerSalary, y) {
+      const grundbelopp = 4 * y.ibbPrev;
+      const salaryBased = Math.max(0, 0.5 * (ownerSalary - 8 * y.ibbPrev));
+      return grundbelopp + salaryBased;
+    }
+
+    /**
+     * One scenario. salary is the owner's or employee's annual gross salary.
+     * budget is what is left for salary + employer fee + profit.
+     */
+    function scenario(budget, salary, municipalRate, y) {
+      salary = Math.max(0, Math.min(salary, budget / (1 + y.employerFee)));
+      const employerFee = salary * y.employerFee;
+      const salaryTax = personalTax(salary, 0, municipalRate, y);
+
+      const rawProfit = budget - salary - employerFee;
+      const profit = rawProfit < 1 ? 0 : rawProfit; // ignore floating-point dust
+      const corpTax = profit * y.corpTax;
+      const afterCorpTax = profit - corpTax;
+
+      const limit = dividendLimit(salary, y);
+      const lowTaxDividend = Math.min(afterCorpTax, limit);
+      const excessDividend = afterCorpTax - lowTaxDividend;
+      const lowTaxDividendTax = lowTaxDividend * 0.20;
+      // Dividend above the limit is taxed as employment income, on top of the salary.
+      const excessDividendTax = excessDividend > 0
+        ? personalTax(salary, excessDividend, municipalRate, y).total - salaryTax.total
+        : 0;
+      const dividendTax = lowTaxDividendTax + excessDividendTax;
+      const dividendNet = afterCorpTax - dividendTax;
+
+      const salaryNet = salary - salaryTax.total;
+      const totalNet = salaryNet + dividendNet;
+      const totalTax = employerFee + salaryTax.total + corpTax + dividendTax;
+      return {
+        salary, employerFee, salaryTax, salaryNet,
+        profit, corpTax, afterCorpTax, limit, lowTaxDividend, excessDividend,
+        lowTaxDividendTax, excessDividendTax, dividendTax, dividendNet,
+        totalNet, totalTax,
+      };
+    }
+
+    // Salary at which state income tax starts (brytpunkt) for a person under 66.
+    function brytpunkt(y) {
+      return y.skiktgrans + roundUp100(0.293 * y.pbb);
+    }
+  </script>
+
   <script>
     const format = (val) => Math.round(val).toLocaleString('sv-SE');
+    const pct = (rate) => `${(rate * 100).toFixed(2)}%`;
 
     function calculate() {
-      const revenue = parseFloat(document.getElementById('revenueInput').value) || 0;
-      const monthlyPerks = parseFloat(document.getElementById('perksInput').value) || 0;
-      const annualPerks = monthlyPerks * 12;
-      const employerTaxRate = 0.3142;
-      const corpTaxRate = 0.206;
-      const divTaxRate = 0.20;
-      const costs = 35000;
+      const revenue = Math.max(0, parseFloat(document.getElementById('revenueInput').value) || 0);
+      const monthlyPerks = Math.max(0, parseFloat(document.getElementById('perksInput').value) || 0);
+      const costs = Math.max(0, parseFloat(document.getElementById('costsInput').value) || 0);
+      const municipalRate = Math.max(0, parseFloat(document.getElementById('municipalInput').value) || 0) / 100;
+      const y = TAX_YEARS[document.getElementById('yearInput').value] || TAX_YEARS[2026];
+      // Costs and perks can only use what the billing covers.
+      const usedCosts = Math.min(costs, revenue);
+      const annualPerks = Math.min(monthlyPerks * 12, revenue - usedCosts);
 
-      const stateThreshold = 660000;
-      const sgiMaxSalary = 592000;
+      const stateLimitSalary = brytpunkt(y);
+      const sgiMaxSalary = 10 * y.pbb;
+      const abBudget = revenue - usedCosts - annualPerks;
 
-      function getPersonalTax(gross) {
-        const munTaxRate = 0.31;
-        const basicDeduction = 25000;
-        let taxable = Math.max(0, gross - basicDeduction);
-        let tax = taxable * munTaxRate;
-        if (gross > stateThreshold) {
-          tax += (gross - stateThreshold) * 0.20;
-        }
-        tax -= Math.min(tax * 0.1, 40000);
-        return Math.max(0, tax);
-      }
-
-      const cols = {};
-
-      // 1. Employee
-      cols.c1_annualGross = revenue / (1 + employerTaxRate);
-      cols.c1_employerTax = revenue - cols.c1_annualGross;
-      cols.c1_personalTax = getPersonalTax(cols.c1_annualGross);
-      cols.c1_totalNet = cols.c1_annualGross - cols.c1_personalTax;
-      cols.c1_totalTax = cols.c1_employerTax + cols.c1_personalTax;
-
-      // 2. AB Max
-      const revAfterAllCosts = Math.max(0, revenue - costs - annualPerks);
-      cols.c2_annualGross = revAfterAllCosts / (1 + employerTaxRate);
-      cols.c2_employerTax = revAfterAllCosts - cols.c2_annualGross;
-      cols.c2_personalTax = getPersonalTax(cols.c2_annualGross);
-      cols.c2_totalNet = cols.c2_annualGross - cols.c2_personalTax;
-      cols.c2_profit = 0;
-      cols.c2_corpTax = 0;
-      cols.c2_dividend = 0;
-      cols.c2_totalTax = cols.c2_employerTax + cols.c2_personalTax;
-
-      // 3. AB State Limit
-      cols.c3_annualGross = Math.min(stateThreshold, revAfterAllCosts / (1 + employerTaxRate));
-      cols.c3_employerTax = cols.c3_annualGross * employerTaxRate;
-      cols.c3_personalTax = getPersonalTax(cols.c3_annualGross);
-      cols.c3_profit = Math.max(0, revAfterAllCosts - cols.c3_annualGross - cols.c3_employerTax);
-      cols.c3_corpTax = cols.c3_profit * corpTaxRate;
-      cols.c3_dividend = (cols.c3_profit - cols.c3_corpTax) * (1 - divTaxRate);
-      cols.c3_totalNet = (cols.c3_annualGross - cols.c3_personalTax) + cols.c3_dividend;
-      cols.c3_totalTax = cols.c3_employerTax + cols.c3_personalTax + cols.c3_corpTax + ((cols.c3_profit - cols.c3_corpTax) * divTaxRate);
-
-      // 4. AB SGI Max
-      cols.c4_annualGross = Math.min(sgiMaxSalary, revAfterAllCosts / (1 + employerTaxRate));
-      cols.c4_employerTax = cols.c4_annualGross * employerTaxRate;
-      cols.c4_personalTax = getPersonalTax(cols.c4_annualGross);
-      cols.c4_profit = Math.max(0, revAfterAllCosts - cols.c4_annualGross - cols.c4_employerTax);
-      cols.c4_corpTax = cols.c4_profit * corpTaxRate;
-      cols.c4_dividend = (cols.c4_profit - cols.c4_corpTax) * (1 - divTaxRate);
-      cols.c4_totalNet = (cols.c4_annualGross - cols.c4_personalTax) + cols.c4_dividend;
-      cols.c4_totalTax = cols.c4_employerTax + cols.c4_personalTax + cols.c4_corpTax + ((cols.c4_profit - cols.c4_corpTax) * divTaxRate);
+      const cols = {
+        c1: scenario(revenue, revenue / (1 + y.employerFee), municipalRate, y),
+        c2: scenario(abBudget, abBudget / (1 + y.employerFee), municipalRate, y),
+        c3: scenario(abBudget, stateLimitSalary, municipalRate, y),
+        c4: scenario(abBudget, sgiMaxSalary, municipalRate, y),
+      };
 
       document.querySelectorAll('.data-val[data-type="revenue"]').forEach(el => el.innerText = format(revenue));
+      document.querySelectorAll('.year-label').forEach(el => el.innerText = y.label);
+      document.getElementById('employerFeeLabel').innerText = pct(y.employerFee);
+      document.getElementById('corpTaxLabel').innerText = pct(y.corpTax);
+      document.getElementById('stateLimitLabel').innerText = format(stateLimitSalary);
+      document.getElementById('sgiLimitLabel').innerText = format(sgiMaxSalary);
+      document.getElementById('grundbeloppLabel').innerText = format(4 * y.ibbPrev);
+      document.getElementById('salaryDeductionLabel').innerText = format(8 * y.ibbPrev);
 
       const updateCell = (id, val, ttHeader, ttCalc) => {
         const el = document.getElementById(id);
@@ -416,49 +586,47 @@
                     <span class="tooltip">${format(val)}
                         <span class="tooltiptext">
                             <strong>${ttHeader}</strong><br>
-                            Calculation: ${ttCalc}
+                            ${ttCalc}
                         </span>
                     </span>
                 `;
       };
 
-      updateCell('c2_annualPerks', -annualPerks, "Annual Perks", `${format(monthlyPerks)} × 12`);
-      updateCell('c3_annualPerks', -annualPerks, "Annual Perks", `${format(monthlyPerks)} × 12`);
-      updateCell('c4_annualPerks', -annualPerks, "Annual Perks", `${format(monthlyPerks)} × 12`);
+      const taxBreakdown = (t) =>
+        `Municipal ${format(t.municipal)}<br>State ${format(t.state)}<br>` +
+        `Burial fee ${format(t.burial)}<br>Public service ${format(t.publicService)}<br>` +
+        `Job tax credit −${format(t.jsa)}<br>Earned income credit −${format(t.forvarv)}<br>` +
+        `(Pension fee ${format(t.pensionFee)} is fully credited back)`;
 
-      updateCell('c1_employerTax', cols.c1_employerTax, "Employer Tax (1)", `${format(cols.c1_annualGross)} × 31.42%`);
-      updateCell('c1_monthlyGross', cols.c1_annualGross / 12, "Monthly Salary", `${format(cols.c1_annualGross)} / 12`);
-      updateCell('c1_personalTax', cols.c1_personalTax, "Personal Tax", "Mun Tax + State Tax above 660k");
-      updateCell('c1_totalTax', cols.c1_totalTax, "Total Taxes", "Employer + Personal Tax");
-      updateCell('c1_totalNet', cols.c1_totalNet, "Yearly Pocket Money", "Salary - Tax");
-      updateCell('c1_monthlyNet', cols.c1_totalNet / 12, "Monthly Pocket Money", "Yearly / 12");
+      ['c2', 'c3', 'c4'].forEach(c =>
+        updateCell(`${c}_annualPerks`, -annualPerks, "Annual Perks", `${format(monthlyPerks)} × 12 (limited by billing)`));
+      ['c2', 'c3', 'c4'].forEach(c =>
+        updateCell(`${c}_costs`, -usedCosts, "Company Running Costs", "Accounting, bank, insurance"));
 
-      updateCell('c2_employerTax', cols.c2_employerTax, "Employer Tax (2)", `${format(cols.c2_annualGross)} × 31.42%`);
-      updateCell('c2_monthlyGross', cols.c2_annualGross / 12, "Monthly Salary", `${format(cols.c2_annualGross)} / 12`);
-      updateCell('c2_profit', cols.c2_profit, "Company Profit", "Spent on salary");
-      updateCell('c2_corpTax', cols.c2_corpTax, "Company Tax", "20.6% on Profit");
-      updateCell('c2_dividend', cols.c2_dividend, "Dividend", "Net profit taken as dividend");
-      updateCell('c2_totalTax', cols.c2_totalTax, "Total Taxes", "Employer + Personal Tax");
-      updateCell('c2_totalNet', cols.c2_totalNet, "Yearly Pocket Money", "Salary Net");
-      updateCell('c2_monthlyNet', cols.c2_totalNet / 12, "Monthly Pocket Money", "Yearly / 12");
+      const salaryNotes = {
+        c1: 'Budget ÷ (1 + employer fee)',
+        c2: 'Everything left after costs and perks, paid as salary',
+        c3: `Salary capped at ${format(stateLimitSalary)}/yr: no state income tax on the salary`,
+        c4: `Salary capped at ${format(sgiMaxSalary)}/yr (10 price base amounts)`,
+      };
 
-      updateCell('c3_employerTax', cols.c3_employerTax, "Employer Tax (3)", `${format(cols.c3_annualGross)} × 31.42%`);
-      updateCell('c3_monthlyGross', cols.c3_annualGross / 12, "Monthly Salary", "Limit: ~55,000/mo");
-      updateCell('c3_profit', cols.c3_profit, "Company Profit", "Revenue - Costs - Perks - Salary - Socials");
-      updateCell('c3_corpTax', cols.c3_corpTax, "Company Tax", `${format(cols.c3_profit)} × 20.6%`);
-      updateCell('c3_dividend', cols.c3_dividend, "Dividend", `${format(cols.c3_profit - cols.c3_corpTax)} × 80%`);
-      updateCell('c3_totalTax', cols.c3_totalTax, "Total Taxes", "Sum of all tax steps");
-      updateCell('c3_totalNet', cols.c3_totalNet, "Yearly Pocket Money", "Salary Net + Dividend Net");
-      updateCell('c3_monthlyNet', cols.c3_totalNet / 12, "Monthly Pocket Money", "Yearly / 12");
-
-      updateCell('c4_employerTax', cols.c4_employerTax, "Employer Tax (4)", `${format(cols.c4_annualGross)} × 31.42%`);
-      updateCell('c4_monthlyGross', cols.c4_annualGross / 12, "Monthly Salary", "Limit: ~49,333/mo");
-      updateCell('c4_profit', cols.c4_profit, "Company Profit", "Revenue - Costs - Perks - Salary - Socials");
-      updateCell('c4_corpTax', cols.c4_corpTax, "Company Tax", `${format(cols.c4_profit)} × 20.6%`);
-      updateCell('c4_dividend', cols.c4_dividend, "Dividend", `${format(cols.c4_profit - cols.c4_corpTax)} × 80%`);
-      updateCell('c4_totalTax', cols.c4_totalTax, "Total Taxes", "Sum of all tax steps");
-      updateCell('c4_totalNet', cols.c4_totalNet, "Yearly Pocket Money", "Salary Net + Dividend Net");
-      updateCell('c4_monthlyNet', cols.c4_totalNet / 12, "Monthly Pocket Money", "Yearly / 12");
+      Object.entries(cols).forEach(([c, r]) => {
+        updateCell(`${c}_employerTax`, r.employerFee, "Employer Tax", `${format(r.salary)} × ${pct(y.employerFee)}`);
+        updateCell(`${c}_monthlyGross`, r.salary / 12, "Monthly Salary", `${format(r.salary)} / 12<br>${salaryNotes[c]}`);
+        updateCell(`${c}_personalTax`, r.salaryTax.total, "Personal Tax on Salary", taxBreakdown(r.salaryTax));
+        updateCell(`${c}_totalTax`, r.totalTax, "Total Taxes", "Employer fee + personal tax + company tax + dividend tax");
+        updateCell(`${c}_totalNet`, r.totalNet, "Yearly Pocket Money", "Salary after tax + dividend after tax");
+        updateCell(`${c}_monthlyNet`, r.totalNet / 12, "Monthly Pocket Money", "Yearly / 12");
+        if (c === 'c1') return;
+        updateCell(`${c}_profit`, r.profit, "Company Profit", "Budget − salary − employer fee");
+        updateCell(`${c}_corpTax`, r.corpTax, "Company Tax", `${format(r.profit)} × ${pct(y.corpTax)}`);
+        updateCell(`${c}_divLimit`, r.limit, "3:12 Limit (20% tax)",
+          `Base amount ${format(4 * y.ibbPrev)} + 50% × max(0, salary − ${format(8 * y.ibbPrev)})`);
+        updateCell(`${c}_divTax`, r.dividendTax, "Dividend Tax",
+          `20% on ${format(r.lowTaxDividend)}<br>` +
+          `Taxed like salary on ${format(r.excessDividend)} above the limit: ${format(r.excessDividendTax)}`);
+        updateCell(`${c}_dividend`, r.dividendNet, "Dividend (Net)", `${format(r.afterCorpTax)} − ${format(r.dividendTax)}`);
+      });
     }
 
     window.onload = calculate;
