@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Do You Need an AI Agent? A Step-by-Step Architecture Picker | Saeed Vayghani</title>
+    <meta name="description" content="A step-by-step interactive tool that asks plain questions about your problem and recommends the two best ways to build it: plain code, a workflow, a workflow with AI steps, a Q&A assistant, an AI agent or a team of agents.">
+    <meta name="keywords" content="AI agents, workflows, RAG, LLM architecture, agentic systems, multi-agent, decision tool, system design, Saeed Vayghani">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html">
+    <meta property="og:title" content="Do You Need an AI Agent? A Step-by-Step Architecture Picker | Saeed Vayghani">
+    <meta property="og:description" content="Answer a few plain questions, one at a time, and get the two approaches that fit your problem best: from plain code to a team of AI agents, with reasons and safeguards.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html">
+    <meta name="twitter:title" content="Do You Need an AI Agent? A Step-by-Step Architecture Picker | Saeed Vayghani">
+    <meta name="twitter:description" content="Answer a few plain questions, one at a time, and get the two approaches that fit your problem best: from plain code to a team of AI agents, with reasons and safeguards.">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../statics/styles.css">
+    <link rel="stylesheet" href="./picker.css">
+    <script src="../../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../../index.html">Home</a></li>
+                    <li><a href="../../projects/index.html" class="active">Projects</a></li>
+                    <li><a href="../../blog/index.html">Blog</a></li>
+                    <li><a href="../../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="../index.html" class="back-link">
+            &larr; Back to Projects
+        </a>
+
+        <section class="hero">
+            <h1 class="project-hero-title">AI Architecture Picker</h1>
+            <p class="project-hero-desc">Plain code, a workflow, a Q&amp;A assistant or an AI agent? Answer a few simple questions, one at a time, and find out which approach fits your problem.</p>
+        </section>
+
+        <aside class="wz-disclaimer" role="note">
+            <p class="wz-disclaimer-title">A guide, not a final answer</p>
+            <p>This tool will not be right in every situation. The questions, scores and rules come from my own experience of building software and AI systems, not from a formal standard. What it really offers is a way of thinking: a step-by-step flow that helps anyone, in any field, weigh their needs and limits and find the simplest approach that is likely to work. Treat the result as a starting point for your own judgement and for a conversation with your team.</p>
+        </aside>
+
+        <section>
+            <div id="wz-app" class="wz">
+                <p class="wz-loading">Loading the picker&hellip;</p>
+            </div>
+            <noscript>
+                <p>This tool needs JavaScript to run. Please turn it on and reload the page.</p>
+            </noscript>
+        </section>
+
+        <section class="project-content">
+            <h2>How it decides</h2>
+            <ul>
+                <li><strong>Points:</strong> each answer makes some approaches a better match and others a worse one.</li>
+                <li><strong>Hard limits:</strong> some answers remove an approach, such as "respond instantly" removing AI models.</li>
+                <li><strong>Simple first:</strong> when two approaches score close, the simpler one wins.</li>
+                <li><strong>Only what matters:</strong> your earlier answers decide which questions you see next.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js"></script>
+    <script src="./knowledge.yaml.js"></script>
+    <script src="./flow.yaml.js"></script>
+    <script src="./picker.js"></script>
+</body>
+
+</html>
