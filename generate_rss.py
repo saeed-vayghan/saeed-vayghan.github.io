@@ -22,9 +22,9 @@ article_pattern = re.compile(
 matches = post_pattern.findall(content)
 
 rss_header = """<?xml version="1.0" encoding="UTF-8" ?>
-<rss versioSaeed Vayghani:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:content="http://purl.org/rss/1.0/modules/content/">
 <channel>
-    <title>Saeed Vayghan's Blog</title>
+    <title>Saeed Vayghani's Blog</title>
     <link>https://saeed-vayghan.github.io/blog/</link>
     <description>Thoughts on software engineering, AI, and continuous learning.</description>
     <language>en-us</language>
@@ -95,7 +95,8 @@ if os.path.exists('projects/index.html'):
     with open('projects/index.html', 'r', encoding='utf-8') as f:
         proj_content = f.read()
     proj_pattern = re.compile(r'href="\./([^"]+\.html)"')
-    projects = [p for p in proj_pattern.findall(proj_content) if p != 'index.html']
+    # Each card links to its page twice (title + "View Project"), so de-duplicate while keeping order.
+    projects = list(dict.fromkeys(p for p in proj_pattern.findall(proj_content) if p != 'index.html'))
 
 sitemap_template = """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

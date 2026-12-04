@@ -16,7 +16,7 @@
   
   <!-- Projects -->
   <url>
-    <loc>https://saeed-vayghan.github.io/projects/file-search-rag-with-gemini.html</loc>
+    <loc>https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -27,16 +27,6 @@
   </url>
   <url>
     <loc>https://saeed-vayghan.github.io/projects/mitra.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://saeed-vayghan.github.io/projects/mitra.html</loc>
-    <changefreq>monthly</changefreq>
-    <priority>0.7</priority>
-  </url>
-  <url>
-    <loc>https://saeed-vayghan.github.io/projects/sweden-salary-calc.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
