@@ -16,6 +16,11 @@
   
   <!-- Projects -->
   <url>
+    <loc>https://saeed-vayghan.github.io/projects/agent-framework-picker/index.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -44,6 +49,16 @@
   </url>
   
   <!-- Blog Posts -->
+  <url>
+    <loc>https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
   <url>
     <loc>https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html</loc>
     <changefreq>monthly</changefreq>

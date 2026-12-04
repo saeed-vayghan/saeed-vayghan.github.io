@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Do You Need an Agent Framework? A Simple Way to Choose | Saeed Vayghani</title>
+    <meta name="description" content="How to choose an AI agent framework, or none at all: hard limits first, then fit, then the simplest option that works. With flowcharts, tables, prototype vs production trade-offs and an interactive picker.">
+    <meta name="keywords" content="AI agent framework, LangGraph, PydanticAI, OpenAI Agents SDK, Claude Agent SDK, Mastra, CrewAI, decision making, software architecture">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html">
+    <meta property="og:title" content="Do You Need an Agent Framework? A Simple Way to Choose | Saeed Vayghani">
+    <meta property="og:description" content="How to choose an AI agent framework, or none at all: hard limits first, then fit, then the simplest option that works. With flowcharts, tables, prototype vs production trade-offs and an interactive picker.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html">
+    <meta name="twitter:title" content="Do You Need an Agent Framework? A Simple Way to Choose | Saeed Vayghani">
+    <meta name="twitter:description" content="How to choose an AI agent framework, or none at all: hard limits first, then fit, then the simplest option that works. With flowcharts, tables, prototype vs production trade-offs and an interactive picker.">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">&larr; Back to Blog</a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <h1 class="post-title">Do You Need an Agent Framework? A Simple Way to Choose</h1>
+                <time class="post-date">December 4, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">AI Agents</span>
+                    <span class="pill-tag pill-media">Architecture</span>
+                    <span class="pill-tag pill-realestate">Decision Making</span>
+                </div>
+            </div>
+
+<p>There are more than a dozen popular frameworks for building AI agents. Each one has fans, and each one changes quickly. In 2026 alone, AutoGen was archived, Semantic Kernel was folded into Microsoft Agent Framework, and Flowise was archived. So the real skill is not knowing the "best" framework. It is having a <strong>repeatable way to choose</strong>, and knowing what each choice will cost you later.</p>
+<p>This post explains that way of thinking. It is also the logic behind my interactive tool, the <a href="../projects/agent-framework-picker/index.html">Agent Framework Picker</a>, which asks you about 20 short questions and recommends two options.</p>
+<blockquote>The best framework is often the one you do not add yet. Start with the simplest thing that works, and add a framework when a real need appears.</blockquote>
+
+<div class="toc-container card" id="toc">
+<h3>Table of Contents</h3>
+<ol>
+<li><a href="#need">1. First Question: Do You Need One?</a></li>
+<li><a href="#algo">2. Choosing Like an Algorithm</a></li>
+<li><a href="#limits">3. Hard Limits vs Preferences</a></li>
+<li><a href="#stack">4. Think in Layers</a></li>
+<li><a href="#prod">5. Prototype vs Production</a></li>
+<li><a href="#cost">6. Every Choice Has a Later Cost</a></li>
+<li><a href="#example">7. A Worked Example</a></li>
+<li><a href="#principles">8. Principles That Narrow the Choice</a></li>
+<li><a href="#takeaways">9. Takeaways</a></li>
+</ol>
+</div>
+
+<h2 id="need">1. First Question: Do You Need One?</h2>
+<p>An agent is a loop: the model reads the situation, picks a tool, sees the result, and repeats until the job is done. You can write that loop yourself in about a hundred lines on top of the model's API. A framework is worth it only when it saves you from building something hard, such as saving progress, pausing for a person, or coordinating several agents.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 338" role="img" aria-labelledby="fw-need-t"><title id="fw-need-t">Do you need a framework? Three questions decide it</title><defs><marker id="fw-need-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="8.0" y="14.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="39.0" text-anchor="middle" class="t-strong">Will several agents</text><text x="158.0" y="57.0" text-anchor="middle">work together?</text><rect x="362.0" y="14.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="39.0" text-anchor="middle" class="t-strong">Use a framework</text><text x="497.0" y="57.0" text-anchor="middle">for hand-offs and roles</text><line x1="310.0" y1="43.0" x2="360.0" y2="43.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="36.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="73.0" x2="158.0" y2="96.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="89.0" text-anchor="start">no</text><rect x="8.0" y="98.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="123.0" text-anchor="middle" class="t-strong">Does one task run for</text><text x="158.0" y="141.0" text-anchor="middle">hours or days?</text><rect x="362.0" y="98.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="123.0" text-anchor="middle" class="t-strong">Use a framework that</text><text x="497.0" y="141.0" text-anchor="middle">saves progress</text><line x1="310.0" y1="127.0" x2="360.0" y2="127.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="120.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="157.0" x2="158.0" y2="180.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="173.0" text-anchor="start">no</text><rect x="8.0" y="182.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="207.0" text-anchor="middle" class="t-strong">Must a person approve</text><text x="158.0" y="225.0" text-anchor="middle">in the middle of a run?</text><rect x="362.0" y="182.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="207.0" text-anchor="middle" class="t-strong">Use a framework that</text><text x="497.0" y="225.0" text-anchor="middle">can pause and resume</text><line x1="310.0" y1="211.0" x2="360.0" y2="211.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="204.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="241.0" x2="158.0" y2="264.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="257.0" text-anchor="start">no</text><rect x="8.0" y="266.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="291.0" text-anchor="middle" class="t-strong">No framework yet:</text><text x="158.0" y="309.0" text-anchor="middle">call the model API</text></svg></div>
+<p>If all three answers are "no", start without a framework. You keep full control, you have fewer dependencies, and you will understand your own agent better. One exception: if the agent needs to use a computer (shell, files, a browser) and you already use Claude, the vendor's own SDK gives you tested tools for free.</p>
+
+<h2 id="algo">2. Choosing Like an Algorithm</h2>
+<p>When people choose a tool, they often start with what is popular, then look for reasons. A better way is to treat the choice like a small algorithm. You run the same steps every time, so you can explain the answer and repeat it with new facts.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 132" role="img" aria-labelledby="fw-algo-t"><title id="fw-algo-t">The choosing algorithm: filter, score, prefer simple, add layers, test</title><defs><marker id="fw-algo-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="24.0" width="106.4" height="84.0" rx="6" class="box-red"/><text x="59.2" y="53.0" text-anchor="middle" class="t-strong">1 Filter</text><text x="59.2" y="71.0" text-anchor="middle">remove what</text><text x="59.2" y="89.0" text-anchor="middle">cannot work</text><line x1="114.4" y1="66.0" x2="134.4" y2="66.0" class="arrow" marker-end="url(#fw-algo-a)"/><rect x="136.4" y="24.0" width="106.4" height="84.0" rx="6" class="box"/><text x="189.6" y="53.0" text-anchor="middle" class="t-strong">2 Score</text><text x="189.6" y="71.0" text-anchor="middle">add up the</text><text x="189.6" y="89.0" text-anchor="middle">fit points</text><line x1="244.8" y1="66.0" x2="264.8" y2="66.0" class="arrow" marker-end="url(#fw-algo-a)"/><rect x="266.8" y="24.0" width="106.4" height="84.0" rx="6" class="box-accent"/><text x="320.0" y="53.0" text-anchor="middle" class="t-strong">3 Simplify</text><text x="320.0" y="71.0" text-anchor="middle">close call?</text><text x="320.0" y="89.0" text-anchor="middle">take simpler</text><line x1="375.2" y1="66.0" x2="395.2" y2="66.0" class="arrow" marker-end="url(#fw-algo-a)"/><rect x="397.2" y="24.0" width="106.4" height="84.0" rx="6" class="box"/><text x="450.4" y="53.0" text-anchor="middle" class="t-strong">4 Add</text><text x="450.4" y="71.0" text-anchor="middle">layers and</text><text x="450.4" y="89.0" text-anchor="middle">warnings</text><line x1="505.6" y1="66.0" x2="525.6" y2="66.0" class="arrow" marker-end="url(#fw-algo-a)"/><rect x="527.6" y="24.0" width="106.4" height="84.0" rx="6" class="box"/><text x="580.8" y="53.0" text-anchor="middle" class="t-strong">5 Test</text><text x="580.8" y="71.0" text-anchor="middle">one task in</text><text x="580.8" y="89.0" text-anchor="middle">your top 2</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Step</th><th>What it does</th><th>Example</th></tr></thead>
+<tbody>
+<tr><td><strong>1 Filter</strong></td><td>Remove options that cannot work. This is yes or no, not a score.</td><td>Your team writes TypeScript, so Python-only tools are out.</td></tr>
+<tr><td><strong>2 Score</strong></td><td>For each answer, add points to options that fit and take points from those that fit badly.</td><td>"People approve steps" adds points to tools that can pause a run.</td></tr>
+<tr><td><strong>3 Simplify</strong></td><td>If the top two are close, and the simpler one handles your key needs, pick the simpler one.</td><td>No framework scores almost as well as a big one, so start with no framework.</td></tr>
+<tr><td><strong>4 Add</strong></td><td>Add the extra pieces and warnings your answers call for.</td><td>Long runs: add a durable engine. Messy PDFs: add a document tool.</td></tr>
+<tr><td><strong>5 Test</strong></td><td>Build the same small task with your top two and compare.</td><td>Compare cost, speed and how each one fails.</td></tr>
+</tbody>
+</table>
+</div>
+<p>The order matters. Filtering first stops a high score from hiding a deal-breaker. Preferring simple last stops a large tool from winning only because it "does more".</p>
+
+<h2 id="limits">3. Hard Limits vs Preferences</h2>
+<p>Some answers end the discussion. Others only shift the balance. Mixing these two up is the most common mistake in technical choices.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Kind</th><th>How it works</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td><strong>Hard limit</strong></td><td>Removes an option completely, whatever its score.</td><td>Your language is not supported. The system must run with no internet, but the SDK needs a cloud model. Runs last days, but the tool cannot resume.</td></tr>
+<tr><td><strong>Preference</strong></td><td>Adds or removes a few points.</td><td>You like strict types. Your budget is tight. The team is new to agents.</td></tr>
+</tbody>
+</table>
+</div>
+<p>A good rule: only make something a hard limit when the fact is <strong>well confirmed</strong>. If you are not sure a tool lacks a feature, take points away instead. A wrong hard limit hides a good option, and you never find out.</p>
+
+<h2 id="stack">4. Think in Layers</h2>
+<p>A framework is not your whole system. A working agent usually has several layers, stacked like this from the model up, and some of them are separate tools. Choosing a core framework does not mean it must do everything.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 250" role="img" aria-labelledby="fw-stack-t"><title id="fw-stack-t">An agent stack is layers, not one tool</title><defs><marker id="fw-stack-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="10.0" width="628.0" height="40.0" rx="6" class="box-faint"/><text x="320.0" y="35.0" text-anchor="middle" class="t-strong">Protocols: MCP for tools, A2A between agents</text><rect x="6.0" y="58.0" width="628.0" height="40.0" rx="6" class="box-faint"/><text x="320.0" y="83.0" text-anchor="middle" class="t-strong">Quality layer: tests, traces, prompt tuning</text><rect x="6.0" y="106.0" width="628.0" height="40.0" rx="6" class="box-faint"/><text x="320.0" y="131.0" text-anchor="middle" class="t-strong">Durable engine: survives crashes (long runs only)</text><rect x="6.0" y="154.0" width="628.0" height="40.0" rx="6" class="box-accent"/><text x="320.0" y="179.0" text-anchor="middle" class="t-strong">Core framework: the loop, the tools, the state</text><rect x="6.0" y="202.0" width="628.0" height="40.0" rx="6" class="box"/><text x="320.0" y="227.0" text-anchor="middle" class="t-strong">Model API: Claude, GPT, Gemini or a local model</text></svg></div>
+<div class="table-container">
+<table>
+<thead><tr><th>Layer</th><th>When you need it</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><td><strong>Durable engine</strong></td><td>A task runs for hours or days and must survive a crash without repeating actions.</td><td>Temporal, DBOS, Restate, Inngest</td></tr>
+<tr><td><strong>Quality layer</strong></td><td>You have graded examples and want quality to rise by measurement, not guessing.</td><td>DSPy, tracing and evaluation tools</td></tr>
+<tr><td><strong>Document layer</strong></td><td>Messy PDFs, scans and forms feed the agent.</td><td>Parsing and extraction tools</td></tr>
+<tr><td><strong>Protocols</strong></td><td>Tools or agents from other teams must plug in.</td><td>MCP for tools, A2A between agents, AG-UI for live app screens</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="prod">5. Prototype vs Production</h2>
+<p>The same tool can be a great choice for a demo and a risky one for production. Decide which one you are building before you choose, because they reward different things.</p>
+<div class="table-container">
+<table>
+<thead><tr><th>Question</th><th>Prototype</th><th>Production</th></tr></thead>
+<tbody>
+<tr><td>What matters most?</td><td>Speed of learning</td><td>Reliability and cost over years</td></tr>
+<tr><td>Fast-changing API?</td><td>Fine, you will rewrite anyway</td><td>A risk: every upgrade is work</td></tr>
+<tr><td>Seeing every step (traces)?</td><td>Nice to have</td><td>Required, or you cannot debug</td></tr>
+<tr><td>Saving progress?</td><td>Rarely needed</td><td>Needed for long or costly runs</td></tr>
+<tr><td>Cost limits?</td><td>Watch the bill</td><td>Hard limits per task and per day</td></tr>
+<tr><td>Human approval?</td><td>Optional</td><td>Required for actions you cannot undo</td></tr>
+</tbody>
+</table>
+</div>
+<p>A good habit: if you build a prototype, write down now what would have to change for production. That list is often the real reason to pick one framework over another.</p>
+
+<h2 id="cost">6. Every Choice Has a Later Cost</h2>
+<p>Thinking about alternatives is not only "which is better today". It is also "what will this choice cost us in a year?"</p>
+<div class="table-container">
+<table>
+<thead><tr><th>If you choose...</th><th>You gain</th><th>You pay later</th></tr></thead>
+<tbody>
+<tr><td>No framework</td><td>Control, few dependencies</td><td>You build saving, retries and approvals yourself if they are needed</td></tr>
+<tr><td>A vendor's SDK</td><td>The best tools for that model</td><td>Harder to switch model vendors</td></tr>
+<tr><td>A young, fast-moving framework</td><td>New features first</td><td>Breaking changes and upgrade work</td></tr>
+<tr><td>A large, broad framework</td><td>Covers almost any case</td><td>More to learn, more to debug</td></tr>
+<tr><td>Many agents instead of one</td><td>Clear roles, parallel work</td><td>Higher cost, harder to trace failures</td></tr>
+<tr><td>A low-code builder</td><td>Non-developers can ship</td><td>Complex logic is hard to test on a canvas</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="example">7. A Worked Example</h2>
+<p>A team writes TypeScript, uses Claude on AWS, and wants a production agent that reads documents, runs for a few minutes, and waits for a person to approve some steps. The team is new to agents and the budget is tight.</p>
+<ol>
+<li><strong>Filter:</strong> Python-only tools are removed. LangGraph stays, because it has an official TypeScript version, LangGraph.js.</li>
+<li><strong>Need check:</strong> people approve steps, so "no framework" is not enough.</li>
+<li><strong>Score:</strong> LangGraph.js leads on approvals and a stable API. Strands Agents for TypeScript is one point behind, helped by AWS.</li>
+<li><strong>Add:</strong> a document tool. For prompt tuning, DSPy is Python only, so it runs as a separate script.</li>
+<li><strong>Test:</strong> the two are close, so the advice is to build the same small task in both and compare.</li>
+</ol>
+<p>Notice that the answer is not one name. It is a <strong>short list with reasons</strong>, a stack and a test plan. That is what a good decision looks like.</p>
+
+<h2 id="principles">8. Principles That Narrow the Choice</h2>
+<p>The picker uses 15 principles for good agent systems, such as "test before you trust", "see every step" and "clear limits". Three of them narrow the choice more than the others:</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 146" role="img" aria-labelledby="fw-three-t"><title id="fw-three-t">The three principles that narrow the choice the most</title><defs><marker id="fw-three-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="10.0" width="309.0" height="58.0" rx="6" class="box-accent"/><text x="160.5" y="35.0" text-anchor="middle" class="t-strong">Start simple</text><text x="160.5" y="53.0" text-anchor="middle">Do you need a framework at all?</text><rect x="325.0" y="10.0" width="309.0" height="58.0" rx="6" class="box-accent"/><text x="479.5" y="35.0" text-anchor="middle" class="t-strong">Recovers from failure</text><text x="479.5" y="53.0" text-anchor="middle">Can a run continue after a crash?</text><rect x="6.0" y="78.0" width="309.0" height="58.0" rx="6" class="box-accent"/><text x="160.5" y="103.0" text-anchor="middle" class="t-strong">Easy to leave</text><text x="160.5" y="121.0" text-anchor="middle">What if the project is archived?</text><rect x="325.0" y="78.0" width="309.0" height="58.0" rx="6" class="box-faint"/><text x="479.5" y="103.0" text-anchor="middle" class="t-strong">Plus 12 more:</text><text x="479.5" y="121.0" text-anchor="middle">tests, traces, limits, cost...</text></svg></div>
+<p>"Easy to leave" deserves extra care. Keep your prompts, tools and business logic in your own code, behind small interfaces. Then the framework is a replaceable part, not the centre of your system.</p>
+
+<h2 id="takeaways">9. Takeaways</h2>
+<ul>
+<li>Ask first whether you need a framework at all. Often you do not, yet.</li>
+<li>Choose like an algorithm: <strong>filter, score, prefer simple, add layers, test</strong>.</li>
+<li>Keep hard limits for well-confirmed facts. Everything else is a preference.</li>
+<li>Decide if you are building a prototype or production before you choose.</li>
+<li>For every option, write down what it will cost you later.</li>
+<li>End with a test: the same small task in your top two.</li>
+</ul>
+<p><strong>Try it yourself:</strong> the <a href="../projects/agent-framework-picker/index.html">Agent Framework Picker</a> walks you through these steps one question at a time and shows your top two, the reasons, and what to add beside them. If you are not sure you need an agent at all, read <a href="./choosing-an-ai-architecture.html">How to Choose an AI Architecture</a> first.</p>
+
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
