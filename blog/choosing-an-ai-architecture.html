@@ -121,7 +121,7 @@
 <tr><td>How does the work unfold?</td><td>Steps are only known as it goes</td><td>An agent</td></tr>
 <tr><td>Is it the same task on many items?</td><td>Yes</td><td>A workflow that runs one AI step per item in parallel, not a team of agents</td></tr>
 <tr><td>What happens when it is wrong?</td><td>Hard to undo</td><td>Less freedom, plus human approval</td></tr>
-<tr><td>How fast must it answer?</td><td>Instantly</td><td>Plain code. One AI call is too slow.</td></tr>
+<tr><td>How fast must it answer?</td><td>Under a tenth of a second</td><td>Plain code, or a small trained model. A call to an AI language model is too slow.</td></tr>
 <tr><td>How well must you explain each decision?</td><td>Certified, repeatable</td><td>Fixed rules decide; AI may only help</td></tr>
 <tr><td>Who will build it?</td><td>A team new to AI</td><td>Start lower on the ladder</td></tr>
 </tbody>
@@ -148,7 +148,7 @@
 </tbody>
 </table>
 </div>
-<p>Step 4 has a guard of its own. The simpler option can win only if it does not score worse on the questions that matter most, such as "does it need to read language?" or "how much must it know?". Without that guard, "prefer simple" could pick an option that cannot do the job.</p>
+<p>Step 4 has a check of its own. The simpler option can win only if it does not score worse on the questions that matter most, such as "does it need to read language?" or "how does the work unfold?". Without that check, "prefer simple" could pick an option that cannot do the job.</p>
 
 <h2 id="prod">5. Demo vs Production: The Real Costs</h2>
 <p>An agent demo can look impressive in an afternoon. Production is different: thousands of runs, real money, and real mistakes. Compare the options by what they cost to run and to trust.</p>
@@ -157,7 +157,7 @@
 <thead><tr><th></th><th>Plain code / workflow</th><th>Workflow with AI steps</th><th>Agent / agent team</th></tr></thead>
 <tbody>
 <tr><td>Cost per item</td><td>Almost zero</td><td>One or a few AI calls</td><td>Many AI calls; it varies</td></tr>
-<tr><td>Speed</td><td>Milliseconds</td><td>Seconds</td><td>Seconds to minutes</td></tr>
+<tr><td>Speed</td><td>Milliseconds (plus any wait for a person)</td><td>Seconds</td><td>Seconds to minutes</td></tr>
 <tr><td>Same input, same output?</td><td>Yes</td><td>Mostly, inside fixed steps</td><td>No</td></tr>
 <tr><td>How you test it</td><td>Normal unit tests</td><td>Tests plus graded examples for the AI step</td><td>Graded examples, traces of every step, limits</td></tr>
 <tr><td>When it fails</td><td>A clear error</td><td>A wrong value in one step</td><td>A wrong action, a loop, or a large bill</td></tr>
@@ -169,7 +169,7 @@
 <h2 id="guard">6. Guardrails Are Part of the Answer</h2>
 <p>A recommendation without safeguards is only half an answer. These are the ones that come up most:</p>
 <ul>
-<li><strong>Hidden instructions:</strong> emails, web pages and documents can contain text that tries to give the AI orders. Treat that text as data, never as commands.</li>
+<li><strong>Hidden instructions:</strong> emails, web pages and documents can contain text that tries to give the AI orders. Treat that text as data, never as commands. A model cannot always tell the difference, so keep tools that change things or send data out behind a separate check, and never give one agent private data, untrusted input and a way to send data out at the same time.</li>
 <li><strong>Actions you cannot undo:</strong> a person, or a strict automatic check, must approve anything that moves money, deletes data or contacts customers.</li>
 <li><strong>Explaining decisions:</strong> save the prompt, the sources, the tool calls and the model version with every decision.</li>
 <li><strong>Cost at scale:</strong> let plain code handle the bulk and send only the hard cases to AI. Cap the steps an agent may take.</li>

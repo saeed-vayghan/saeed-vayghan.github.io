@@ -488,12 +488,13 @@ options:
 
   - id: llamaindex
     name: "LlamaIndex Workflows / LlamaAgents"
+    language_names: { typescript: "LlamaIndex.TS" }
     short: "LlamaIndex"
     kind: framework
     rank: 11
     simpler: null
     maintainer: "LlamaIndex Inc."
-    languages: [python]
+    languages: [python, typescript]   # TypeScript version is smaller (see the -2 under language)
     license: "MIT"
     status: "Agent work moved to the separate workflows and llama-agents packages."
     api_maturity: fast_moving

@@ -24,20 +24,20 @@
             </div>
 
 <p>Many AI projects start with the answer: "Let's build an agent." But an agent is only one option, and often not the best one. A fixed workflow with one AI step is usually cheaper, faster and much easier to test. Sometimes plain code is enough.</p>
-<p>This post explains a simple way to think about the choice: look at the shape of the problem, compare real alternatives, and think about what each choice will cost you in production. It is also the logic behind my interactive tool, the <a href="../projects/ai-architecture-picker/index.html">AI Architecture Picker</a>.</p>
+<p>This post explains a simple way to think about the choice: look at the shape of the problem, compare real alternatives, and think about what each choice will cost you in production. It is also the logic behind my interactive tool, the <a href="https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html">AI Architecture Picker</a>.</p>
 <blockquote>Use the least freedom that solves the problem. Every step of autonomy you add must pay for itself.</blockquote>
 
 <div class="toc-container card" id="toc">
 <h3>Table of Contents</h3>
 <ol>
-<li><a href="#ladder">1. The Autonomy Ladder</a></li>
-<li><a href="#shape">2. Read the Shape of the Problem</a></li>
-<li><a href="#flow">3. A Quick Flowchart</a></li>
-<li><a href="#algo">4. Choosing Like an Algorithm</a></li>
-<li><a href="#prod">5. Demo vs Production: The Real Costs</a></li>
-<li><a href="#guard">6. Guardrails Are Part of the Answer</a></li>
-<li><a href="#examples">7. Examples</a></li>
-<li><a href="#takeaways">8. Takeaways</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#ladder">1. The Autonomy Ladder</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#shape">2. Read the Shape of the Problem</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#flow">3. A Quick Flowchart</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#algo">4. Choosing Like an Algorithm</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#prod">5. Demo vs Production: The Real Costs</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#guard">6. Guardrails Are Part of the Answer</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#examples">7. Examples</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html#takeaways">8. Takeaways</a></li>
 </ol>
 </div>
 
@@ -70,7 +70,7 @@
 <tr><td>How does the work unfold?</td><td>Steps are only known as it goes</td><td>An agent</td></tr>
 <tr><td>Is it the same task on many items?</td><td>Yes</td><td>A workflow that runs one AI step per item in parallel, not a team of agents</td></tr>
 <tr><td>What happens when it is wrong?</td><td>Hard to undo</td><td>Less freedom, plus human approval</td></tr>
-<tr><td>How fast must it answer?</td><td>Instantly</td><td>Plain code. One AI call is too slow.</td></tr>
+<tr><td>How fast must it answer?</td><td>Under a tenth of a second</td><td>Plain code, or a small trained model. A call to an AI language model is too slow.</td></tr>
 <tr><td>How well must you explain each decision?</td><td>Certified, repeatable</td><td>Fixed rules decide; AI may only help</td></tr>
 <tr><td>Who will build it?</td><td>A team new to AI</td><td>Start lower on the ladder</td></tr>
 </tbody>
@@ -78,9 +78,9 @@
 </div>
 
 <h2 id="flow">3. A Quick Flowchart</h2>
-<p>For a first answer, walk down this chart and stop at the first arrow that points right. If you reach the bottom, the steps cannot be drawn in advance, so one agent with clear limits is the answer.</p>
-<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 422" role="img" aria-labelledby="ar-flow-t"><title id="ar-flow-t">A quick flowchart for the first answer</title><defs><marker id="ar-flow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="8.0" y="14.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="39.0" text-anchor="middle" class="t-strong">Does it read or write</text><text x="163.0" y="57.0" text-anchor="middle">free human language?</text><rect x="382.0" y="14.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="39.0" text-anchor="middle" class="t-strong">Plain code or</text><text x="507.0" y="57.0" text-anchor="middle">a workflow</text><line x1="320.0" y1="43.0" x2="380.0" y2="43.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="36.0" text-anchor="middle" class="t-accent">no</text><line x1="163.0" y1="73.0" x2="163.0" y2="96.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="89.0" text-anchor="start">no</text><rect x="8.0" y="98.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="123.0" text-anchor="middle" class="t-strong">Can a flowchart cover</text><text x="163.0" y="141.0" text-anchor="middle">almost every case?</text><rect x="382.0" y="98.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="123.0" text-anchor="middle" class="t-strong">Workflow with</text><text x="507.0" y="141.0" text-anchor="middle">AI steps</text><line x1="320.0" y1="127.0" x2="380.0" y2="127.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="120.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="157.0" x2="163.0" y2="180.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="173.0" text-anchor="start">no</text><rect x="8.0" y="182.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="207.0" text-anchor="middle" class="t-strong">Is the main job answering</text><text x="163.0" y="225.0" text-anchor="middle">questions from your data?</text><rect x="382.0" y="182.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="207.0" text-anchor="middle" class="t-strong">Q&amp;A assistant</text><text x="507.0" y="225.0" text-anchor="middle">over your data</text><line x1="320.0" y1="211.0" x2="380.0" y2="211.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="204.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="241.0" x2="163.0" y2="264.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="257.0" text-anchor="start">no</text><rect x="8.0" y="266.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="291.0" text-anchor="middle" class="t-strong">Different specialist parts</text><text x="163.0" y="309.0" text-anchor="middle">needed at the same time?</text><rect x="382.0" y="266.0" width="250.0" height="58.0" rx="6" class="box-red"/><text x="507.0" y="291.0" text-anchor="middle" class="t-strong">Team of agents</text><text x="507.0" y="309.0" text-anchor="middle">(tracing in place first)</text><line x1="320.0" y1="295.0" x2="380.0" y2="295.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="288.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="325.0" x2="163.0" y2="348.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="341.0" text-anchor="start">no</text><rect x="8.0" y="350.0" width="310.0" height="58.0" rx="6" class="box-accent"/><text x="163.0" y="375.0" text-anchor="middle" class="t-strong">One AI agent that picks</text><text x="163.0" y="393.0" text-anchor="middle">its steps, with limits</text></svg></div>
-<p>The chart is a starting point, not the final answer. Risk, speed, cost and the team's skill can still move the choice. That is what the full method below adds.</p>
+<p>For a first answer, walk down this chart and stop at the first "yes". The order matters: first ask what the job is, then how the work unfolds. If every answer is "no", the steps cannot be planned in advance, so one agent with clear limits is the answer.</p>
+<div class="viz-wrap"><svg class="viz" viewBox="0 0 640 422" role="img" aria-labelledby="ar-flow-t"><title id="ar-flow-t">A quick flowchart for the first answer</title><defs><marker id="ar-flow-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="8.0" y="14.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="39.0" text-anchor="middle" class="t-strong">Only numbers, codes or fixed</text><text x="163.0" y="57.0" text-anchor="middle">forms, no free text?</text><rect x="382.0" y="14.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="39.0" text-anchor="middle" class="t-strong">Plain code or</text><text x="507.0" y="57.0" text-anchor="middle">a workflow</text><line x1="320.0" y1="43.0" x2="380.0" y2="43.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="36.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="73.0" x2="163.0" y2="96.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="89.0" text-anchor="start">no</text><rect x="8.0" y="98.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="123.0" text-anchor="middle" class="t-strong">Is the main job answering</text><text x="163.0" y="141.0" text-anchor="middle">questions from your data?</text><rect x="382.0" y="98.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="123.0" text-anchor="middle" class="t-strong">Q&amp;A assistant</text><text x="507.0" y="141.0" text-anchor="middle">over your data</text><line x1="320.0" y1="127.0" x2="380.0" y2="127.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="120.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="157.0" x2="163.0" y2="180.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="173.0" text-anchor="start">no</text><rect x="8.0" y="182.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="207.0" text-anchor="middle" class="t-strong">Can you draw the steps</text><text x="163.0" y="225.0" text-anchor="middle">before it starts?</text><rect x="382.0" y="182.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="207.0" text-anchor="middle" class="t-strong">Workflow with</text><text x="507.0" y="225.0" text-anchor="middle">AI steps</text><line x1="320.0" y1="211.0" x2="380.0" y2="211.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="204.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="241.0" x2="163.0" y2="264.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="257.0" text-anchor="start">no</text><rect x="8.0" y="266.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="291.0" text-anchor="middle" class="t-strong">Too much for one agent:</text><text x="163.0" y="309.0" text-anchor="middle">different specialists?</text><rect x="382.0" y="266.0" width="250.0" height="58.0" rx="6" class="box-red"/><text x="507.0" y="291.0" text-anchor="middle" class="t-strong">Team of agents</text><text x="507.0" y="309.0" text-anchor="middle">(tracing in place first)</text><line x1="320.0" y1="295.0" x2="380.0" y2="295.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="350.0" y="288.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="325.0" x2="163.0" y2="348.0" class="arrow" marker-end="url(#ar-flow-a)"/><text x="173.0" y="341.0" text-anchor="start">no</text><rect x="8.0" y="350.0" width="310.0" height="58.0" rx="6" class="box-accent"/><text x="163.0" y="375.0" text-anchor="middle" class="t-strong">One AI agent that picks</text><text x="163.0" y="393.0" text-anchor="middle">its steps, with limits</text></svg></div>
+<p>Two notes. "Draw the steps" includes steps that run side by side: the same task on many items is still a workflow. And a team of agents is the last stop, not the first: try one agent until it clearly cannot cope. The chart is a starting point, not the final answer. Risk, speed, cost and the team's skill can still move the choice. That is what the full method below adds.</p>
 
 <h2 id="algo">4. Choosing Like an Algorithm</h2>
 <p>Good technical choices are repeatable. If you run the same steps every time, you can explain the result, compare alternatives fairly, and change the answer when the facts change.</p>
@@ -97,7 +97,7 @@
 </tbody>
 </table>
 </div>
-<p>Step 4 has a guard of its own. The simpler option can win only if it does not score worse on the questions that matter most, such as "does it need to read language?" or "how much must it know?". Without that guard, "prefer simple" could pick an option that cannot do the job.</p>
+<p>Step 4 has a check of its own. The simpler option can win only if it does not score worse on the questions that matter most, such as "does it need to read language?" or "how does the work unfold?". Without that check, "prefer simple" could pick an option that cannot do the job.</p>
 
 <h2 id="prod">5. Demo vs Production: The Real Costs</h2>
 <p>An agent demo can look impressive in an afternoon. Production is different: thousands of runs, real money, and real mistakes. Compare the options by what they cost to run and to trust.</p>
@@ -106,7 +106,7 @@
 <thead><tr><th></th><th>Plain code / workflow</th><th>Workflow with AI steps</th><th>Agent / agent team</th></tr></thead>
 <tbody>
 <tr><td>Cost per item</td><td>Almost zero</td><td>One or a few AI calls</td><td>Many AI calls; it varies</td></tr>
-<tr><td>Speed</td><td>Milliseconds</td><td>Seconds</td><td>Seconds to minutes</td></tr>
+<tr><td>Speed</td><td>Milliseconds (plus any wait for a person)</td><td>Seconds</td><td>Seconds to minutes</td></tr>
 <tr><td>Same input, same output?</td><td>Yes</td><td>Mostly, inside fixed steps</td><td>No</td></tr>
 <tr><td>How you test it</td><td>Normal unit tests</td><td>Tests plus graded examples for the AI step</td><td>Graded examples, traces of every step, limits</td></tr>
 <tr><td>When it fails</td><td>A clear error</td><td>A wrong value in one step</td><td>A wrong action, a loop, or a large bill</td></tr>
@@ -118,7 +118,7 @@
 <h2 id="guard">6. Guardrails Are Part of the Answer</h2>
 <p>A recommendation without safeguards is only half an answer. These are the ones that come up most:</p>
 <ul>
-<li><strong>Hidden instructions:</strong> emails, web pages and documents can contain text that tries to give the AI orders. Treat that text as data, never as commands.</li>
+<li><strong>Hidden instructions:</strong> emails, web pages and documents can contain text that tries to give the AI orders. Treat that text as data, never as commands. A model cannot always tell the difference, so keep tools that change things or send data out behind a separate check, and never give one agent private data, untrusted input and a way to send data out at the same time.</li>
 <li><strong>Actions you cannot undo:</strong> a person, or a strict automatic check, must approve anything that moves money, deletes data or contacts customers.</li>
 <li><strong>Explaining decisions:</strong> save the prompt, the sources, the tool calls and the model version with every decision.</li>
 <li><strong>Cost at scale:</strong> let plain code handle the bulk and send only the hard cases to AI. Cap the steps an agent may take.</li>
@@ -152,7 +152,7 @@
 <li>Judge options by their production cost and their failure modes, not by the demo.</li>
 <li>Safeguards are part of the design.</li>
 </ul>
-<p><strong>Try it yourself:</strong> the <a href="../projects/ai-architecture-picker/index.html">AI Architecture Picker</a> asks these questions one at a time and shows your top two options, the reasons, and the safeguards to add. If your answer is an agent, the next question is which framework to build it with: see <a href="./choosing-an-agent-framework.html">Do You Need an Agent Framework?</a></p>]]></content:encoded>
+<p><strong>Try it yourself:</strong> the <a href="https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html">AI Architecture Picker</a> asks these questions one at a time and shows your top two options, the reasons, and the safeguards to add. If your answer is an agent, the next question is which framework to build it with: see <a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html">Do You Need an Agent Framework?</a></p>]]></content:encoded>
     </item>
     <item>
         <title>Do You Need an Agent Framework? A Simple Way to Choose</title>
@@ -170,29 +170,29 @@
                 </div>
             </div>
 
-<p>There are more than a dozen popular frameworks for building AI agents. Each one has fans, and each one changes quickly. In 2026 alone, AutoGen was archived, Semantic Kernel was folded into Microsoft Agent Framework, and Flowise was archived. So the real skill is not knowing the "best" framework. It is having a <strong>repeatable way to choose</strong>, and knowing what each choice will cost you later.</p>
-<p>This post explains that way of thinking. It is also the logic behind my interactive tool, the <a href="../projects/agent-framework-picker/index.html">Agent Framework Picker</a>, which asks you about 20 short questions and recommends two options.</p>
+<p>There are more than a dozen popular frameworks for building AI agents. Each one has fans, and each one changes quickly. Over the past year or so, AutoGen was archived, Semantic Kernel's agent work moved to its successor, Microsoft Agent Framework, and Flowise was archived. So the real skill is not knowing the "best" framework. It is having a <strong>repeatable way to choose</strong>, and knowing what each choice will cost you later.</p>
+<p>This post explains that way of thinking. It is also the logic behind my interactive tool, the <a href="https://saeed-vayghan.github.io/projects/agent-framework-picker/index.html">Agent Framework Picker</a>, which asks you about 20 short questions and recommends two options.</p>
 <blockquote>The best framework is often the one you do not add yet. Start with the simplest thing that works, and add a framework when a real need appears.</blockquote>
 
 <div class="toc-container card" id="toc">
 <h3>Table of Contents</h3>
 <ol>
-<li><a href="#need">1. First Question: Do You Need One?</a></li>
-<li><a href="#algo">2. Choosing Like an Algorithm</a></li>
-<li><a href="#limits">3. Hard Limits vs Preferences</a></li>
-<li><a href="#stack">4. Think in Layers</a></li>
-<li><a href="#prod">5. Prototype vs Production</a></li>
-<li><a href="#cost">6. Every Choice Has a Later Cost</a></li>
-<li><a href="#example">7. A Worked Example</a></li>
-<li><a href="#principles">8. Principles That Narrow the Choice</a></li>
-<li><a href="#takeaways">9. Takeaways</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#need">1. First Question: Do You Need One?</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#algo">2. Choosing Like an Algorithm</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#limits">3. Hard Limits vs Preferences</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#stack">4. Think in Layers</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#prod">5. Prototype vs Production</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#cost">6. Every Choice Has a Later Cost</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#example">7. A Worked Example</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#principles">8. Principles That Narrow the Choice</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html#takeaways">9. Takeaways</a></li>
 </ol>
 </div>
 
 <h2 id="need">1. First Question: Do You Need One?</h2>
-<p>An agent is a loop: the model reads the situation, picks a tool, sees the result, and repeats until the job is done. You can write that loop yourself in about a hundred lines on top of the model's API. A framework is worth it only when it saves you from building something hard, such as saving progress, pausing for a person, or coordinating several agents.</p>
+<p>An agent is a loop: the model reads the situation, picks a tool, sees the result, and repeats until the job is done. You can write that loop yourself in a few dozen lines on top of the model's API. A framework is worth it only when it saves you from building something hard, such as saving progress, pausing for a person, or coordinating several agents.</p>
 <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 338" role="img" aria-labelledby="fw-need-t"><title id="fw-need-t">Do you need a framework? Three questions decide it</title><defs><marker id="fw-need-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="8.0" y="14.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="39.0" text-anchor="middle" class="t-strong">Will several agents</text><text x="158.0" y="57.0" text-anchor="middle">work together?</text><rect x="362.0" y="14.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="39.0" text-anchor="middle" class="t-strong">Use a framework</text><text x="497.0" y="57.0" text-anchor="middle">for hand-offs and roles</text><line x1="310.0" y1="43.0" x2="360.0" y2="43.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="36.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="73.0" x2="158.0" y2="96.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="89.0" text-anchor="start">no</text><rect x="8.0" y="98.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="123.0" text-anchor="middle" class="t-strong">Does one task run for</text><text x="158.0" y="141.0" text-anchor="middle">hours or days?</text><rect x="362.0" y="98.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="123.0" text-anchor="middle" class="t-strong">Use a framework that</text><text x="497.0" y="141.0" text-anchor="middle">saves progress</text><line x1="310.0" y1="127.0" x2="360.0" y2="127.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="120.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="157.0" x2="158.0" y2="180.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="173.0" text-anchor="start">no</text><rect x="8.0" y="182.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="207.0" text-anchor="middle" class="t-strong">Must a person approve</text><text x="158.0" y="225.0" text-anchor="middle">in the middle of a run?</text><rect x="362.0" y="182.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="207.0" text-anchor="middle" class="t-strong">Use a framework that</text><text x="497.0" y="225.0" text-anchor="middle">can pause and resume</text><line x1="310.0" y1="211.0" x2="360.0" y2="211.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="204.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="241.0" x2="158.0" y2="264.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="257.0" text-anchor="start">no</text><rect x="8.0" y="266.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="291.0" text-anchor="middle" class="t-strong">No framework yet:</text><text x="158.0" y="309.0" text-anchor="middle">call the model API</text></svg></div>
-<p>If all three answers are "no", start without a framework. You keep full control, you have fewer dependencies, and you will understand your own agent better. One exception: if the agent needs to use a computer (shell, files, a browser) and you already use Claude, the vendor's own SDK gives you tested tools for free.</p>
+<p>If all three answers are "no", start without a framework. This assumes one agent with a short, simple loop, built by developers. If the flow has many steps and branches, or no developers will build it, read on. You keep full control, you have fewer dependencies, and you will understand your own agent better. One exception: if the agent needs to use a computer (shell, files, a browser) and you already use Claude, the vendor's own SDK gives you tested tools for free.</p>
 
 <h2 id="algo">2. Choosing Like an Algorithm</h2>
 <p>When people choose a tool, they often start with what is popular, then look for reasons. A better way is to treat the choice like a small algorithm. You run the same steps every time, so you can explain the answer and repeat it with new facts.</p>
@@ -203,13 +203,13 @@
 <tbody>
 <tr><td><strong>1 Filter</strong></td><td>Remove options that cannot work. This is yes or no, not a score.</td><td>Your team writes TypeScript, so Python-only tools are out.</td></tr>
 <tr><td><strong>2 Score</strong></td><td>For each answer, add points to options that fit and take points from those that fit badly.</td><td>"People approve steps" adds points to tools that can pause a run.</td></tr>
-<tr><td><strong>3 Simplify</strong></td><td>If the top two are close, and the simpler one handles your key needs, pick the simpler one.</td><td>No framework scores almost as well as a big one, so start with no framework.</td></tr>
+<tr><td><strong>3 Simplify</strong></td><td>If the top two are close, and the simpler one handles your key needs, pick the simpler one.</td><td>PydanticAI is one point ahead of no framework, and no framework handles your scope, run length and approvals just as well, so start with no framework.</td></tr>
 <tr><td><strong>4 Add</strong></td><td>Add the extra pieces and warnings your answers call for.</td><td>Long runs: add a durable engine. Messy PDFs: add a document tool.</td></tr>
 <tr><td><strong>5 Test</strong></td><td>Build the same small task with your top two and compare.</td><td>Compare cost, speed and how each one fails.</td></tr>
 </tbody>
 </table>
 </div>
-<p>The order matters. Filtering first stops a high score from hiding a deal-breaker. Preferring simple last stops a large tool from winning only because it "does more".</p>
+<p>The order matters. Filtering first stops a high score from hiding a deal-breaker. Simplifying after scoring stops a large tool from winning only because it "does more".</p>
 
 <h2 id="limits">3. Hard Limits vs Preferences</h2>
 <p>Some answers end the discussion. Others only shift the balance. Mixing these two up is the most common mistake in technical choices.</p>
@@ -254,7 +254,7 @@
 </tbody>
 </table>
 </div>
-<p>A good habit: if you build a prototype, write down now what would have to change for production. That list is often the real reason to pick one framework over another.</p>
+<p>A good habit: if you build a prototype, write down now what would have to change for production. That list is often the real reason to pick one framework over another. (In the picker, this answer does not change the ranking. It changes the warnings and the plan; questions such as "how often can you upgrade?" carry the difference.)</p>
 
 <h2 id="cost">6. Every Choice Has a Later Cost</h2>
 <p>Thinking about alternatives is not only "which is better today". It is also "what will this choice cost us in a year?"</p>
@@ -275,9 +275,9 @@
 <h2 id="example">7. A Worked Example</h2>
 <p>A team writes TypeScript, uses Claude on AWS, and wants a production agent that reads documents, runs for a few minutes, and waits for a person to approve some steps. The team is new to agents and the budget is tight.</p>
 <ol>
-<li><strong>Filter:</strong> Python-only tools are removed. LangGraph stays, because it has an official TypeScript version, LangGraph.js.</li>
-<li><strong>Need check:</strong> people approve steps, so "no framework" is not enough.</li>
+<li><strong>Filter:</strong> Python-only tools are removed. LangGraph stays, because it has an official TypeScript version, LangGraph.js. People approve steps, so "no framework" is removed too.</li>
 <li><strong>Score:</strong> LangGraph.js leads on approvals and a stable API. Strands Agents for TypeScript is one point behind, helped by AWS.</li>
+<li><strong>Simplify:</strong> there is no simpler option close enough to the top that also handles approvals, so the order stays.</li>
 <li><strong>Add:</strong> a document tool. For prompt tuning, DSPy is Python only, so it runs as a separate script.</li>
 <li><strong>Test:</strong> the two are close, so the advice is to build the same small task in both and compare.</li>
 </ol>
@@ -297,7 +297,7 @@
 <li>For every option, write down what it will cost you later.</li>
 <li>End with a test: the same small task in your top two.</li>
 </ul>
-<p><strong>Try it yourself:</strong> the <a href="../projects/agent-framework-picker/index.html">Agent Framework Picker</a> walks you through these steps one question at a time and shows your top two, the reasons, and what to add beside them. If you are not sure you need an agent at all, read <a href="./choosing-an-ai-architecture.html">How to Choose an AI Architecture</a> first.</p>]]></content:encoded>
+<p><strong>Try it yourself:</strong> the <a href="https://saeed-vayghan.github.io/projects/agent-framework-picker/index.html">Agent Framework Picker</a> walks you through these steps one question at a time and shows your top two, the reasons, and what to add beside them. If you are not sure you need an agent at all, read <a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html">How to Choose an AI Architecture</a> first.</p>]]></content:encoded>
     </item>
     <item>
         <title>Security Compliance in Simple English, Part 2: STRIDE Threat Modeling for SOC 2 and CASA</title>
@@ -319,7 +319,7 @@
             </div>
 
 <p>
-In <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1</a> we looked at ISO 27001, SOC 2, GDPR and CASA. They all ask a similar question: <em>do you know how your system can be attacked, and what did you do about it?</em> STRIDE is a simple way to answer it, and to leave behind the evidence an auditor wants to see.
+In <a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1</a> we looked at ISO 27001, SOC 2, GDPR and CASA. They all ask a similar question: <em>do you know how your system can be attacked, and what did you do about it?</em> STRIDE is a simple way to answer it, and to leave behind the evidence an auditor wants to see.
 </p>
 <blockquote>
 STRIDE is not required by SOC 2 or CASA. It is a practical method that produces the risk records and secure-design proof they look for.
@@ -328,19 +328,19 @@ STRIDE is not required by SOC 2 or CASA. It is a practical method that produces 
 <div class="toc-container card" id="toc">
 <h3>Table of Contents</h3>
 <ol>
-<li><a href="#why">1. Where STRIDE Fits</a></li>
-<li><a href="#what">2. What STRIDE Is</a></li>
-<li><a href="#how">3. How to Run a STRIDE Session</a></li>
-<li><a href="#ex1">4. Example 1: Inbox Summarizer</a></li>
-<li><a href="#ex2">5. Example 2: File Sharing App</a></li>
-<li><a href="#ex3">6. Example 3: Payment Webhooks</a></li>
-<li><a href="#trace">7. Follow One Threat to the End</a></li>
-<li><a href="#soc2">8. Using STRIDE for SOC 2</a></li>
-<li><a href="#casa">9. Using STRIDE for CASA</a></li>
-<li><a href="#evidence">10. Turning Threats into Evidence</a></li>
-<li><a href="#pitfalls">11. Common Pitfalls</a></li>
-<li><a href="#cheat">12. Quick Answers</a></li>
-<li><a href="#takeaways">13. Takeaways</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#why">1. Where STRIDE Fits</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#what">2. What STRIDE Is</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#how">3. How to Run a STRIDE Session</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#ex1">4. Example 1: Inbox Summarizer</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#ex2">5. Example 2: File Sharing App</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#ex3">6. Example 3: Payment Webhooks</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#trace">7. Follow One Threat to the End</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#soc2">8. Using STRIDE for SOC 2</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#casa">9. Using STRIDE for CASA</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#evidence">10. Turning Threats into Evidence</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#pitfalls">11. Common Pitfalls</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#cheat">12. Quick Answers</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#takeaways">13. Takeaways</a></li>
 </ol>
 </div>
 
@@ -377,7 +377,7 @@ STRIDE is not required by SOC 2 or CASA. It is a practical method that produces 
 </table>
 </div>
 <p>Each letter breaks one security property: authentication, integrity, accountability, confidentiality, availability, authorization. That makes it easy to link each threat to a control.</p>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="how">
 <div class="pattern-head">
@@ -418,7 +418,7 @@ STRIDE is not required by SOC 2 or CASA. It is a practical method that produces 
 </tbody>
 </table>
 </div>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <div class="category-head" id="examples">
 <span class="category-eyebrow">Practice</span>
@@ -462,7 +462,7 @@ STRIDE is not required by SOC 2 or CASA. It is a practical method that produces 
 </table>
 </div>
 <p>Look at how the table reads like a to-do list. Every row has a fix and a rank. That is exactly what an auditor wants: risks that are found, rated and followed to the end.</p>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="ex2">
 <div class="pattern-head">
@@ -493,7 +493,7 @@ STRIDE is not required by SOC 2 or CASA. It is a practical method that produces 
 <li>One config setting (a public bucket) can break everything. Put the setting and a check for it in your evidence.</li>
 <li>For CASA, uploads fall under data validation: limit them to expected file types, and make sure uploaded content cannot run by itself.</li>
 </ul>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="ex3">
 <div class="pattern-head">
@@ -525,7 +525,7 @@ STRIDE is not required by SOC 2 or CASA. It is a practical method that produces 
 <li>For SOC 2 this supports CC6 (access) and CC7 (monitoring). Failed signature checks are a good alert.</li>
 <li>CASA has no webhook-specific section, so follow your provider's own webhook guide.</li>
 </ul>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="trace">
 <div class="pattern-head">
@@ -600,7 +600,7 @@ app.get('/summaries/:id', auth, async (req, res) =&gt; {
 </table>
 </div>
 <p>One small row gave you proof for three or four frameworks. Do this for every high-risk threat and your evidence folder fills up with real, dated records.</p>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 
 <div class="category-head" id="compliance">
@@ -645,7 +645,7 @@ app.get('/summaries/:id', auth, async (req, res) =&gt; {
 <blockquote>
 Criteria numbers follow the 2017 Trust Services Criteria. Only the Security criteria (the common criteria, CC) are always in scope. The A1 (Availability) and C1 (Confidentiality) rows apply only if you chose those categories. Confirm the mapping with your auditor, because each firm tests slightly different things.
 </blockquote>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="casa">
 <div class="pattern-head">
@@ -678,7 +678,7 @@ Criteria numbers follow the 2017 Trust Services Criteria. Only the Security crit
 <blockquote>
 CASA is updated from time to time. Check the current spec and the assurance level Google gives your app before you plan.
 </blockquote>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="evidence">
 <div class="pattern-head">
@@ -746,7 +746,7 @@ Scope: web app, API, database, Gmail API flow
 - 2026-10-25: first version
 </code></pre>
 </div>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 
 <h2 id="pitfalls">Common Pitfalls</h2>
@@ -781,7 +781,7 @@ Scope: web app, API, database, Gmail API flow
 <li>The value is in the <strong>evidence chain</strong>: threat, ticket, fix, test, proof.</li>
 <li>Start small. One feature, one hour, one table. Then repeat it with each major change.</li>
 </ul>
-<p>Back to <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1: ISO 27001, SOC 2, GDPR and CASA</a>.</p>]]></content:encoded>
+<p>Back to <a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html">Part 1: ISO 27001, SOC 2, GDPR and CASA</a>.</p>]]></content:encoded>
     </item>
     <item>
         <title>Security Compliance in Simple English, Part 1: ISO 27001, SOC 2, GDPR and CASA</title>
@@ -812,15 +812,15 @@ This is a simple overview, not legal or audit advice. Check the official texts a
 <div class="toc-container card" id="toc">
 <h3>Table of Contents</h3>
 <ol>
-<li><a href="#big-picture">1. The Big Picture</a></li>
-<li><a href="#iso">2. ISO 27001</a></li>
-<li><a href="#soc2">3. SOC 2</a></li>
-<li><a href="#gdpr">4. GDPR</a></li>
-<li><a href="#casa">5. CASA</a></li>
-<li><a href="#together">6. How They Fit Together</a></li>
-<li><a href="#which">7. Which One Do You Need?</a></li>
-<li><a href="#mistakes">8. Common Mistakes</a></li>
-<li><a href="#next">9. What Comes Next</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#big-picture">1. The Big Picture</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#iso">2. ISO 27001</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#soc2">3. SOC 2</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#gdpr">4. GDPR</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#casa">5. CASA</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#together">6. How They Fit Together</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#which">7. Which One Do You Need?</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#mistakes">8. Common Mistakes</a></li>
+<li><a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#next">9. What Comes Next</a></li>
 </ol>
 </div>
 
@@ -901,7 +901,7 @@ This is a simple overview, not legal or audit advice. Check the official texts a
 <li>You choose controls by <strong>risk</strong>. If you skip a control, you explain why.</li>
 <li>The official text is sold by ISO. Free guides describe the controls, but only the standard itself is the authority.</li>
 </ul>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="soc2">
 <div class="pattern-head">
@@ -968,7 +968,7 @@ This is a simple overview, not legal or audit advice. Check the official texts a
 <li>There is no "pass" or "fail" stamp. The auditor gives an <strong>opinion</strong>. A clean opinion is what you want.</li>
 <li>The 2022 update added guidance (points of focus). It did not change the criteria.</li>
 </ul>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="gdpr">
 <div class="pattern-head">
@@ -1038,7 +1038,7 @@ This is a simple overview, not legal or audit advice. Check the official texts a
 <li>Each use of personal data needs a <strong>lawful basis</strong>, such as consent, a contract, or a legal duty.</li>
 <li>Sending data to a vendor or to a non-EU country has extra rules.</li>
 </ul>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 <section class="pattern" id="casa">
 <div class="pattern-head">
@@ -1100,7 +1100,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
 </blockquote>
 <h4>CASA and SOC 2 or ISO 27001</h4>
 <p>Google does not accept SOC 2 or ISO 27001 instead of CASA. But many controls overlap, so having them helps. The ADA also has a <strong>CASA Accelerator</strong>: you share your existing certifications with your chosen assessor, who can use them to tailor your requirements. The public page does not list which certifications count, so ask your assessor whether your SOC 2 or ISO 27001 qualifies.</p>
-<a href="#toc" class="pattern-top">&uarr; Back to contents</a>
+<a href="https://saeed-vayghan.github.io/blog/security-compliance-part-1-iso-soc2-gdpr-casa.html#toc" class="pattern-top">&uarr; Back to contents</a>
 </section>
 
 <h2 id="together">How They Fit Together</h2>
@@ -1149,7 +1149,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
 
 <h2 id="next">What Comes Next</h2>
 <p>All four frameworks ask a similar question: <em>do you know how your system can be attacked, and what you did about it?</em> A simple way to answer it is threat modeling.</p>
-<p>In <a href="./security-compliance-part-2-stride-threat-modeling.html">Part 2</a>, I explain the STRIDE framework and show how to use it as evidence for SOC 2 and CASA.</p>]]></content:encoded>
+<p>In <a href="https://saeed-vayghan.github.io/blog/security-compliance-part-2-stride-threat-modeling.html">Part 2</a>, I explain the STRIDE framework and show how to use it as evidence for SOC 2 and CASA.</p>]]></content:encoded>
     </item>
     <item>
         <title>Debounce, Throttle, Rate Limit and Friends: 18 Flow-Control Patterns in Simple English</title>
@@ -1177,29 +1177,29 @@ These rules change from time to time. Read the current Google and ADA pages befo
                         <tr><th>#</th><th>Pattern</th><th>The idea in one line</th></tr>
                     </thead>
                     <tbody>
-                        <tr class="index-group"><td colspan="3"><a href="#fast-events">1. Too Many Events</a></td></tr>
-                        <tr><td>01</td><td><a href="#debounce">Debounce</a></td><td>Wait until things go quiet.</td></tr>
-                        <tr><td>02</td><td><a href="#throttle">Throttle</a></td><td>At most once every X.</td></tr>
-                        <tr><td>03</td><td><a href="#batch">Batching</a></td><td>Collect, then send together.</td></tr>
-                        <tr><td>04</td><td><a href="#sample">Sampling</a></td><td>Keep only some of the events.</td></tr>
-                        <tr><td>05</td><td><a href="#coalesce">Coalescing</a></td><td>Same question? Ask once.</td></tr>
-                        <tr><td>06</td><td><a href="#dedup">Deduplication</a></td><td>Seen it before? Ignore it.</td></tr>
-                        <tr class="index-group"><td colspan="3"><a href="#limits">2. Too Many Requests</a></td></tr>
-                        <tr><td>07</td><td><a href="#rate">Rate Limiter</a></td><td>You get N per time window.</td></tr>
-                        <tr><td>08</td><td><a href="#quota">Quota</a></td><td>A long-term budget.</td></tr>
-                        <tr><td>09</td><td><a href="#conc">Concurrency Limit</a></td><td>Only N at the same time.</td></tr>
-                        <tr class="index-group"><td colspan="3"><a href="#pressure">3. System Under Pressure</a></td></tr>
-                        <tr><td>10</td><td><a href="#buffer">Buffering</a></td><td>Hold it until the other side is ready.</td></tr>
-                        <tr><td>11</td><td><a href="#queue">Queueing</a></td><td>Get in line.</td></tr>
-                        <tr><td>12</td><td><a href="#back">Backpressure</a></td><td>Tell the sender to slow down.</td></tr>
-                        <tr><td>13</td><td><a href="#shed">Load Shedding</a></td><td>Drop the least important work first.</td></tr>
-                        <tr class="index-group"><td colspan="3"><a href="#failure">4. When Things Fail</a></td></tr>
-                        <tr><td>14</td><td><a href="#timeout">Timeout</a></td><td>Do not wait forever.</td></tr>
-                        <tr><td>15</td><td><a href="#retry">Retry with Backoff</a></td><td>Try again, but wait longer each time.</td></tr>
-                        <tr><td>16</td><td><a href="#jitter">Jitter</a></td><td>Add a little randomness.</td></tr>
-                        <tr><td>17</td><td><a href="#cb">Circuit Breaker</a></td><td>Stop calling a broken service for a while.</td></tr>
-                        <tr><td>18</td><td><a href="#fallback">Fallback</a></td><td>Have a plan B.</td></tr>
-                        <tr class="index-group"><td colspan="3">Extra: <a href="#cheat-sheet">Cheat Sheet</a> &middot; <a href="#together">How They Work Together</a></td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#fast-events">1. Too Many Events</a></td></tr>
+                        <tr><td>01</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#debounce">Debounce</a></td><td>Wait until things go quiet.</td></tr>
+                        <tr><td>02</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#throttle">Throttle</a></td><td>At most once every X.</td></tr>
+                        <tr><td>03</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#batch">Batching</a></td><td>Collect, then send together.</td></tr>
+                        <tr><td>04</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#sample">Sampling</a></td><td>Keep only some of the events.</td></tr>
+                        <tr><td>05</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#coalesce">Coalescing</a></td><td>Same question? Ask once.</td></tr>
+                        <tr><td>06</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#dedup">Deduplication</a></td><td>Seen it before? Ignore it.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#limits">2. Too Many Requests</a></td></tr>
+                        <tr><td>07</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#rate">Rate Limiter</a></td><td>You get N per time window.</td></tr>
+                        <tr><td>08</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#quota">Quota</a></td><td>A long-term budget.</td></tr>
+                        <tr><td>09</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#conc">Concurrency Limit</a></td><td>Only N at the same time.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#pressure">3. System Under Pressure</a></td></tr>
+                        <tr><td>10</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#buffer">Buffering</a></td><td>Hold it until the other side is ready.</td></tr>
+                        <tr><td>11</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#queue">Queueing</a></td><td>Get in line.</td></tr>
+                        <tr><td>12</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#back">Backpressure</a></td><td>Tell the sender to slow down.</td></tr>
+                        <tr><td>13</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#shed">Load Shedding</a></td><td>Drop the least important work first.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#failure">4. When Things Fail</a></td></tr>
+                        <tr><td>14</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#timeout">Timeout</a></td><td>Do not wait forever.</td></tr>
+                        <tr><td>15</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#retry">Retry with Backoff</a></td><td>Try again, but wait longer each time.</td></tr>
+                        <tr><td>16</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#jitter">Jitter</a></td><td>Add a little randomness.</td></tr>
+                        <tr><td>17</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#cb">Circuit Breaker</a></td><td>Stop calling a broken service for a while.</td></tr>
+                        <tr><td>18</td><td><a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#fallback">Fallback</a></td><td>Have a plan B.</td></tr>
+                        <tr class="index-group"><td colspan="3">Extra: <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#cheat-sheet">Cheat Sheet</a> &middot; <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#together">How They Work Together</a></td></tr>
                     </tbody>
                 </table>
             </div>
@@ -1227,7 +1227,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Every new event restarts a timer. The action runs only after events stop for a set time. If events may never stop (like auto-save while typing), also set a maximum wait, or it will never run.</p>
             <p><strong>Use it for:</strong> Search-as-you-type, auto-save, window resize.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 180" role="img" aria-labelledby="d-debounce-t"><title id="d-debounce-t">Debounce timeline: bursts of events, one run after each pause</title><line x1="110" y1="50" x2="624" y2="50" class="lane"/><text x="16" y="54" text-anchor="start" class="t-strong">events</text><line x1="110" y1="90" x2="624" y2="90" class="lane"/><text x="16" y="94" text-anchor="start" class="t-strong">timer</text><line x1="110" y1="130" x2="624" y2="130" class="lane"/><text x="16" y="134" text-anchor="start" class="t-strong">runs</text><circle cx="140" cy="50" r="6" class="ev"/><rect x="140" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="165" cy="50" r="6" class="ev"/><rect x="165" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="190" cy="50" r="6" class="ev"/><rect x="190" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="215" cy="50" r="6" class="ev"/><rect x="215" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="400" cy="50" r="6" class="ev"/><rect x="400" y="84" width="70" height="12" rx="2" class="wait"/><circle cx="425" cy="50" r="6" class="ev"/><rect x="425" y="84" width="70" height="12" rx="2" class="wait"/><line x1="285" y1="96" x2="285" y2="124" class="guide"/><circle cx="285" cy="130" r="8" class="run"/><line x1="495" y1="96" x2="495" y2="124" class="guide"/><circle cx="495" cy="130" r="8" class="run"/><text x="178" y="26" text-anchor="middle">timer resets on each event</text><text x="285" y="160" text-anchor="middle" class="t-accent">quiet → run</text><text x="495" y="160" text-anchor="middle" class="t-accent">quiet → run</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="throttle">
                 <div class="pattern-head">
@@ -1238,7 +1238,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>The action runs at most once per time window. Events that arrive in between are skipped. Most tools also run once more at the end of a burst, so the last value (like the final scroll position) is not lost.</p>
             <p><strong>Use it for:</strong> Scroll and mouse-move handlers, progress updates, game input.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 185" role="img" aria-labelledby="d-throttle-t"><title id="d-throttle-t">Throttle timeline: many events, one run per 100 ms window</title><rect x="130" y="32" width="120" height="116" rx="0" class="win"/><text x="190" y="24" text-anchor="middle">100 ms</text><rect x="250" y="32" width="120" height="116" rx="0" class="win"/><text x="310" y="24" text-anchor="middle">100 ms</text><rect x="370" y="32" width="120" height="116" rx="0" class="win"/><text x="430" y="24" text-anchor="middle">100 ms</text><rect x="490" y="32" width="120" height="116" rx="0" class="win"/><text x="550" y="24" text-anchor="middle">100 ms</text><line x1="110" y1="64" x2="624" y2="64" class="lane"/><text x="16" y="68" text-anchor="start" class="t-strong">events</text><line x1="110" y1="124" x2="624" y2="124" class="lane"/><text x="16" y="128" text-anchor="start" class="t-strong">runs</text><circle cx="140" cy="64" r="5" class="ev"/><line x1="140" y1="70" x2="140" y2="118" class="guide"/><circle cx="140" cy="124" r="8" class="run"/><circle cx="160" cy="64" r="5" class="ev-faint"/><circle cx="180" cy="64" r="5" class="ev-faint"/><circle cx="200" cy="64" r="5" class="ev-faint"/><circle cx="220" cy="64" r="5" class="ev-faint"/><circle cx="240" cy="64" r="5" class="ev-faint"/><circle cx="260" cy="64" r="5" class="ev"/><line x1="260" y1="70" x2="260" y2="118" class="guide"/><circle cx="260" cy="124" r="8" class="run"/><circle cx="280" cy="64" r="5" class="ev-faint"/><circle cx="300" cy="64" r="5" class="ev-faint"/><circle cx="320" cy="64" r="5" class="ev-faint"/><circle cx="340" cy="64" r="5" class="ev-faint"/><circle cx="360" cy="64" r="5" class="ev-faint"/><circle cx="380" cy="64" r="5" class="ev"/><line x1="380" y1="70" x2="380" y2="118" class="guide"/><circle cx="380" cy="124" r="8" class="run"/><circle cx="400" cy="64" r="5" class="ev-faint"/><circle cx="420" cy="64" r="5" class="ev-faint"/><circle cx="440" cy="64" r="5" class="ev-faint"/><circle cx="460" cy="64" r="5" class="ev-faint"/><circle cx="480" cy="64" r="5" class="ev-faint"/><circle cx="500" cy="64" r="5" class="ev"/><line x1="500" y1="70" x2="500" y2="118" class="guide"/><circle cx="500" cy="124" r="8" class="run"/><circle cx="520" cy="64" r="5" class="ev-faint"/><circle cx="540" cy="64" r="5" class="ev-faint"/><circle cx="560" cy="64" r="5" class="ev-faint"/><circle cx="580" cy="64" r="5" class="ev-faint"/><circle cx="600" cy="64" r="5" class="ev-faint"/><text x="370" y="172" text-anchor="middle">one run per window, the rest are skipped</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="batch">
                 <div class="pattern-head">
@@ -1249,7 +1249,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Small items go into a buffer. When it is full, or a timer fires, all items go out in one call.</p>
             <p><strong>Use it for:</strong> Sending logs and metrics, bulk database inserts, analytics events.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 160" role="img" aria-labelledby="d-batch-t"><title id="d-batch-t">Batching: small items fill a buffer, then go out as one call</title><defs><marker id="d-batch-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><circle cx="30" cy="90" r="7" class="ev"/><circle cx="55" cy="90" r="7" class="ev"/><circle cx="80" cy="90" r="7" class="ev"/><circle cx="105" cy="90" r="7" class="ev"/><circle cx="130" cy="90" r="7" class="ev"/><text x="80" y="60" text-anchor="middle">small items</text><line x1="150" y1="90" x2="196" y2="90" class="arrow" marker-end="url(#d-batch-a)"/><text x="310" y="52" text-anchor="middle" class="t-strong">batch buffer (size 5)</text><rect x="210" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="232.0" y="94.0" text-anchor="middle" class="t-strong">a</text><rect x="254" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="276.0" y="94.0" text-anchor="middle" class="t-strong">b</text><rect x="298" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="320.0" y="94.0" text-anchor="middle" class="t-strong">c</text><rect x="342" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="364.0" y="94.0" text-anchor="middle" class="t-strong">d</text><rect x="386" y="70" width="44" height="40" rx="2" class="box-accent"/><text x="408.0" y="94.0" text-anchor="middle" class="t-strong">e</text><text x="320" y="135" text-anchor="middle">flush when full or every 1 s</text><line x1="440" y1="90" x2="512" y2="90" class="arrow" marker-end="url(#d-batch-a)"/><text x="476" y="80" text-anchor="middle" class="t-accent">1 call</text><rect x="520" y="70" width="100" height="40" rx="6" class="box"/><text x="570.0" y="94.0" text-anchor="middle" class="t-strong">server</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="sample">
                 <div class="pattern-head">
@@ -1260,7 +1260,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Handle a small share of events and skip the rest. The share can be fixed (1 in N) or random.</p>
             <p><strong>Use it for:</strong> Tracing, debug logs, analytics on very busy systems.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 172" role="img" aria-labelledby="d-sample-t"><title id="d-sample-t">Sampling: only every fourth event is kept</title><line x1="110" y1="55" x2="624" y2="55" class="lane"/><text x="16" y="59" text-anchor="start" class="t-strong">events</text><line x1="110" y1="120" x2="624" y2="120" class="lane"/><text x="16" y="124" text-anchor="start" class="t-strong">kept</text><circle cx="130" cy="55" r="6" class="ev"/><line x1="130" y1="62" x2="130" y2="112" class="guide"/><circle cx="130" cy="120" r="8" class="run"/><circle cx="162" cy="55" r="6" class="ev-faint"/><circle cx="194" cy="55" r="6" class="ev-faint"/><circle cx="226" cy="55" r="6" class="ev-faint"/><circle cx="258" cy="55" r="6" class="ev"/><line x1="258" y1="62" x2="258" y2="112" class="guide"/><circle cx="258" cy="120" r="8" class="run"/><circle cx="290" cy="55" r="6" class="ev-faint"/><circle cx="322" cy="55" r="6" class="ev-faint"/><circle cx="354" cy="55" r="6" class="ev-faint"/><circle cx="386" cy="55" r="6" class="ev"/><line x1="386" y1="62" x2="386" y2="112" class="guide"/><circle cx="386" cy="120" r="8" class="run"/><circle cx="418" cy="55" r="6" class="ev-faint"/><circle cx="450" cy="55" r="6" class="ev-faint"/><circle cx="482" cy="55" r="6" class="ev-faint"/><circle cx="514" cy="55" r="6" class="ev"/><line x1="514" y1="62" x2="514" y2="112" class="guide"/><circle cx="514" cy="120" r="8" class="run"/><circle cx="546" cy="55" r="6" class="ev-faint"/><circle cx="578" cy="55" r="6" class="ev-faint"/><circle cx="610" cy="55" r="6" class="ev-faint"/><text x="370" y="158" text-anchor="middle">keep 1 in 4, skip the rest</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="coalesce">
                 <div class="pattern-head">
@@ -1271,7 +1271,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>When several callers ask for the same thing at the same time, make one real call and give every caller the same answer. This avoids a "thundering herd". It is not caching: it shares a call that is still running, while a cache stores finished answers.</p>
             <p><strong>Use it for:</strong> Cache misses, popular API calls, loading the same file many times.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 205" role="img" aria-labelledby="d-coalesce-t"><title id="d-coalesce-t">Coalescing: three identical requests share one database query</title><defs><marker id="d-coalesce-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="25" width="130" height="36" rx="6" class="box"/><text x="85.0" y="47.0" text-anchor="middle" class="t-strong">user A</text><line x1="152" y1="43" x2="232" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><rect x="20" y="82" width="130" height="36" rx="6" class="box"/><text x="85.0" y="104.0" text-anchor="middle" class="t-strong">user B</text><line x1="152" y1="100" x2="232" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><rect x="20" y="139" width="130" height="36" rx="6" class="box"/><text x="85.0" y="161.0" text-anchor="middle" class="t-strong">user C</text><line x1="152" y1="157" x2="232" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><rect x="240" y="62" width="180" height="76" rx="6" class="box-accent"/><text x="330" y="84" text-anchor="middle" class="t-strong">in-flight map</text><line x1="252" y1="94" x2="408" y2="94" class="lane"/><text x="330" y="118" text-anchor="middle">k1 → 1 pending call</text><line x1="422" y1="100" x2="498" y2="100" class="arrow" marker-end="url(#d-coalesce-a)"/><text x="460" y="90" text-anchor="middle" class="t-accent">1 query</text><rect x="505" y="80" width="115" height="40" rx="6" class="box"/><text x="562.5" y="104.0" text-anchor="middle" class="t-strong">database</text><text x="330" y="190" text-anchor="middle">all three get the same answer</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="dedup">
                 <div class="pattern-head">
@@ -1282,7 +1282,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Give each request a unique key. Remember keys you have handled, and skip any key you have already seen. Keep keys for a limited time, or the list grows forever.</p>
             <p><strong>Use it for:</strong> Double-clicked "Pay" buttons, retried webhooks, message queues that deliver twice.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 218" role="img" aria-labelledby="d-dedup-t"><title id="d-dedup-t">Deduplication: repeated keys are dropped using a seen set</title><line x1="110" y1="50" x2="624" y2="50" class="lane"/><text x="16" y="54" text-anchor="start" class="t-strong">requests</text><line x1="110" y1="115" x2="624" y2="115" class="lane"/><text x="16" y="119" text-anchor="start" class="t-strong">runs</text><rect x="124" y="37" width="52" height="26" rx="6" class="box"/><text x="150.0" y="54.0" text-anchor="middle" class="t-strong">k1</text><line x1="150" y1="63" x2="150" y2="107" class="guide"/><circle cx="150" cy="115" r="8" class="run"/><rect x="224" y="37" width="52" height="26" rx="6" class="box"/><text x="250.0" y="54.0" text-anchor="middle" class="t-strong">k2</text><line x1="250" y1="63" x2="250" y2="107" class="guide"/><circle cx="250" cy="115" r="8" class="run"/><rect x="324" y="37" width="52" height="26" rx="6" class="box-red"/><text x="350.0" y="54.0" text-anchor="middle" class="t-strong">k1</text><line x1="350" y1="63" x2="350" y2="107" class="guide"/><circle cx="350" cy="115" r="8" class="drop"/><rect x="424" y="37" width="52" height="26" rx="6" class="box"/><text x="450.0" y="54.0" text-anchor="middle" class="t-strong">k3</text><line x1="450" y1="63" x2="450" y2="107" class="guide"/><circle cx="450" cy="115" r="8" class="run"/><rect x="524" y="37" width="52" height="26" rx="6" class="box-red"/><text x="550.0" y="54.0" text-anchor="middle" class="t-strong">k1</text><line x1="550" y1="63" x2="550" y2="107" class="guide"/><circle cx="550" cy="115" r="8" class="drop"/><rect x="150" y="148" width="400" height="34" rx="6" class="box-accent"/><text x="350.0" y="169.0" text-anchor="middle" class="t-strong">seen = { k1, k2, k3 }</text><text x="350" y="205" text-anchor="middle">a key seen before is ignored</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <div class="category-head" id="limits">
                 <span class="category-eyebrow">Group 2 of 4</span>
@@ -1299,7 +1299,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Cap how many requests a user, key or IP can make in a time window. Extra requests usually get <code>429 Too Many Requests</code>, often with a <code>Retry-After</code> header. The diagram shows a token bucket: it refills at a steady rate, and a full bucket lets a short burst through.</p>
             <p><strong>Use it for:</strong> Public APIs, login attempts, protecting paid third-party services.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="d-rate-t"><title id="d-rate-t">Token bucket rate limiter: the bucket holds 5 tokens and has 1 left. Request 1 takes it and is allowed. Request 2 finds the bucket empty and gets a 429. One token is added every second.</title><defs><marker id="d-rate-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="78" width="80" height="28" rx="6" class="box"/><text x="60.0" y="96.0" text-anchor="middle" class="t-strong">req 1</text><rect x="20" y="138" width="80" height="28" rx="6" class="box"/><text x="60.0" y="156.0" text-anchor="middle" class="t-strong">req 2</text><line x1="106" y1="92" x2="226" y2="120" class="arrow" marker-end="url(#d-rate-a)"/><line x1="106" y1="152" x2="226" y2="140" class="arrow" marker-end="url(#d-rate-a)"/><path d="M240,70 L252,192 L368,192 L380,70" class="bucket"/><circle cx="270" cy="172" r="9" class="run"/><circle cx="290" cy="172" r="9" class="slot-empty"/><circle cx="310" cy="172" r="9" class="slot-empty"/><circle cx="330" cy="172" r="9" class="slot-empty"/><circle cx="350" cy="172" r="9" class="slot-empty"/><text x="310" y="214" text-anchor="middle" class="t-strong">bucket holds 5, 1 left</text><line x1="310" y1="14" x2="310" y2="60" class="arrow" marker-end="url(#d-rate-a)"/><text x="322" y="34" text-anchor="start">+1 token every second</text><line x1="392" y1="110" x2="470" y2="84" class="arrow" marker-end="url(#d-rate-a)"/><rect x="476" y="64" width="148" height="36" rx="6" class="box-accent"/><text x="550.0" y="86.0" text-anchor="middle" class="t-strong">req 1 allowed</text><text x="550" y="116" text-anchor="middle">takes the last token</text><line x1="392" y1="160" x2="470" y2="182" class="arrow" marker-end="url(#d-rate-a)"/><rect x="476" y="164" width="148" height="36" rx="6" class="box-red"/><text x="550.0" y="186.0" text-anchor="middle" class="t-red">req 2: 429</text><text x="550" y="216" text-anchor="middle">no token left</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="quota">
                 <div class="pattern-head">
@@ -1310,7 +1310,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Like a rate limit, but over a long period, such as a day or a month. Often tied to a plan or a price. When it runs out, APIs usually return 429 or 403.</p>
             <p><strong>Use it for:</strong> Free vs. paid API plans, storage limits, monthly AI token budgets.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 175" role="img" aria-labelledby="d-quota-t"><title id="d-quota-t">Quota: a per-user counter. 8,200 of 10,000 calls used this month; at 100% requests are blocked until the monthly reset</title><rect x="20" y="30" width="250" height="120" rx="6" class="box"/><text x="145" y="54" text-anchor="middle" class="t-strong">quota[user_42]</text><line x1="32" y1="64" x2="258" y2="64" class="lane"/><text x="36" y="88" text-anchor="start">limit  = 10,000</text><text x="36" y="112" text-anchor="start">used   =  8,200</text><text x="36" y="136" text-anchor="start">resets = monthly</text><text x="465" y="56" text-anchor="middle" class="t-strong">8,200 / 10,000 this month</text><rect x="320" y="70" width="290" height="28" rx="14" class="box"/><rect x="320" y="70" width="238" height="28" rx="14" class="bar-fill"/><text x="465" y="124" text-anchor="middle">82% used</text><text x="465" y="146" text-anchor="middle" class="t-red">at 100% → blocked until reset</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="conc">
                 <div class="pattern-head">
@@ -1321,7 +1321,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Limit how many jobs run at once. New jobs wait for a free slot. Usually built with a <em>semaphore</em>. A <em>bulkhead</em> goes one step further: each dependency gets its own limit, so one slow service cannot use up every slot.</p>
             <p><strong>Use it for:</strong> Database connection pools, calls to a slow service, CPU-heavy work.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 185" role="img" aria-labelledby="d-conc-t"><title id="d-conc-t">Concurrency limit: at most three jobs run in the pool, others wait</title><defs><marker id="d-conc-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><circle cx="30" cy="110" r="9" class="ev"/><circle cx="60" cy="110" r="9" class="ev"/><circle cx="90" cy="110" r="9" class="ev"/><text x="60" y="85" text-anchor="middle">waiting</text><line x1="112" y1="110" x2="192" y2="110" class="arrow" marker-end="url(#d-conc-a)"/><rect x="200" y="40" width="300" height="125" rx="6" class="box-faint"/><text x="350" y="62" text-anchor="middle" class="t-strong">pool: max 3 at once</text><rect x="215" y="80" width="84" height="60" rx="6" class="box-accent"/><text x="257.0" y="114.0" text-anchor="middle" class="t-strong">busy</text><rect x="308" y="80" width="84" height="60" rx="6" class="box-accent"/><text x="350.0" y="114.0" text-anchor="middle" class="t-strong">busy</text><rect x="401" y="80" width="84" height="60" rx="6" class="box"/><text x="443.0" y="114.0" text-anchor="middle" class="t-strong">free</text><line x1="508" y1="110" x2="572" y2="110" class="arrow" marker-end="url(#d-conc-a)"/><text x="600" y="114" text-anchor="middle">done</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <div class="category-head" id="pressure">
                 <span class="category-eyebrow">Group 3 of 4</span>
@@ -1338,7 +1338,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Keep data in memory between a producer (sends data) and a consumer (reads data) that work at different speeds. A buffer smooths out the speed difference. Keep it a fixed size, or it can fill up memory.</p>
             <p><strong>Use it for:</strong> Video streaming, file reading and writing, network sockets.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 160" role="img" aria-labelledby="d-buffer-t"><title id="d-buffer-t">Buffering: bursty input is held in memory and read at a steady pace</title><defs><marker id="d-buffer-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="70" width="120" height="40" rx="6" class="box"/><text x="76.0" y="94.0" text-anchor="middle" class="t-strong">producer</text><text x="76" y="132" text-anchor="middle">bursty</text><line x1="140" y1="90" x2="172" y2="90" class="arrow" marker-end="url(#d-buffer-a)"/><rect x="180" y="70" width="38" height="40" rx="2" class="box"/><rect x="218" y="70" width="38" height="40" rx="2" class="box"/><rect x="256" y="70" width="38" height="40" rx="2" class="box"/><rect x="294" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="332" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="370" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="408" y="70" width="38" height="40" rx="2" class="box-accent"/><rect x="446" y="70" width="38" height="40" rx="2" class="box-accent"/><text x="332" y="56" text-anchor="middle" class="t-strong">buffer</text><text x="214" y="132" text-anchor="middle">new in</text><text x="450" y="132" text-anchor="middle">old out</text><line x1="488" y1="90" x2="516" y2="90" class="arrow" marker-end="url(#d-buffer-a)"/><rect x="522" y="70" width="104" height="40" rx="6" class="box"/><text x="574.0" y="94.0" text-anchor="middle" class="t-strong">consumer</text><text x="574" y="132" text-anchor="middle">steady</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="queue">
                 <div class="pattern-head">
@@ -1349,7 +1349,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Put jobs in a first-in, first-out (FIFO) list. Workers take jobs from the front at their own speed. A buffer smooths speed; a queue keeps order and hands work to workers, often for later.</p>
             <p><strong>Use it for:</strong> Sending emails, image processing, background jobs.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 178" role="img" aria-labelledby="d-queue-t"><title id="d-queue-t">Queueing: producers push jobs into a FIFO queue, workers pop them</title><defs><marker id="d-queue-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="50" width="110" height="36" rx="6" class="box"/><text x="71.0" y="72.0" text-anchor="middle" class="t-strong">web</text><rect x="16" y="100" width="110" height="36" rx="6" class="box"/><text x="71.0" y="122.0" text-anchor="middle" class="t-strong">api</text><line x1="130" y1="93" x2="192" y2="93" class="arrow" marker-end="url(#d-queue-a)"/><text x="162" y="82" text-anchor="middle">push</text><rect x="200" y="73" width="44" height="40" rx="2" class="box"/><rect x="244" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="266.0" y="97.0" text-anchor="middle" class="t-strong">j4</text><rect x="288" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="310.0" y="97.0" text-anchor="middle" class="t-strong">j3</text><rect x="332" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="354.0" y="97.0" text-anchor="middle" class="t-strong">j2</text><rect x="376" y="73" width="44" height="40" rx="2" class="box-accent"/><text x="398.0" y="97.0" text-anchor="middle" class="t-strong">j1</text><text x="310" y="60" text-anchor="middle" class="t-strong">FIFO queue</text><line x1="424" y1="93" x2="486" y2="93" class="arrow" marker-end="url(#d-queue-a)"/><text x="455" y="82" text-anchor="middle">pop</text><rect x="494" y="50" width="130" height="36" rx="6" class="box-accent"/><text x="559.0" y="72.0" text-anchor="middle" class="t-strong">worker 1</text><rect x="494" y="100" width="130" height="36" rx="6" class="box-accent"/><text x="559.0" y="122.0" text-anchor="middle" class="t-strong">worker 2</text><text x="320" y="160" text-anchor="middle">first in, first out — workers go at their own speed</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="back">
                 <div class="pattern-head">
@@ -1360,7 +1360,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>When the receiver's queue is full, it signals the sender to pause or slow down, so memory does not fill up. Some systems drop or block instead of pausing.</p>
             <p><strong>Use it for:</strong> Streams, message brokers, data pipelines.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 178" role="img" aria-labelledby="d-back-t"><title id="d-back-t">Backpressure: a full queue tells the producer to slow down</title><defs><marker id="d-back-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="60" width="120" height="40" rx="6" class="box"/><text x="76.0" y="84.0" text-anchor="middle" class="t-strong">producer</text><line x1="140" y1="80" x2="172" y2="80" class="arrow" marker-end="url(#d-back-a)"/><rect x="180" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="220" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="260" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="300" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="340" y="60" width="40" height="40" rx="2" class="box-accent"/><rect x="380" y="60" width="40" height="40" rx="2" class="box-accent"/><text x="300" y="46" text-anchor="middle" class="t-red">queue (max 6): FULL</text><line x1="424" y1="80" x2="492" y2="80" class="arrow" marker-end="url(#d-back-a)"/><rect x="500" y="60" width="124" height="40" rx="6" class="box"/><text x="562.0" y="84.0" text-anchor="middle" class="t-strong">consumer</text><text x="562" y="122" text-anchor="middle">slow</text><path d="M300,104 L300,140 L76,140 L76,106" class="arrow-red" marker-end="url(#d-back-a)"/><text x="190" y="162" text-anchor="middle" class="t-red">&quot;slow down&quot; signal</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="shed">
                 <div class="pattern-head">
@@ -1371,7 +1371,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>When the system is overloaded, reject low-priority requests before they use up resources, so the important ones still work. This usually returns <code>503</code>, often with <code>Retry-After</code>, and clients should wait before trying again.</p>
             <p><strong>Use it for:</strong> Keeping checkout alive during a sale, protecting core APIs during spikes.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="d-shed-t"><title id="d-shed-t">Load shedding: under heavy load, low priority work is dropped</title><defs><marker id="d-shed-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="40" width="150" height="34" rx="6" class="box"/><text x="91.0" y="61.0" text-anchor="middle" class="t-strong">checkout · high</text><rect x="16" y="84" width="150" height="34" rx="6" class="box"/><text x="91.0" y="105.0" text-anchor="middle" class="t-strong">search · high</text><rect x="16" y="128" width="150" height="34" rx="6" class="box"/><text x="91.0" y="149.0" text-anchor="middle" class="t-strong">recs · low</text><line x1="172" y1="101" x2="236" y2="101" class="arrow" marker-end="url(#d-shed-a)"/><polygon points="320,46 404,101 320,156 236,101" class="box-accent"/><text x="320" y="97" text-anchor="middle" class="t-strong">load</text><text x="320" y="115" text-anchor="middle">&gt; 80%?</text><line x1="392" y1="86" x2="470" y2="58" class="arrow" marker-end="url(#d-shed-a)"/><rect x="476" y="38" width="148" height="38" rx="6" class="box-accent"/><text x="550.0" y="61.0" text-anchor="middle" class="t-strong">serve high</text><line x1="392" y1="116" x2="470" y2="144" class="arrow" marker-end="url(#d-shed-a)"/><rect x="476" y="126" width="148" height="38" rx="6" class="box-red"/><text x="550.0" y="149.0" text-anchor="middle" class="t-red">drop low (503)</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <div class="category-head" id="failure">
                 <span class="category-eyebrow">Group 4 of 4</span>
@@ -1388,7 +1388,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Set a deadline for every call. If there is no answer in time, give up and return an error. The other side may still finish the work, so be careful when you retry.</p>
             <p><strong>Use it for:</strong> Every network call, database query and external API.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 168" role="img" aria-labelledby="d-timeout-t"><title id="d-timeout-t">Timeout: the call is cut at the 2 second deadline</title><line x1="110" y1="80" x2="624" y2="80" class="lane"/><text x="16" y="84" text-anchor="start" class="t-strong">call</text><rect x="130" y="70" width="270" height="20" rx="3" class="wait"/><rect x="400" y="70" width="160" height="20" rx="3" class="box-faint"/><line x1="400" y1="30" x2="400" y2="130" class="deadline"/><text x="400" y="22" text-anchor="middle" class="t-red">2 s deadline</text><circle cx="400" cy="80" r="9" class="drop"/><text x="130" y="116" text-anchor="middle">start</text><text x="480" y="116" text-anchor="middle">never waited for</text><text x="400" y="152" text-anchor="middle" class="t-red">give up → return an error</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="retry">
                 <div class="pattern-head">
@@ -1399,7 +1399,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>Many errors are short. Retry them, but double the wait after each failure so you do not overload a service that is struggling. Always set a maximum number of tries and a maximum wait. Only retry actions that are safe to repeat (idempotent): reads, or writes with an idempotency key (see Deduplication).</p>
             <p><strong>Use it for:</strong> Network blips, rate-limited APIs, brief outages.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 165" role="img" aria-labelledby="d-retry-t"><title id="d-retry-t">Retry with exponential backoff: waits of 1, 2 and 4 seconds</title><line x1="110" y1="80" x2="624" y2="80" class="lane"/><text x="16" y="84" text-anchor="start" class="t-strong">attempts</text><circle cx="130" cy="80" r="8" class="drop"/><rect x="139" y="74" width="30" height="12" rx="2" class="wait"/><text x="150.0" y="62" text-anchor="middle">1 s</text><circle cx="170" cy="80" r="8" class="drop"/><rect x="179" y="74" width="70" height="12" rx="2" class="wait"/><text x="210.0" y="62" text-anchor="middle">2 s</text><circle cx="250" cy="80" r="8" class="drop"/><rect x="259" y="74" width="150" height="12" rx="2" class="wait"/><text x="330.0" y="62" text-anchor="middle">4 s</text><circle cx="410" cy="80" r="9" class="run"/><text x="410" y="112" text-anchor="middle" class="t-accent">success</text><text x="190" y="112" text-anchor="middle" class="t-red">fail, fail, fail</text><text x="370" y="150" text-anchor="middle">each wait is twice as long as the last</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="jitter">
                 <div class="pattern-head">
@@ -1410,7 +1410,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>If many clients retry on the same schedule, they all hit the server at the same moment. Use a random wait instead of an exact one, for example anywhere between 0 and the backoff time. This spreads them out.</p>
             <p><strong>Use it for:</strong> Any retry or timer used by many clients at once.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 200" role="img" aria-labelledby="d-jitter-t"><title id="d-jitter-t">Jitter: retries spread over time instead of hitting together</title><line x1="110" y1="60" x2="624" y2="60" class="lane"/><text x="16" y="64" text-anchor="start" class="t-strong">no jitter</text><line x1="110" y1="150" x2="624" y2="150" class="lane"/><text x="16" y="154" text-anchor="start" class="t-strong">jitter</text><circle cx="360" cy="40" r="5" class="drop"/><circle cx="360" cy="50" r="5" class="drop"/><circle cx="360" cy="60" r="5" class="drop"/><circle cx="360" cy="70" r="5" class="drop"/><circle cx="360" cy="80" r="5" class="drop"/><text x="470" y="64" text-anchor="middle" class="t-red">all at once → spike</text><circle cx="176" cy="150" r="7" class="run"/><circle cx="238" cy="150" r="7" class="run"/><circle cx="300" cy="150" r="7" class="run"/><circle cx="382" cy="150" r="7" class="run"/><circle cx="450" cy="150" r="7" class="run"/><circle cx="530" cy="150" r="7" class="run"/><text x="370" y="186" text-anchor="middle" class="t-accent">same retries, spread out</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="cb">
                 <div class="pattern-head">
@@ -1421,7 +1421,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>After too many failures in a row, the breaker opens and calls fail fast without waiting. After a pause it goes half-open: one test call checks if the service is back.</p>
             <p><strong>Use it for:</strong> Calls to other services and third-party APIs.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 232" role="img" aria-labelledby="d-cb-t"><title id="d-cb-t">Circuit breaker states: closed, open, half-open</title><defs><marker id="d-cb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><circle cx="110" cy="115" r="46" class="box-accent"/><text x="110" y="112" text-anchor="middle" class="t-strong">CLOSED</text><text x="110" y="130" text-anchor="middle">calls pass</text><circle cx="320" cy="115" r="46" class="box-red"/><text x="320" y="112" text-anchor="middle" class="t-red">OPEN</text><text x="320" y="130" text-anchor="middle">fail fast</text><circle cx="530" cy="115" r="46" class="box"/><text x="530" y="112" text-anchor="middle" class="t-strong">HALF-OPEN</text><text x="530" y="130" text-anchor="middle">test call</text><line x1="158" y1="115" x2="270" y2="115" class="arrow" marker-end="url(#d-cb-a)"/><text x="214" y="105" text-anchor="middle">5 in a row</text><line x1="368" y1="115" x2="480" y2="115" class="arrow" marker-end="url(#d-cb-a)"/><text x="424" y="105" text-anchor="middle">after 30 s</text><path d="M502,78 Q425,22 350,76" class="arrow" marker-end="url(#d-cb-a)"/><text x="425" y="38" text-anchor="middle">test fails</text><path d="M520,161 Q320,230 122,163" class="arrow" marker-end="url(#d-cb-a)"/><text x="320" y="214" text-anchor="middle" class="t-accent">test ok → back to normal</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <section class="pattern" id="fallback">
                 <div class="pattern-head">
@@ -1432,7 +1432,7 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <p>When the main source fails, answer from a backup: a cache, a default value, or a simpler feature.</p>
             <p><strong>Use it for:</strong> Showing cached prices, default recommendations, a read-only mode.</p>
             <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 215" role="img" aria-labelledby="d-fallback-t"><title id="d-fallback-t">Fallback: when the main service fails, use the cache</title><defs><marker id="d-fallback-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="16" y="82" width="104" height="40" rx="6" class="box"/><text x="68.0" y="106.0" text-anchor="middle" class="t-strong">client</text><line x1="124" y1="92" x2="252" y2="54" class="arrow" marker-end="url(#d-fallback-a)"/><text x="170" y="60" text-anchor="middle">1. try</text><rect x="260" y="32" width="180" height="40" rx="6" class="box-red"/><text x="350.0" y="56.0" text-anchor="middle" class="t-red">pricing service ✗</text><line x1="124" y1="112" x2="252" y2="150" class="arrow-dash" marker-end="url(#d-fallback-a)"/><text x="170" y="150" text-anchor="middle">2. fallback</text><rect x="260" y="130" width="180" height="40" rx="6" class="box-accent"/><text x="350.0" y="154.0" text-anchor="middle" class="t-strong">cache (last good) ✓</text><line x1="444" y1="150" x2="504" y2="112" class="arrow" marker-end="url(#d-fallback-a)"/><rect x="510" y="82" width="116" height="40" rx="6" class="box"/><text x="568.0" y="106.0" text-anchor="middle" class="t-strong">show price</text><text x="320" y="200" text-anchor="middle">a slightly old answer beats an error page</text></svg></div>
-                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+                <a href="https://saeed-vayghan.github.io/blog/flow-control-patterns.html#index" class="pattern-top">&uarr; Back to index</a>
             </section>
             <h2 id="cheat-sheet">Cheat Sheet</h2>
             <div class="table-container">
@@ -1501,20 +1501,20 @@ These rules change from time to time. Read the current Google and ADA pages befo
             <div class="toc-container card">
                 <h3>Table of Contents</h3>
                 <ol>
-                    <li><a href="#classic">1. The Classic Golden Path, in One Minute</a></li>
-                    <li><a href="#not-enough">2. Why the Classic Path Is Not Enough Anymore</a></li>
-                    <li><a href="#big-picture">3. The Big Picture</a></li>
-                    <li><a href="#knowledge-base">4. The Supply: A Knowledge Base</a></li>
-                    <li><a href="#agents">5. The Agents and Their Roles</a></li>
-                    <li><a href="#together">6. How the Agents Work Together</a></li>
-                    <li><a href="#flow">7. The Spec-Driven Flow: From Day One to the Customer</a></li>
-                    <li><a href="#onboarding">8. Onboarding: The Biggest Quick Win</a></li>
-                    <li><a href="#principles">9. Keeping the Classic Principles</a></li>
-                    <li><a href="#measuring">10. Measuring the Agentic Path</a></li>
-                    <li><a href="#start">11. How to Start</a></li>
-                    <li><a href="#risks">12. Risks to Watch</a></li>
-                    <li><a href="#takeaways">13. Takeaways</a></li>
-                    <li><a href="#read-more">14. Read More</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#classic">1. The Classic Golden Path, in One Minute</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#not-enough">2. Why the Classic Path Is Not Enough Anymore</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#big-picture">3. The Big Picture</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#knowledge-base">4. The Supply: A Knowledge Base</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#agents">5. The Agents and Their Roles</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#together">6. How the Agents Work Together</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#flow">7. The Spec-Driven Flow: From Day One to the Customer</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#onboarding">8. Onboarding: The Biggest Quick Win</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#principles">9. Keeping the Classic Principles</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#measuring">10. Measuring the Agentic Path</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#start">11. How to Start</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#risks">12. Risks to Watch</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#takeaways">13. Takeaways</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/agentic-golden-paths.html#read-more">14. Read More</a></li>
                 </ol>
             </div>
 
@@ -1769,7 +1769,7 @@ flowchart LR
             <!-- Section 7 -->
             <h2 id="flow">7. The Spec-Driven Flow: From Day One to the Customer</h2>
             <p>
-                The spec is the spine of the agentic path. Every agent reads it, checks against it, and updates it if reality changes. For more on this, see <a href="./spec-driven-development-part-1.html">Spec Driven Development Part 1</a> and <a href="./spec-driven-development-part-2.html">Part 2</a>.
+                The spec is the spine of the agentic path. Every agent reads it, checks against it, and updates it if reality changes. For more on this, see <a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-1.html">Spec Driven Development Part 1</a> and <a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-2.html">Part 2</a>.
             </p>
             <div class="figure-container">
                 <pre class="mermaid">
@@ -1807,7 +1807,7 @@ flowchart LR
                 <li><strong>Release approval:</strong> is it safe to ship now?</li>
             </ol>
             <p>
-                For trunk code, the risky shared parts, add stricter human review. For leaf code, agents can carry more of the load. See <a href="./code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a>.
+                For trunk code, the risky shared parts, add stricter human review. For leaf code, agents can carry more of the load. See <a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a>.
             </p>
 
             <!-- Section 8 -->
@@ -1907,7 +1907,7 @@ flowchart LR
                 </table>
             </div>
             <p>
-                Many of these risks are about the system around the model, not the model itself. <a href="./harness-engineering.html">Harness Engineering</a> covers that side in more depth.
+                Many of these risks are about the system around the model, not the model itself. <a href="https://saeed-vayghan.github.io/blog/harness-engineering.html">Harness Engineering</a> covers that side in more depth.
             </p>
 
             <!-- Section 13 -->
@@ -1926,11 +1926,11 @@ flowchart LR
             <h2 id="read-more">14. Read More</h2>
             <ul>
                 <li><a href="https://github.com/saeed-vayghan/mitra" target="_blank">Mitra: composable AI agent personas</a></li>
-                <li><a href="./spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
-                <li><a href="./spec-driven-development-part-2.html">Why Spec Driven Development, Part 2: The Framework</a></li>
-                <li><a href="./code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a></li>
-                <li><a href="./harness-engineering.html">Harness Engineering</a></li>
-                <li><a href="./claude-code-best-practices.html">Claude Code Best Practices</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-2.html">Why Spec Driven Development, Part 2: The Framework</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html">How to Review Code When AI Writes Most of It</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/harness-engineering.html">Harness Engineering</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html">Claude Code Best Practices</a></li>
             </ul>]]></content:encoded>
     </item>
     <item>
@@ -1953,19 +1953,19 @@ flowchart LR
             <div class="toc-container card">
                 <h3>Table of Contents</h3>
                 <ol>
-                    <li><a href="#big-idea">1. The Big Idea</a></li>
-                    <li><a href="#spec-first">2. Start with the Spec, Not the Code</a></li>
-                    <li><a href="#risk">3. Match Review Depth to Risk</a></li>
-                    <li><a href="#proof">4. Ask for Proof, Not Just Code</a></li>
-                    <li><a href="#small">5. Keep Changes Small</a></li>
-                    <li><a href="#tools">6. Let Tools Handle the Small Stuff</a></li>
-                    <li><a href="#ai-reviewer">7. Use AI as a Second Reviewer</a></li>
-                    <li><a href="#gate">8. Ship Behind a Gate</a></li>
-                    <li><a href="#launch-ready">9. Merge-Ready Is Not Launch-Ready</a></li>
-                    <li><a href="#team">10. Make It a Team Agreement</a></li>
-                    <li><a href="#learn">11. Learn from What Happens</a></li>
-                    <li><a href="#checklist">12. Quick Checklist</a></li>
-                    <li><a href="#read-more">13. Read More</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#big-idea">1. The Big Idea</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#spec-first">2. Start with the Spec, Not the Code</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#risk">3. Match Review Depth to Risk</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#proof">4. Ask for Proof, Not Just Code</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#small">5. Keep Changes Small</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#tools">6. Let Tools Handle the Small Stuff</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#ai-reviewer">7. Use AI as a Second Reviewer</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#gate">8. Ship Behind a Gate</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#launch-ready">9. Merge-Ready Is Not Launch-Ready</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#team">10. Make It a Team Agreement</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#learn">11. Learn from What Happens</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#checklist">12. Quick Checklist</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/code-review-in-the-ai-era.html#read-more">13. Read More</a></li>
                 </ol>
             </div>
 
@@ -1988,7 +1988,7 @@ flowchart LR
                 <li>Once the team agrees on the spec, the code review becomes a simple question: does the code do what the spec says?</li>
             </ul>
             <p>
-                This is the core of Spec Driven Development. If you want the full picture, read <a href="./spec-driven-development-part-1.html">Part 1: The Three Problems</a> and <a href="./spec-driven-development-part-2.html">Part 2: The Framework</a>.
+                This is the core of Spec Driven Development. If you want the full picture, read <a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-1.html">Part 1: The Three Problems</a> and <a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-2.html">Part 2: The Framework</a>.
             </p>
 
             <h2 id="risk">3. Match Review Depth to Risk</h2>
@@ -2023,7 +2023,7 @@ flowchart LR
                 When the proof is good, you can read less code and still trust the result. Watch out for tests that only repeat the implementation. They always pass and tell you nothing.
             </p>
             <p>
-                Proof is also part of the bigger system around the model. See <a href="./harness-engineering.html">Harness Engineering</a> for how constraints and feedback loops make AI output reliable.
+                Proof is also part of the bigger system around the model. See <a href="https://saeed-vayghan.github.io/blog/harness-engineering.html">Harness Engineering</a> for how constraints and feedback loops make AI output reliable.
             </p>
 
             <h2 id="small">5. Keep Changes Small</h2>
@@ -2038,8 +2038,8 @@ flowchart LR
 
             <h2 id="ai-reviewer">7. Use AI as a Second Reviewer</h2>
             <ul>
-                <li>Use a fresh reviewer with no knowledge of how the code was written. An author remembers its own reasoning and tends to defend it. This is the same idea as subagent isolation in <a href="./claude-code-best-practices.html">Claude Code Best Practices</a>.</li>
-                <li>Ask the reviewer to be critical, not polite. <a href="./opus-5-5-prompt-upgrade.html">Opus 5.5: Why Your Old Prompts Need an Upgrade</a> shows a real challenge-me review workflow.</li>
+                <li>Use a fresh reviewer with no knowledge of how the code was written. An author remembers its own reasoning and tends to defend it. This is the same idea as subagent isolation in <a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html">Claude Code Best Practices</a>.</li>
+                <li>Ask the reviewer to be critical, not polite. <a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html">Opus 5.5: Why Your Old Prompts Need an Upgrade</a> shows a real challenge-me review workflow.</li>
                 <li>Treat it as an extra pair of eyes. It does not replace the human owner.</li>
                 <li>Keep the PR description short. A summary longer than the change is a warning sign.</li>
             </ul>
@@ -2063,7 +2063,7 @@ flowchart LR
             </p>
             <ul>
                 <li>Check against the spec</li>
-                <li>Review security, dependencies, and data safety. For agent skills and tools, <a href="./skillspector.html">SkillSpector</a> can help find risky behavior.</li>
+                <li>Review security, dependencies, and data safety. For agent skills and tools, <a href="https://saeed-vayghan.github.io/blog/skillspector.html">SkillSpector</a> can help find risky behavior.</li>
                 <li>Check performance and cost</li>
                 <li>Clean up and polish the details</li>
             </ul>
@@ -2082,7 +2082,7 @@ flowchart LR
                 <li>Who owns each change after it ships</li>
             </ul>
             <p>
-                Whoever opens the PR must be able to explain the change in their own words. If they cannot, it is not ready, no matter who or what wrote it. Keeping these rules in the repo is what <a href="./spec-driven-development-part-2.html#engineering-memory">Building an Engineering Memory</a> is about.
+                Whoever opens the PR must be able to explain the change in their own words. If they cannot, it is not ready, no matter who or what wrote it. Keeping these rules in the repo is what <a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-2.html#engineering-memory">Building an Engineering Memory</a> is about.
             </p>
 
             <h2 id="learn">11. Learn from What Happens</h2>
@@ -2109,12 +2109,12 @@ flowchart LR
 
             <h2 id="read-more">13. Read More</h2>
             <ul>
-                <li><a href="./spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
-                <li><a href="./spec-driven-development-part-2.html#code-review">Why Spec Driven Development, Part 2: Code and PR Review of AI Outputs</a></li>
-                <li><a href="./harness-engineering.html">Harness Engineering</a></li>
-                <li><a href="./claude-code-best-practices.html">Claude Code Best Practices</a></li>
-                <li><a href="./skillspector.html">Securing Your AI Agent Workflows with SkillSpector</a></li>
-                <li><a href="./opus-5-5-prompt-upgrade.html">Opus 5.5: Why Your Old Prompts Need an Upgrade</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-1.html">Why Spec Driven Development, Part 1: The Three Problems</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/spec-driven-development-part-2.html#code-review">Why Spec Driven Development, Part 2: Code and PR Review of AI Outputs</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/harness-engineering.html">Harness Engineering</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html">Claude Code Best Practices</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html">Securing Your AI Agent Workflows with SkillSpector</a></li>
+                <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html">Opus 5.5: Why Your Old Prompts Need an Upgrade</a></li>
             </ul>]]></content:encoded>
     </item>
     <item>
@@ -2137,14 +2137,14 @@ flowchart LR
             <div class="toc-container card">
                 <h3>Table of Contents</h3>
                 <ol>
-                    <li><a href="#what-changed">1. What Changed in Opus 5.5</a></li>
-                    <li><a href="#why-care">2. Why Your Old Prompts Need Attention</a></li>
-                    <li><a href="#what-to-change">3. What to Change in Your Prompts</a></li>
-                    <li><a href="#prompt-audit">4. Upgrading Prompts with /claude-api prompt-audit</a></li>
-                    <li><a href="#why-challenge-me">5. Why a Challenge-Me Workflow Matters</a></li>
-                    <li><a href="#how-upgraded">6. How Challenge-Me Was Upgraded</a></li>
-                    <li><a href="#full-workflow">7. The Full Challenge-Me Workflow</a></li>
-                    <li><a href="#read-more">8. Read More</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#what-changed">1. What Changed in Opus 5.5</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#why-care">2. Why Your Old Prompts Need Attention</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#what-to-change">3. What to Change in Your Prompts</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#prompt-audit">4. Upgrading Prompts with /claude-api prompt-audit</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#why-challenge-me">5. Why a Challenge-Me Workflow Matters</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#how-upgraded">6. How Challenge-Me Was Upgraded</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#full-workflow">7. The Full Challenge-Me Workflow</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/opus-5-5-prompt-upgrade.html#read-more">8. Read More</a></li>
                 </ol>
             </div>
 
@@ -2661,11 +2661,11 @@ If that file already exists, choose a different slug.</code></pre>
             
             <div class="toc-container">
                 <ol>
-                    <li><a href="#the-problem">The Problem: Context Rot</a></li>
-                    <li><a href="#how-rlms-work">How RLMs Work</a></li>
-                    <li><a href="#performance">Performance and Benefits</a></li>
-                    <li><a href="#limitations">Limitations</a></li>
-                    <li><a href="#references">References</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/recursive-language-models-review.html#the-problem">The Problem: Context Rot</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/recursive-language-models-review.html#how-rlms-work">How RLMs Work</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/recursive-language-models-review.html#performance">Performance and Benefits</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/recursive-language-models-review.html#limitations">Limitations</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/recursive-language-models-review.html#references">References</a></li>
                 </ol>
             </div>
 
@@ -2679,7 +2679,7 @@ If that file already exists, choose a different slug.</code></pre>
             </p>
 
             <figure>
-                <img src="../statics/rlm-teaser.png" alt="RLM Architecture Overview" style="max-width: 100%; border-radius: 8px;">
+                <img src="https://saeed-vayghan.github.io/statics/rlm-teaser.png" alt="RLM Architecture Overview" style="max-width: 100%; border-radius: 8px;">
                 <figcaption style="font-size: 0.9em; color: var(--text-description); text-align: center; margin-top: 0.5rem;">
                     An RLM interacting with a REPL environment. Source: <a href="https://alexzhang13.github.io/blog/2025/rlm/" target="_blank">alexzhang13.github.io</a>
                 </figcaption>
@@ -2792,12 +2792,12 @@ response = rlm.completion(massive_context_and_query)
             <div class="toc-container card">
                 <h3 style="margin-top: 0; margin-bottom: 1rem;">Table of Contents</h3>
                 <ol>
-                    <li><a href="#context-commands">1. Context Commands &amp; Usage</a></li>
-                    <li><a href="#auto-compact-config">2. Auto-Compact Window Configuration</a></li>
-                    <li><a href="#context-rot">3. Context Rot &amp; The 60% Rule</a></li>
-                    <li><a href="#preservation-instructions">4. Preservation Instructions Guide</a></li>
-                    <li><a href="#compaction-workflow">5. Practical Compaction Workflow</a></li>
-                    <li><a href="#saving-space-tips">6. Best Practices for Saving Context Space</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-context-management.html#context-commands">1. Context Commands &amp; Usage</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-context-management.html#auto-compact-config">2. Auto-Compact Window Configuration</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-context-management.html#context-rot">3. Context Rot &amp; The 60% Rule</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-context-management.html#preservation-instructions">4. Preservation Instructions Guide</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-context-management.html#compaction-workflow">5. Practical Compaction Workflow</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-context-management.html#saving-space-tips">6. Best Practices for Saving Context Space</a></li>
                 </ol>
             </div>
 
@@ -3018,9 +3018,9 @@ response = rlm.completion(massive_context_and_query)
 
             <div class="toc-container">
                 <ol>
-                    <li><a href="#part-1-git-submodule">Part 1: Git Submodule</a></li>
-                    <li><a href="#part-2-git-subtree">Part 2: Git Subtree</a></li>
-                    <li><a href="#part-3-comparison">Part 3: Submodule vs. Subtree Comparison</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/git-submodule-vs-subtree.html#part-1-git-submodule">Part 1: Git Submodule</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/git-submodule-vs-subtree.html#part-2-git-subtree">Part 2: Git Subtree</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/git-submodule-vs-subtree.html#part-3-comparison">Part 3: Submodule vs. Subtree Comparison</a></li>
                 </ol>
             </div>
 
@@ -3321,16 +3321,16 @@ response = rlm.completion(massive_context_and_query)
             <!-- Table of Contents -->
             <div class="toc-container">
                 <ol>
-                    <li><a href="#what-is-skillspector">What is SkillSpector?</a></li>
-                    <li><a href="#why-should-you-use-it">Why Should You Use It?</a></li>
-                    <li><a href="#how-to-use-skillspector">How to Use SkillSpector</a>
+                    <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#what-is-skillspector">What is SkillSpector?</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#why-should-you-use-it">Why Should You Use It?</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#how-to-use-skillspector">How to Use SkillSpector</a>
                         <ol>
-                            <li><a href="#scanning-a-single-skill">Scanning a Single Skill</a></li>
-                            <li><a href="#scanning-an-entire-repository">Scanning an Entire Repository</a></li>
+                            <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#scanning-a-single-skill">Scanning a Single Skill</a></li>
+                            <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#scanning-an-entire-repository">Scanning an Entire Repository</a></li>
                         </ol>
                     </li>
-                    <li><a href="#a-real-world-lesson-on-trust">A Real-World Lesson on Trust</a></li>
-                    <li><a href="#conclusion">Conclusion</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#a-real-world-lesson-on-trust">A Real-World Lesson on Trust</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/skillspector.html#conclusion">Conclusion</a></li>
                 </ol>
             </div>
 
@@ -4777,19 +4777,19 @@ docs/
             <div class="toc-container card">
                 <h3 style="margin-top: 0; margin-bottom: 1rem;">Table of Contents</h3>
                 <ol>
-                    <li><a href="#claude-md-best-practices">CLAUDE.md Best Practices</a></li>
-                    <li><a href="#memory-noise">Keep Memory Selective &amp; Avoid Noise</a></li>
-                    <li><a href="#explore-research-plan">Explore, Research, Plan, Execute</a></li>
-                    <li><a href="#subagents-isolation">Use Subagents to Isolate Context</a></li>
-                    <li><a href="#git-worktrees">Use Worktrees for Parallel Work</a></li>
-                    <li><a href="#configure-permissions">Configure Permissions</a></li>
-                    <li><a href="#automation-hooks">Use Hooks for Automation</a></li>
-                    <li><a href="#harness-engineering">The Harness Engineering Matters</a></li>
-                    <li><a href="#machine-comments">Source Code Comments for Machines</a></li>
-                    <li><a href="#compaction-strategies">Five Compaction Strategies</a></li>
-                    <li><a href="#resumable-sessions">Sessions are Persistent &amp; Resumable</a></li>
-                    <li><a href="#skills-knowledge">Skills Are for Reusable Knowledge</a></li>
-                    <li><a href="#commands-rules">Commands / Rules and etc</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#claude-md-best-practices">CLAUDE.md Best Practices</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#memory-noise">Keep Memory Selective &amp; Avoid Noise</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#explore-research-plan">Explore, Research, Plan, Execute</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#subagents-isolation">Use Subagents to Isolate Context</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#git-worktrees">Use Worktrees for Parallel Work</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#configure-permissions">Configure Permissions</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#automation-hooks">Use Hooks for Automation</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#harness-engineering">The Harness Engineering Matters</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#machine-comments">Source Code Comments for Machines</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#compaction-strategies">Five Compaction Strategies</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#resumable-sessions">Sessions are Persistent &amp; Resumable</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#skills-knowledge">Skills Are for Reusable Knowledge</a></li>
+                    <li><a href="https://saeed-vayghan.github.io/blog/claude-code-best-practices.html#commands-rules">Commands / Rules and etc</a></li>
                 </ol>
             </div>
 
@@ -5139,7 +5139,7 @@ claude --worktree bugfix-123</code></pre>
             </p>
             <p>
                 Instead of treating code agents as black boxes, you should build scaffolding structures (like test suites and verification environments) to guide their tool usage and verify outputs. Read our complete guide on <a
-                    href="./harness-engineering.html">Harness Engineering</a> for a detailed analysis of this discipline.
+                    href="https://saeed-vayghan.github.io/blog/harness-engineering.html">Harness Engineering</a> for a detailed analysis of this discipline.
             </p>
 
             <!-- ===================== 9. Source code comments for machines ===================== -->
@@ -5337,7 +5337,7 @@ claude --fork-session &lt;sessionId&gt;</code></pre>
             <h3>3. Stay Safe</h3>
             <p>
                 To keep your computer secure from rogue command execution or buggy script loops, agent code must always run within isolated terminal sandboxes. Read our detailed guide on how sandboxing boundaries keep your environment secure: <a
-                    href="./agy-security-part-1.html">Understanding the Terminal Sandbox for AI Agents</a>.
+                    href="https://saeed-vayghan.github.io/blog/agy-security-part-1.html">Understanding the Terminal Sandbox for AI Agents</a>.
             </p>
 
             <hr class="content-divider">
@@ -5356,7 +5356,7 @@ claude --fork-session &lt;sessionId&gt;</code></pre>
             <h3>5. Don't Get Confused</h3>
             <p>
                 As conversations stretch, context windows fill up with bulky log traces and old file contents, causing performance degradation and loops. To prevent this, actively compress your session. Check out our comprehensive guide on context
-                management, pruning, and compaction commands: <a href="./context-fix-strategies.html">Context Fix Strategies</a>.
+                management, pruning, and compaction commands: <a href="https://saeed-vayghan.github.io/blog/context-fix-strategies.html">Context Fix Strategies</a>.
             </p>
 
             <hr class="content-divider">
@@ -5704,7 +5704,7 @@ flowchart TD
                 optimized, read our companion guide:
             </p>
             <p>
-                👉 <strong><a href="./context-fix-strategies.html">Context Fix Strategies &rarr;</a></strong>
+                👉 <strong><a href="https://saeed-vayghan.github.io/blog/context-fix-strategies.html">Context Fix Strategies &rarr;</a></strong>
             </p>]]></content:encoded>
     </item>
     <item>
@@ -6230,7 +6230,7 @@ print(rlm.completion("find the nearest city to stockholm and tell me how far is 
             </div>
 
             <p>If you think the Gemini CLI is just a simple chatbot, look closer at the logs. It is actually a sophisticated <strong>Multi-Agent System</strong> that acts more like a corporate team than a single AI.</p>
-            <p>I explained how you can check any LLM req/res logs on your machine in a separate blog post, please check <a href="./intercepting-llm-prompts-mitmproxy.html">this post</a> for more details.</p>
+            <p>I explained how you can check any LLM req/res logs on your machine in a separate blog post, please check <a href="https://saeed-vayghan.github.io/blog/intercepting-llm-prompts-mitmproxy.html">this post</a> for more details.</p>
             <p>I analyzed the raw request/response logs from a recent session, and here is exactly how it works—step by step, using the actual data traffic.</p>
 
             <h3>The "Traffic Cop" (The Router)</h3>

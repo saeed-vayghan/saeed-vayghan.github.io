@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urljoin
 import os
 from xml.sax.saxutils import escape
 from datetime import datetime
@@ -72,6 +73,12 @@ for match in matches:
                 article_match = article_pattern.search(post_html)
                 if article_match:
                     full_content = article_match.group(1).strip()
+                    # Feed readers do not know the post's address, so make
+                    # relative links and image paths absolute (./x, ../x, #id).
+                    full_content = re.sub(
+                        r'(href|src)="(?![a-zA-Z][a-zA-Z0-9+.-]*:)([^"]*)"',
+                        lambda m: '%s="%s"' % (m.group(1), urljoin(link, m.group(2))),
+                        full_content)
     
     items += f"""
     <item>

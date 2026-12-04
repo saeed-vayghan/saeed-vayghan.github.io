@@ -74,7 +74,7 @@
                 </div>
             </div>
 
-<p>There are more than a dozen popular frameworks for building AI agents. Each one has fans, and each one changes quickly. In 2026 alone, AutoGen was archived, Semantic Kernel was folded into Microsoft Agent Framework, and Flowise was archived. So the real skill is not knowing the "best" framework. It is having a <strong>repeatable way to choose</strong>, and knowing what each choice will cost you later.</p>
+<p>There are more than a dozen popular frameworks for building AI agents. Each one has fans, and each one changes quickly. Over the past year or so, AutoGen was archived, Semantic Kernel's agent work moved to its successor, Microsoft Agent Framework, and Flowise was archived. So the real skill is not knowing the "best" framework. It is having a <strong>repeatable way to choose</strong>, and knowing what each choice will cost you later.</p>
 <p>This post explains that way of thinking. It is also the logic behind my interactive tool, the <a href="../projects/agent-framework-picker/index.html">Agent Framework Picker</a>, which asks you about 20 short questions and recommends two options.</p>
 <blockquote>The best framework is often the one you do not add yet. Start with the simplest thing that works, and add a framework when a real need appears.</blockquote>
 
@@ -94,9 +94,9 @@
 </div>
 
 <h2 id="need">1. First Question: Do You Need One?</h2>
-<p>An agent is a loop: the model reads the situation, picks a tool, sees the result, and repeats until the job is done. You can write that loop yourself in about a hundred lines on top of the model's API. A framework is worth it only when it saves you from building something hard, such as saving progress, pausing for a person, or coordinating several agents.</p>
+<p>An agent is a loop: the model reads the situation, picks a tool, sees the result, and repeats until the job is done. You can write that loop yourself in a few dozen lines on top of the model's API. A framework is worth it only when it saves you from building something hard, such as saving progress, pausing for a person, or coordinating several agents.</p>
 <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 338" role="img" aria-labelledby="fw-need-t"><title id="fw-need-t">Do you need a framework? Three questions decide it</title><defs><marker id="fw-need-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="8.0" y="14.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="39.0" text-anchor="middle" class="t-strong">Will several agents</text><text x="158.0" y="57.0" text-anchor="middle">work together?</text><rect x="362.0" y="14.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="39.0" text-anchor="middle" class="t-strong">Use a framework</text><text x="497.0" y="57.0" text-anchor="middle">for hand-offs and roles</text><line x1="310.0" y1="43.0" x2="360.0" y2="43.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="36.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="73.0" x2="158.0" y2="96.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="89.0" text-anchor="start">no</text><rect x="8.0" y="98.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="123.0" text-anchor="middle" class="t-strong">Does one task run for</text><text x="158.0" y="141.0" text-anchor="middle">hours or days?</text><rect x="362.0" y="98.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="123.0" text-anchor="middle" class="t-strong">Use a framework that</text><text x="497.0" y="141.0" text-anchor="middle">saves progress</text><line x1="310.0" y1="127.0" x2="360.0" y2="127.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="120.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="157.0" x2="158.0" y2="180.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="173.0" text-anchor="start">no</text><rect x="8.0" y="182.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="207.0" text-anchor="middle" class="t-strong">Must a person approve</text><text x="158.0" y="225.0" text-anchor="middle">in the middle of a run?</text><rect x="362.0" y="182.0" width="270.0" height="58.0" rx="6" class="box-accent"/><text x="497.0" y="207.0" text-anchor="middle" class="t-strong">Use a framework that</text><text x="497.0" y="225.0" text-anchor="middle">can pause and resume</text><line x1="310.0" y1="211.0" x2="360.0" y2="211.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="335.0" y="204.0" text-anchor="middle" class="t-accent">yes</text><line x1="158.0" y1="241.0" x2="158.0" y2="264.0" class="arrow" marker-end="url(#fw-need-a)"/><text x="168.0" y="257.0" text-anchor="start">no</text><rect x="8.0" y="266.0" width="300.0" height="58.0" rx="6" class="box"/><text x="158.0" y="291.0" text-anchor="middle" class="t-strong">No framework yet:</text><text x="158.0" y="309.0" text-anchor="middle">call the model API</text></svg></div>
-<p>If all three answers are "no", start without a framework. You keep full control, you have fewer dependencies, and you will understand your own agent better. One exception: if the agent needs to use a computer (shell, files, a browser) and you already use Claude, the vendor's own SDK gives you tested tools for free.</p>
+<p>If all three answers are "no", start without a framework. This assumes one agent with a short, simple loop, built by developers. If the flow has many steps and branches, or no developers will build it, read on. You keep full control, you have fewer dependencies, and you will understand your own agent better. One exception: if the agent needs to use a computer (shell, files, a browser) and you already use Claude, the vendor's own SDK gives you tested tools for free.</p>
 
 <h2 id="algo">2. Choosing Like an Algorithm</h2>
 <p>When people choose a tool, they often start with what is popular, then look for reasons. A better way is to treat the choice like a small algorithm. You run the same steps every time, so you can explain the answer and repeat it with new facts.</p>
@@ -107,13 +107,13 @@
 <tbody>
 <tr><td><strong>1 Filter</strong></td><td>Remove options that cannot work. This is yes or no, not a score.</td><td>Your team writes TypeScript, so Python-only tools are out.</td></tr>
 <tr><td><strong>2 Score</strong></td><td>For each answer, add points to options that fit and take points from those that fit badly.</td><td>"People approve steps" adds points to tools that can pause a run.</td></tr>
-<tr><td><strong>3 Simplify</strong></td><td>If the top two are close, and the simpler one handles your key needs, pick the simpler one.</td><td>No framework scores almost as well as a big one, so start with no framework.</td></tr>
+<tr><td><strong>3 Simplify</strong></td><td>If the top two are close, and the simpler one handles your key needs, pick the simpler one.</td><td>PydanticAI is one point ahead of no framework, and no framework handles your scope, run length and approvals just as well, so start with no framework.</td></tr>
 <tr><td><strong>4 Add</strong></td><td>Add the extra pieces and warnings your answers call for.</td><td>Long runs: add a durable engine. Messy PDFs: add a document tool.</td></tr>
 <tr><td><strong>5 Test</strong></td><td>Build the same small task with your top two and compare.</td><td>Compare cost, speed and how each one fails.</td></tr>
 </tbody>
 </table>
 </div>
-<p>The order matters. Filtering first stops a high score from hiding a deal-breaker. Preferring simple last stops a large tool from winning only because it "does more".</p>
+<p>The order matters. Filtering first stops a high score from hiding a deal-breaker. Simplifying after scoring stops a large tool from winning only because it "does more".</p>
 
 <h2 id="limits">3. Hard Limits vs Preferences</h2>
 <p>Some answers end the discussion. Others only shift the balance. Mixing these two up is the most common mistake in technical choices.</p>
@@ -158,7 +158,7 @@
 </tbody>
 </table>
 </div>
-<p>A good habit: if you build a prototype, write down now what would have to change for production. That list is often the real reason to pick one framework over another.</p>
+<p>A good habit: if you build a prototype, write down now what would have to change for production. That list is often the real reason to pick one framework over another. (In the picker, this answer does not change the ranking. It changes the warnings and the plan; questions such as "how often can you upgrade?" carry the difference.)</p>
 
 <h2 id="cost">6. Every Choice Has a Later Cost</h2>
 <p>Thinking about alternatives is not only "which is better today". It is also "what will this choice cost us in a year?"</p>
@@ -179,9 +179,9 @@
 <h2 id="example">7. A Worked Example</h2>
 <p>A team writes TypeScript, uses Claude on AWS, and wants a production agent that reads documents, runs for a few minutes, and waits for a person to approve some steps. The team is new to agents and the budget is tight.</p>
 <ol>
-<li><strong>Filter:</strong> Python-only tools are removed. LangGraph stays, because it has an official TypeScript version, LangGraph.js.</li>
-<li><strong>Need check:</strong> people approve steps, so "no framework" is not enough.</li>
+<li><strong>Filter:</strong> Python-only tools are removed. LangGraph stays, because it has an official TypeScript version, LangGraph.js. People approve steps, so "no framework" is removed too.</li>
 <li><strong>Score:</strong> LangGraph.js leads on approvals and a stable API. Strands Agents for TypeScript is one point behind, helped by AWS.</li>
+<li><strong>Simplify:</strong> there is no simpler option close enough to the top that also handles approvals, so the order stays.</li>
 <li><strong>Add:</strong> a document tool. For prompt tuning, DSPy is Python only, so it runs as a separate script.</li>
 <li><strong>Test:</strong> the two are close, so the advice is to build the same small task in both and compare.</li>
 </ol>
