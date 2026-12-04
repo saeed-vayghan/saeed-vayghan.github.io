@@ -1,0 +1,54 @@
+/* ==========================================================================
+   Agent framework picker - styles special to this picker
+   (status badges, "your stack" tags, principle cards).
+   Shared wizard styles: ../utils/wizard.css. Colours come from the global
+   tokens in statics/styles.css, so light and dark mode both work.
+   ========================================================================== */
+
+/* ---------- Status badges (never colour alone: each badge is a word) ---------- */
+.afp-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0.5rem 0 0.25rem; }
+.afp-badge { display: inline-block; padding: 0.1rem 0.55rem; border: 1px solid var(--border-strong); border-radius: var(--r-pill); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.04em; color: var(--text-muted); white-space: nowrap; }
+.afp-badge-ok { border-color: var(--mint-500); color: var(--primary); }
+.afp-badge-warn { border-color: color-mix(in srgb, var(--viz-red) 45%, var(--border-strong)); border-style: dashed; color: var(--text-color); }
+.afp-badge-bad { border-color: var(--viz-red); color: var(--viz-red); }
+.wz-option .afp-badges { margin: 0.35rem 0 0; }
+
+/* ---------- "Which options does it compare?": four columns, fewer on small screens ---------- */
+.wz-options { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1000px) { .wz-options { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px)  { .wz-options { grid-template-columns: 1fr; } }
+
+/* ---------- Your stack: the chosen option plus the layers added beside it ---------- */
+.afp-stack { display: flex; flex-direction: column; gap: 0.6rem; }
+.afp-stack-title { font-family: var(--font-mono); font-size: var(--fs-meta); text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-muted); }
+.afp-stack-tags { display: flex; flex-wrap: wrap; gap: 0.4rem 0.5rem; align-items: center; }
+.afp-tag { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.7rem; border: 1px solid var(--border-color); border-radius: var(--r-pill); background: var(--bg-color); color: var(--text-color); font-size: var(--fs-small); line-height: 1.3; }
+.afp-tag-core { border: 2px solid var(--mint-500); font-weight: 700; }
+.afp-tag-layer { border-style: dashed; }
+.afp-plus { color: var(--primary); font-weight: 700; }
+.afp-tag-group { font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); }
+
+.afp-stack-big { margin: 1rem 0 1.25rem; padding: 1rem 1.1rem; background: var(--card-bg); border: 1px solid var(--border-color); border-radius: 10px; }
+.wz-pick:not(.is-first) .afp-stack-big { background: var(--bg-color); }
+.afp-stack-big .afp-tag { font-size: 0.92rem; padding: 0.35rem 0.85rem; }
+.afp-stack-small { margin-top: 0.5rem; }
+.afp-stack-small .afp-tag { font-size: 0.75rem; padding: 0.15rem 0.55rem; }
+
+/* ---------- Principles ---------- */
+.afp-principles { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 0.75rem; margin-top: 0.75rem; }
+.afp-principle { padding: 0.9rem 1.05rem; background: var(--card-bg); border: 1px solid var(--border-color); border-left: 3px solid var(--mint-500); border-radius: 10px; font-size: var(--fs-small); line-height: 1.55; color: var(--text-description); }
+.afp-principle p + p { margin-top: 0.4rem; }
+.afp-principle-name { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; font-size: 0.98rem; font-weight: 600; color: var(--text-color); }
+.afp-principle strong { color: var(--text-color); }
+.afp-origin { font-family: var(--font-mono); font-size: 0.65rem; font-weight: 400; text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-muted); border: 1px solid var(--border-color); border-radius: var(--r-pill); padding: 0.05rem 0.45rem; white-space: nowrap; }
+
+/* ---------- Results extras ---------- */
+.afp-stale { border-left: 4px solid var(--viz-red); }
+.afp-trial { margin-top: 0.25rem; }
+.afp-asof { margin-top: 1.25rem; }
+
+/* ---------- Language line on result cards ---------- */
+.afp-version-of { margin-top: 0.15rem; font-size: var(--fs-small); color: var(--text-muted); }
+.afp-lang { margin: 0.6rem 0 0.25rem; font-size: var(--fs-small); color: var(--text-description); }
+.afp-lang strong { color: var(--primary); }
+.afp-lang.is-missing strong { color: var(--viz-red); }

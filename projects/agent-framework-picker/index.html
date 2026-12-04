@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <title>Which Agent Framework Should You Use? A Step-by-Step Picker | Saeed Vayghani</title>
+    <meta name="description" content="A step-by-step interactive tool that compares no framework, the 14 most used AI agent frameworks (LangGraph, OpenAI Agents SDK, Claude Agent SDK, CrewAI, Google ADK, Mastra, PydanticAI and more) and low-code builders, and recommends the two that fit your language, model, cloud, run time and team.">
+    <meta name="keywords" content="AI agent frameworks, LangGraph, OpenAI Agents SDK, Claude Agent SDK, CrewAI, Google ADK, Microsoft Agent Framework, Mastra, PydanticAI, Vercel AI SDK, agentic systems, decision tool, Saeed Vayghani">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/projects/agent-framework-picker/index.html">
+    <meta property="og:title" content="Which Agent Framework Should You Use? A Step-by-Step Picker | Saeed Vayghani">
+    <meta property="og:description" content="Answer plain questions one at a time and get the two agent frameworks that fit your case, what to add beside them, and what to watch out for. Often the answer is: no framework yet.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/projects/agent-framework-picker/index.html">
+    <meta name="twitter:title" content="Which Agent Framework Should You Use? A Step-by-Step Picker | Saeed Vayghani">
+    <meta name="twitter:description" content="Answer plain questions one at a time and get the two agent frameworks that fit your case, what to add beside them, and what to watch out for. Often the answer is: no framework yet.">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../statics/styles.css">
+    <link rel="stylesheet" href="../utils/wizard.css">
+    <link rel="stylesheet" href="./picker.css">
+    <script src="../../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../../index.html">Home</a></li>
+                    <li><a href="../../projects/index.html" class="active">Projects</a></li>
+                    <li><a href="../../blog/index.html">Blog</a></li>
+                    <li><a href="../../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="../index.html" class="back-link">
+            &larr; Back to Projects
+        </a>
+
+        <section class="hero">
+            <h1 class="project-hero-title">Agent Framework Picker</h1>
+            <p class="project-hero-desc">LangGraph, CrewAI, the OpenAI or Claude SDK, Google ADK, PydanticAI, Mastra, or no framework at all? Answer plain questions, one at a time, and find out which fits your case, what to add beside it, and what to watch out for.</p>
+        </section>
+
+        <aside class="wz-disclaimer" role="note">
+            <p class="wz-disclaimer-title">A guide, not a final answer</p>
+            <p>This tool will not be right in every situation. Its scores and rules come from my own experience of building agent systems and from public sources checked in December 2026, not from a benchmark. Agent frameworks change every month, so treat the result as a short list to try, then build the same small task with your top 2 and compare them yourself.</p>
+        </aside>
+
+        <section>
+            <div id="wz-app" class="wz">
+                <p class="wz-loading">Loading the picker&hellip;</p>
+            </div>
+            <noscript>
+                <p>This tool needs JavaScript to run. Please turn it on and reload the page.</p>
+            </noscript>
+        </section>
+
+        <section class="project-content">
+            <h2>How it decides</h2>
+            <ul>
+                <li><strong>Framework or not:</strong> small agents with no long runs, approvals or teams of agents start with no framework.</li>
+                <li><strong>Hard limits first:</strong> language, model, licence and network rules remove options before any points count.</li>
+                <li><strong>Points:</strong> each answer makes some options a better match and others a worse one.</li>
+                <li><strong>Stack, not just a name:</strong> durable engines, DSPy and document tools are added beside the winner when needed.</li>
+                <li><strong>Facts, not stars:</strong> status badges show how stable and maintained each option is; popularity never adds points.</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/js-yaml@4.1.0/dist/js-yaml.min.js" integrity="sha384-+pxiN6T7yvpryuJmE1gM9PX7yQit15auDb+ZwwvJOd/4be2Cie5/IuVXgQb/S9du" crossorigin="anonymous"></script>
+    <script src="../utils/wizard-kit.js"></script>
+    <script src="./knowledge.yaml.js"></script>
+    <script src="./flow.yaml.js"></script>
+    <script src="./picker.js"></script>
+</body>
+
+</html>
