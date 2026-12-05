@@ -50,6 +50,11 @@
   
   <!-- Blog Posts -->
   <url>
+    <loc>https://saeed-vayghan.github.io/blog/ai-agent-types.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

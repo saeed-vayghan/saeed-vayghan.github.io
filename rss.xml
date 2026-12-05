@@ -8,6 +8,580 @@
     <atom:link href="https://saeed-vayghan.github.io/rss.xml" rel="self" type="application/rss+xml" />
 
     <item>
+        <title>AI Agent Types in Simple English: 19 Ways an Agent Can Think and Work</title>
+        <link>https://saeed-vayghan.github.io/blog/ai-agent-types.html</link>
+        <guid>https://saeed-vayghan.github.io/blog/ai-agent-types.html</guid>
+        <pubDate>Sat, 05 Dec 2026 00:00:00 +0000</pubDate>
+        <description>A friendly guide to AI agent types: reflex, router, ReAct, planner, reflection, deep research, multi-agent and more. Each one with a diagram, two real examples, strengths, weaknesses and when to use it.</description>
+        <content:encoded><![CDATA[<div class="post-header">
+                <h1 class="post-title">AI Agent Types in Simple English: 19 Ways an Agent Can Think and Work</h1>
+                <time class="post-date">December 5, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-media">AI Agents</span>
+                    <span class="pill-tag pill-fintech">LLMs</span>
+                    <span class="pill-tag pill-realestate">Architecture</span>
+                </div>
+            </div>
+            <p>"Agent" is one word for many different things. A bot that sorts emails by keyword is called an agent. So is a system that spends twenty minutes reading a hundred web pages to write a report. They have almost nothing in common, except that a program decides what to do next.</p>
+            <p>This post gives you a simple map of the common <strong>agent types</strong>. For each one you get a one-line idea, a picture of how it works, two everyday examples, its strengths and weaknesses, and when to use it.</p>
+
+            <h2 id="start">Start Here: Agents Are Ways of Working</h2>
+            <p>The easiest way to understand agent types is to think about people at work. A cashier follows fixed rules. A detective follows one clue at a time. A project manager writes a plan first. An editor checks the work before it goes out. None of these is "the best worker". Each one fits a different kind of job.</p>
+            <p>Agent types are the same. Each is a <strong>way of working</strong>, with its own speed, cost and risk. To keep the map simple, every type in this post answers one of three questions:</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 100" role="img" aria-labelledby="at-groups-t"><title id="at-groups-t">Three questions sort the common agent types</title><defs><marker id="at-groups-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="10.0" width="202.7" height="80.0" rx="6" class="box-accent"/><text x="107.3" y="37.0" text-anchor="middle" class="t-strong">1. How it thinks</text><text x="107.3" y="55.0" text-anchor="middle">9 types</text><text x="107.3" y="73.0" text-anchor="middle">the core loop</text><rect x="218.7" y="10.0" width="202.7" height="80.0" rx="6" class="box"/><text x="320.0" y="37.0" text-anchor="middle" class="t-strong">2. What it works on</text><text x="320.0" y="55.0" text-anchor="middle">5 types</text><text x="320.0" y="73.0" text-anchor="middle">the job it does</text><rect x="431.3" y="10.0" width="202.7" height="80.0" rx="6" class="box"/><text x="532.7" y="37.0" text-anchor="middle" class="t-strong">3. How it runs</text><text x="532.7" y="55.0" text-anchor="middle">5 types</text><text x="532.7" y="73.0" text-anchor="middle">its place in a system</text></svg></div>
+            <ul>
+                <li><strong>How does it think?</strong> The core loop between task and answer. Every agent has at least one of these at its heart, and many mix a few.</li>
+                <li><strong>What does it work on?</strong> Types built for one job, such as research, code or a screen. They reuse a core loop inside.</li>
+                <li><strong>How does it run in your system?</strong> Add-ons for memory, approvals, triggers and teamwork. You can add them to any loop.</li>
+            </ul>
+            <p>The main core loops sit on a dial. The further right, the more the agent thinks before it acts. That brings more power, but also more cost, more delay and more ways to fail:</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 310" role="img" aria-labelledby="at-dial-t"><title id="at-dial-t">The thinking dial: each step thinks more before it acts</title><defs><marker id="at-dial-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="10.0" y="230.0" width="97.3" height="34.0" rx="6" class="box"/><text x="58.7" y="245.0" text-anchor="middle" class="t-strong">Reflex</text><text x="58.7" y="260.0" text-anchor="middle">fixed rule</text><rect x="113.3" y="190.0" width="97.3" height="34.0" rx="6" class="box"/><text x="162.0" y="205.0" text-anchor="middle" class="t-strong">Router</text><text x="162.0" y="220.0" text-anchor="middle">one choice</text><rect x="216.7" y="150.0" width="97.3" height="34.0" rx="6" class="box-accent"/><text x="265.3" y="165.0" text-anchor="middle" class="t-strong">ReAct</text><text x="265.3" y="180.0" text-anchor="middle">step-wise</text><rect x="320.0" y="110.0" width="97.3" height="34.0" rx="6" class="box-accent"/><text x="368.7" y="125.0" text-anchor="middle" class="t-strong">Planner</text><text x="368.7" y="140.0" text-anchor="middle">plan first</text><rect x="423.3" y="70.0" width="97.3" height="34.0" rx="6" class="box-accent"/><text x="472.0" y="85.0" text-anchor="middle" class="t-strong">Reflection</text><text x="472.0" y="100.0" text-anchor="middle">self-check</text><rect x="526.7" y="30.0" width="97.3" height="34.0" rx="6" class="box-red"/><text x="575.3" y="45.0" text-anchor="middle" class="t-strong">Tree search</text><text x="575.3" y="60.0" text-anchor="middle">many paths</text><line x1="14.0" y1="288.0" x2="626.0" y2="288.0" class="arrow" marker-end="url(#at-dial-a)"/><text x="14.0" y="304.0" text-anchor="start">fast, cheap, predictable</text><text x="626.0" y="304.0" text-anchor="end">more power, cost, risk</text></svg></div>
+            <blockquote>One rule for every type: start with the simplest one that does the job. Move up the dial only when a test shows you need to.</blockquote>
+
+            <h2 id="index">Index</h2>
+            <p>19 agent types in 3 groups. Click any type to jump to it. In the diagrams, a green box is the key step, a red box is a check or a risk, and a dashed box is a path that was not taken.</p>
+            <div class="table-container">
+                <table class="index-table">
+                    <thead>
+                        <tr><th>#</th><th>Agent type</th><th>The idea in one line</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#think">1. How Does It Think?</a></td></tr>
+                        <tr><td>01</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#reflex">Reflex Agent</a></td><td>If this, then that.</td></tr>
+                        <tr><td>02</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#router">Router Agent</a></td><td>Read it, then send it to the right place.</td></tr>
+                        <tr><td>03</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#react">ReAct Agent</a></td><td>Think a little, act, look, repeat.</td></tr>
+                        <tr><td>04</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#tools">Tool-Calling Agent</a></td><td>The model asks; your code does.</td></tr>
+                        <tr><td>05</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#plan">Planner-Executor Agent</a></td><td>Plan first, then do.</td></tr>
+                        <tr><td>06</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#decomp">Query-Decomposition Agent</a></td><td>Split the hard question into easy ones.</td></tr>
+                        <tr><td>07</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#reflect">Reflection Agent</a></td><td>Check your work before you hand it in.</td></tr>
+                        <tr><td>08</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#tree">Tree-Search Agent</a></td><td>Try several paths, keep the best.</td></tr>
+                        <tr><td>09</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#code">Code-Acting Agent</a></td><td>Write a small program instead of many clicks.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#job">2. What Does It Work On?</a></td></tr>
+                        <tr><td>10</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#rag">Retrieval Agent (Agentic RAG)</a></td><td>Search, judge, search again.</td></tr>
+                        <tr><td>11</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#deep">Deep Research Agent</a></td><td>Plan the research, read a lot, write the report.</td></tr>
+                        <tr><td>12</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#coding">Coding Agent</a></td><td>Edit, test, fix, repeat.</td></tr>
+                        <tr><td>13</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#computer">Computer-Use Agent</a></td><td>Use the screen like a person.</td></tr>
+                        <tr><td>14</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#voice">Voice Agent</a></td><td>Talk and listen in real time.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#run">3. How Does It Run in Your System?</a></td></tr>
+                        <tr><td>15</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#memory">Memory Agent</a></td><td>Remember the user across sessions.</td></tr>
+                        <tr><td>16</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#hitl">Human-in-the-Loop Agent</a></td><td>Ask before you do anything risky.</td></tr>
+                        <tr><td>17</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#event">Event-Driven (Ambient) Agent</a></td><td>Wake up when something happens.</td></tr>
+                        <tr><td>18</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#multi">Multi-Agent System</a></td><td>Split the work across a team.</td></tr>
+                        <tr><td>19</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#learn">Learning Agent</a></td><td>Get better with every task.</td></tr>
+                        <tr class="index-group"><td colspan="3">Extra: <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#choose">How to Choose</a> &middot; <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#together">Mixing Types</a> &middot; <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#cheat-sheet">Cheat Sheet</a></td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="category-head" id="think">
+                <span class="category-eyebrow">Group 1 of 3</span>
+                <h2>How Does It Think?</h2>
+                <p>These types describe the core loop: what the agent does between getting a task and giving an answer. They go from no thinking at all to trying many paths at once.</p>
+                <p class="category-items">Reflex Agent · Router Agent · ReAct Agent · Tool-Calling Agent · Planner-Executor Agent · Query-Decomposition Agent · Reflection Agent · Tree-Search Agent · Code-Acting Agent</p>
+            </div>
+            <section class="pattern" id="reflex">
+                <div class="pattern-head">
+                    <span class="pattern-num">01</span>
+                    <h3>Reflex Agent</h3>
+                    <span class="pattern-idea">"If this, then that."</span>
+                </div>
+            <p><strong>It works like</strong> a vending machine: press B4, get a snack.</p>
+            <p>A reflex agent maps an input straight to an action. It does not reason. It checks a few fixed rules and acts at once. Most reflex agents have no language model at all. If you add a model to read the meaning first, you have a router, the next type.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 200" role="img" aria-labelledby="at-reflex-t"><title id="at-reflex-t">Reflex agent: input, rule match, action</title><defs><marker id="at-reflex-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="167.0" y1="60.0" x2="241.0" y2="60.0" class="arrow" marker-end="url(#at-reflex-a)"/><line x1="397.0" y1="60.0" x2="461.0" y2="60.0" class="arrow" marker-end="url(#at-reflex-a)"/><text x="429.0" y="53.0" text-anchor="middle" class="t-accent">match</text><line x1="320.0" y1="86.0" x2="320.0" y2="127.0" class="arrow-dash" marker-end="url(#at-reflex-a)"/><text x="328.0" y="110.5" text-anchor="start" class="t-accent">no match</text><rect x="15.0" y="36.0" width="150.0" height="48.0" rx="6" class="box"/><text x="90.0" y="56.0" text-anchor="middle" class="t-strong">Input</text><text x="90.0" y="74.0" text-anchor="middle">&quot;my invoice?&quot;</text><rect x="245.0" y="36.0" width="150.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="56.0" text-anchor="middle" class="t-strong">Rule</text><text x="320.0" y="74.0" text-anchor="middle">if &quot;invoice&quot;</text><rect x="465.0" y="36.0" width="150.0" height="48.0" rx="6" class="box"/><text x="540.0" y="56.0" text-anchor="middle" class="t-strong">Action</text><text x="540.0" y="74.0" text-anchor="middle">billing tool</text><rect x="235.0" y="131.0" width="170.0" height="48.0" rx="6" class="box-faint"/><text x="320.0" y="151.0" text-anchor="middle" class="t-strong">No rule matches</text><text x="320.0" y="169.0" text-anchor="middle">default reply</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Support inbox sorting.</strong> An email that says "invoice" goes to billing. One that says "password" goes to the reset page. Everything else goes to a person.</li>
+                <li><strong>Smart home.</strong> If the door opens after 11 pm, turn on the hall light and send a phone alert.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Very fast: a few milliseconds.</li><li>Cheap: no model calls.</li><li>Predictable and easy to test: same input, same action.</li></ul></td><td><ul><li>Cannot handle tasks with more than one step.</li><li>Breaks on new words, typos and mixed requests.</li><li>Every new case needs a new rule, and big rule sets get messy.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the inputs are known and the action is one step.<br><strong>Avoid it when</strong> the input is open-ended or the task needs several steps.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="router">
+                <div class="pattern-head">
+                    <span class="pattern-num">02</span>
+                    <h3>Router Agent</h3>
+                    <span class="pattern-idea">"Read it, then send it to the right place."</span>
+                </div>
+            <p><strong>It works like</strong> a hotel receptionist who sends you to the right desk.</p>
+            <p>A router uses a language model to understand a request and choose who handles it: a tool, a prompt or another agent. It does no further work itself. Unlike a reflex agent, it understands meaning, not just keywords. "I was charged twice" goes to billing even without the word "invoice".</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 215" role="img" aria-labelledby="at-router-t"><title id="at-router-t">Router agent: a model reads the request and picks one handler</title><defs><marker id="at-router-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="152.0" y1="105.0" x2="206.0" y2="105.0" class="arrow" marker-end="url(#at-router-a)"/><line x1="352.0" y1="85.5" x2="431.0" y2="64.1" class="arrow-dash" marker-end="url(#at-router-a)"/><line x1="352.0" y1="105.0" x2="431.0" y2="105.0" class="arrow" marker-end="url(#at-router-a)"/><text x="391.5" y="98.0" text-anchor="middle" class="t-accent">picked</text><line x1="352.0" y1="124.5" x2="431.0" y2="145.9" class="arrow-dash" marker-end="url(#at-router-a)"/><rect x="20.0" y="81.0" width="130.0" height="48.0" rx="6" class="box"/><text x="85.0" y="110.0" text-anchor="middle" class="t-strong">Request</text><rect x="210.0" y="81.0" width="140.0" height="48.0" rx="6" class="box-accent"/><text x="280.0" y="101.0" text-anchor="middle" class="t-strong">Router</text><text x="280.0" y="119.0" text-anchor="middle">a model</text><rect x="435.0" y="16.0" width="170.0" height="48.0" rx="6" class="box-faint"/><text x="520.0" y="45.0" text-anchor="middle" class="t-strong">Billing agent</text><rect x="435.0" y="81.0" width="170.0" height="48.0" rx="6" class="box-accent"/><text x="520.0" y="110.0" text-anchor="middle" class="t-strong">Tech support</text><rect x="435.0" y="146.0" width="170.0" height="48.0" rx="6" class="box-faint"/><text x="520.0" y="175.0" text-anchor="middle" class="t-strong">Sales agent</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Customer support front door.</strong> One model call decides: billing, technical problem or sales. Each has its own specialist agent behind it.</li>
+                <li><strong>Model picker.</strong> Easy questions go to a small, cheap model. Hard ones go to a large model. This can cut costs a lot.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Understands messy, real language.</li><li>Fast: usually one model call.</li><li>A clean front door for a bigger system.</li></ul></td><td><ul><li>A wrong route makes every later step wrong.</li><li>Harder to test than fixed rules.</li><li>Needs a fallback for "I am not sure".</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> you have several specialist handlers and the requests vary a lot.<br><strong>Avoid it when</strong> a few keyword rules already work well.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="react">
+                <div class="pattern-head">
+                    <span class="pattern-num">03</span>
+                    <h3>ReAct Agent</h3>
+                    <span class="pattern-idea">"Think a little, act, look, repeat."</span>
+                </div>
+            <p><strong>It works like</strong> a detective who follows one clue at a time.</p>
+            <p>ReAct stands for Reason + Act (Yao et al., 2022). The agent thinks about the next step, uses a tool, reads the result, and decides again. It stops when it can answer, or when a step limit stops it. This is the classic agent loop. It adapts as it goes, because each new result changes the next step.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 235" role="img" aria-labelledby="at-react-t"><title id="at-react-t">ReAct loop: think, act, observe, repeat, then answer</title><defs><marker id="at-react-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="187.0" y1="100.0" x2="241.0" y2="100.0" class="arrow" marker-end="url(#at-react-a)"/><line x1="397.0" y1="100.0" x2="451.0" y2="100.0" class="arrow" marker-end="url(#at-react-a)"/><path d="M530.0,74.0 C530.0,28.0 110.0,26.0 110.0,72.0" class="arrow" marker-end="url(#at-react-a)"/><text x="320.0" y="29.5" text-anchor="middle" class="t-accent">repeat until done</text><line x1="530.0" y1="126.0" x2="530.0" y2="171.0" class="arrow" marker-end="url(#at-react-a)"/><text x="538.0" y="152.5" text-anchor="start" class="t-accent">done</text><rect x="35.0" y="76.0" width="150.0" height="48.0" rx="6" class="box"/><text x="110.0" y="96.0" text-anchor="middle" class="t-strong">1 Think</text><text x="110.0" y="114.0" text-anchor="middle">what next?</text><rect x="245.0" y="76.0" width="150.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="96.0" text-anchor="middle" class="t-strong">2 Act</text><text x="320.0" y="114.0" text-anchor="middle">call a tool</text><rect x="455.0" y="76.0" width="150.0" height="48.0" rx="6" class="box"/><text x="530.0" y="96.0" text-anchor="middle" class="t-strong">3 Observe</text><text x="530.0" y="114.0" text-anchor="middle">read result</text><rect x="455.0" y="175.0" width="150.0" height="40.0" rx="6" class="box-accent"/><text x="530.0" y="200.0" text-anchor="middle" class="t-strong">Answer</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Why did sales drop?</strong> The agent checks sales by region, sees one region fell, checks stock there, finds a sold-out product, and reports it.</li>
+                <li><strong>Server troubleshooting.</strong> It reads the error log, checks the disk, finds it full, then checks which folder grew. Each step depends on the last.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Flexible: changes course based on what it finds.</li><li>Works when the steps are not known in advance.</li><li>Each step is visible, which helps debugging.</li></ul></td><td><ul><li>Slower and costlier: every step is a model call.</li><li>Can loop, repeat itself or drift off the goal.</li><li>Thinks one step ahead, so it is weak at long plans.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the work is exploratory, like troubleshooting or data digging.<br><strong>Avoid it when</strong> you can write the steps down in advance, or speed is critical.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="tools">
+                <div class="pattern-head">
+                    <span class="pattern-num">04</span>
+                    <h3>Tool-Calling Agent</h3>
+                    <span class="pattern-idea">"The model asks; your code does."</span>
+                </div>
+            <p><strong>It works like</strong> a manager who fills in request forms that the team carries out.</p>
+            <p>Modern models can return a structured tool request, such as <code>get_weather(city="Oslo")</code>. Your code runs the tool and sends the result back. The model never touches your systems directly. Tool calling is how most agents take actions today. Run it in a loop and you get the modern form of ReAct. There is no free text to parse, so it breaks less. Most "ReAct agents" today are built this way, and MCP servers plug tools in with this method.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 185" role="img" aria-labelledby="at-tools-t"><title id="at-tools-t">Tool calling: the model asks, your code runs the tool, the result goes back</title><defs><marker id="at-tools-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="162.0" y1="70.0" x2="231.0" y2="70.0" class="arrow" marker-end="url(#at-tools-a)"/><line x1="407.0" y1="70.0" x2="471.0" y2="70.0" class="arrow" marker-end="url(#at-tools-a)"/><path d="M545.0,96.0 C545.0,142.0 90.0,144.0 90.0,98.0" class="arrow" marker-end="url(#at-tools-a)"/><text x="317.5" y="149.5" text-anchor="middle" class="t-accent">result goes back to the model</text><rect x="20.0" y="46.0" width="140.0" height="48.0" rx="6" class="box"/><text x="90.0" y="66.0" text-anchor="middle" class="t-strong">Model</text><text x="90.0" y="84.0" text-anchor="middle">picks a tool</text><rect x="235.0" y="46.0" width="170.0" height="48.0" rx="6" class="box"/><text x="320.0" y="66.0" text-anchor="middle" class="t-strong">Tool request</text><text x="320.0" y="84.0" text-anchor="middle">weather(&quot;Oslo&quot;)</text><rect x="475.0" y="46.0" width="140.0" height="48.0" rx="6" class="box-accent"/><text x="545.0" y="66.0" text-anchor="middle" class="t-strong">Your code</text><text x="545.0" y="84.0" text-anchor="middle">runs the tool</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Travel helper.</strong> The model calls <code>search_flights</code>, then <code>check_hotel</code>, then answers with a short plan and prices.</li>
+                <li><strong>Internal data assistant.</strong> "How many orders did we ship yesterday?" The model calls <code>run_sql</code>. Your code runs the query with a read-only database user, so it cannot change any data. The model then explains the number.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Reliable, structured inputs that you can validate.</li><li>Supported by every major model API.</li><li>Your code stays in control of what really runs.</li></ul></td><td><ul><li>Gets confused when it has too many tools.</li><li>Can still pick the wrong tool or wrong values.</li><li>Each round trip adds delay.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> you want a general agent that uses your APIs. This is the default for most new agents.<br><strong>Avoid it when</strong> the steps are fixed. Plain code or a workflow is cheaper and safer.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="plan">
+                <div class="pattern-head">
+                    <span class="pattern-num">05</span>
+                    <h3>Planner-Executor Agent</h3>
+                    <span class="pattern-idea">"Plan first, then do."</span>
+                </div>
+            <p><strong>It works like</strong> a project manager with a checklist.</p>
+            <p>The agent first writes the whole plan. Then it carries out the steps one by one. If a step fails or the results surprise it, it can re-plan. A strong model can do the planning while smaller, cheaper models or plain code run the steps. Steps that do not depend on each other can run in parallel.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 215" role="img" aria-labelledby="at-plan-t"><title id="at-plan-t">Planner-executor: write the plan, run each step, re-plan on failure</title><defs><marker id="at-plan-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="162.0" y1="85.0" x2="216.0" y2="85.0" class="arrow" marker-end="url(#at-plan-a)"/><line x1="322.0" y1="85.0" x2="346.0" y2="85.0" class="arrow" marker-end="url(#at-plan-a)"/><line x1="452.0" y1="85.0" x2="476.0" y2="85.0" class="arrow" marker-end="url(#at-plan-a)"/><path d="M400.0,111.0 C400.0,157.0 90.0,178.0 90.0,132.0" class="arrow-red" marker-end="url(#at-plan-a)"/><text x="245.0" y="174.0" text-anchor="middle" class="t-red">step failed? re-plan</text><rect x="20.0" y="42.0" width="140.0" height="86.0" rx="6" class="box-accent"/><text x="90.0" y="63.0" text-anchor="middle" class="t-strong">Planner</text><text x="90.0" y="81.0" text-anchor="middle">1. get data</text><text x="90.0" y="99.0" text-anchor="middle">2. check it</text><text x="90.0" y="117.0" text-anchor="middle">3. write</text><rect x="220.0" y="61.0" width="100.0" height="48.0" rx="6" class="box"/><text x="270.0" y="90.0" text-anchor="middle" class="t-strong">Step 1</text><rect x="350.0" y="61.0" width="100.0" height="48.0" rx="6" class="box"/><text x="400.0" y="90.0" text-anchor="middle" class="t-strong">Step 2</text><rect x="480.0" y="61.0" width="100.0" height="48.0" rx="6" class="box"/><text x="530.0" y="90.0" text-anchor="middle" class="t-strong">Step 3</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Customer report.</strong> "Report on our top 5 customers." Plan: get the top 5, get their open tickets, summarize, write. Then each step runs.</li>
+                <li><strong>Moving to a new library.</strong> The plan lists every file to change. A person approves the plan before any file is touched.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Breaks big tasks into small, clear steps.</li><li>Easy to debug: you can read the plan and see which step failed.</li><li>A person can approve the plan before anything runs.</li></ul></td><td><ul><li>Planning adds time before the first action.</li><li>The first plan can be wrong once real results come in.</li><li>Too heavy for short tasks.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the task is long, with many steps, and you want to see or approve the plan.<br><strong>Avoid it when</strong> the task is short, or every step depends on the last result (use ReAct).</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="decomp">
+                <div class="pattern-head">
+                    <span class="pattern-num">06</span>
+                    <h3>Query-Decomposition Agent</h3>
+                    <span class="pattern-idea">"Split the hard question into easy ones."</span>
+                </div>
+            <p><strong>It works like</strong> a quiz player who looks up one fact at a time.</p>
+            <p>The agent breaks a hard question into smaller questions, answers each with a search, then puts the facts together. One well-known method is Self-Ask (Press et al., 2022). Sometimes each answer feeds the next question, so the order matters. Other times the small questions are separate and can run at the same time.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 140" role="img" aria-labelledby="at-decomp-t"><title id="at-decomp-t">Query decomposition: split the question, answer each part, combine the facts</title><defs><marker id="at-decomp-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="137.0" y1="75.0" x2="166.0" y2="75.0" class="arrow" marker-end="url(#at-decomp-a)"/><text x="151.5" y="43.0" text-anchor="middle" class="t-accent">split</text><line x1="292.0" y1="75.0" x2="321.0" y2="75.0" class="arrow" marker-end="url(#at-decomp-a)"/><text x="306.5" y="43.0" text-anchor="middle" class="t-accent">fact 1</text><line x1="447.0" y1="75.0" x2="479.0" y2="75.0" class="arrow" marker-end="url(#at-decomp-a)"/><text x="463.0" y="43.0" text-anchor="middle" class="t-accent">fact 2</text><rect x="15.0" y="51.0" width="120.0" height="48.0" rx="6" class="box"/><text x="75.0" y="80.0" text-anchor="middle" class="t-strong">Question</text><rect x="170.0" y="51.0" width="120.0" height="48.0" rx="6" class="box"/><text x="230.0" y="71.0" text-anchor="middle" class="t-strong">Sub-Q 1</text><text x="230.0" y="89.0" text-anchor="middle">+ search</text><rect x="325.0" y="51.0" width="120.0" height="48.0" rx="6" class="box"/><text x="385.0" y="71.0" text-anchor="middle" class="t-strong">Sub-Q 2</text><text x="385.0" y="89.0" text-anchor="middle">+ search</text><rect x="483.0" y="51.0" width="130.0" height="48.0" rx="6" class="box-accent"/><text x="548.0" y="71.0" text-anchor="middle" class="t-strong">Answer</text><text x="548.0" y="89.0" text-anchor="middle">+ sources</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Multi-step fact question.</strong> "Was the CEO of the company that makes product X born before 1970?" Find the company, then the CEO, then the birth year.</li>
+                <li><strong>Policy question at work.</strong> "Can I expense a train ticket for a client visit abroad?" Check the travel policy, then the client-visit rules, then the limits by country.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Each fact comes from a source, so there is less made-up information.</li><li>Good at questions where one fact leads to the next.</li><li>Easy to show sources in the answer.</li></ul></td><td><ul><li>Many searches, so it is slower and costs more.</li><li>Only as good as the search results.</li><li>One wrong fact early spoils the rest.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the answer needs several facts from outside sources.<br><strong>Avoid it when</strong> one lookup is enough.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="reflect">
+                <div class="pattern-head">
+                    <span class="pattern-num">07</span>
+                    <h3>Reflection Agent</h3>
+                    <span class="pattern-idea">"Check your work before you hand it in."</span>
+                </div>
+            <p><strong>It works like</strong> a writer with a strict editor.</p>
+            <p>After a draft or a planned action, the agent stops and asks: "Is this right? Does it meet the goal?" Then it fixes the problems and tries again. Known methods are Self-Refine (2023), Reflexion (2023) and ReflAct (2025). It works best when the check uses something outside the model: tests, rules, a calculator or a second model. A model checking itself often misses its own mistakes.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 195" role="img" aria-labelledby="at-reflect-t"><title id="at-reflect-t">Reflection: draft, check against the goal, fix, then act</title><defs><marker id="at-reflect-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="172.0" y1="75.0" x2="236.0" y2="75.0" class="arrow" marker-end="url(#at-reflect-a)"/><line x1="402.0" y1="75.0" x2="466.0" y2="75.0" class="arrow" marker-end="url(#at-reflect-a)"/><text x="434.0" y="43.0" text-anchor="middle" class="t-accent">looks good</text><path d="M320.0,101.0 C320.0,147.0 100.0,149.0 100.0,103.0" class="arrow-red" marker-end="url(#at-reflect-a)"/><text x="210.0" y="154.5" text-anchor="middle" class="t-red">problem found: fix it</text><rect x="30.0" y="51.0" width="140.0" height="48.0" rx="6" class="box"/><text x="100.0" y="71.0" text-anchor="middle" class="t-strong">Draft</text><text x="100.0" y="89.0" text-anchor="middle">or plan</text><rect x="240.0" y="51.0" width="160.0" height="48.0" rx="6" class="box-red"/><text x="320.0" y="71.0" text-anchor="middle" class="t-strong">Check</text><text x="320.0" y="89.0" text-anchor="middle">vs goal, rules</text><rect x="470.0" y="51.0" width="140.0" height="48.0" rx="6" class="box-accent"/><text x="540.0" y="71.0" text-anchor="middle" class="t-strong">Act or</text><text x="540.0" y="89.0" text-anchor="middle">deliver</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Payment agent.</strong> Before sending money it checks: is the amount right, is it the right account, is there enough balance? If anything is off, it stops.</li>
+                <li><strong>Writing SQL.</strong> It writes a query, runs it on a small sample, sees an error, and fixes the query before running the real thing.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Catches mistakes before they grow.</li><li>Better quality on code, math and long writing.</li><li>Can stop before an action that cannot be undone.</li></ul></td><td><ul><li>Each check adds time and cost.</li><li>Self-checks miss a lot without an outside signal.</li><li>Can "fix" a correct answer and make it worse.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> mistakes are expensive: money, health, legal, production systems.<br><strong>Avoid it when</strong> speed matters more than perfection.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="tree">
+                <div class="pattern-head">
+                    <span class="pattern-num">08</span>
+                    <h3>Tree-Search Agent</h3>
+                    <span class="pattern-idea">"Try several paths, keep the best."</span>
+                </div>
+            <p><strong>It works like</strong> a chess player who thinks a few moves ahead.</p>
+            <p>Instead of one path, the agent explores several, gives each a score, and goes deeper on the best. Known methods are Tree of Thoughts (2023) and LATS (2023). Reflection fixes one path. Tree search compares many paths. It needs a good way to score them.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 240" role="img" aria-labelledby="at-tree-t"><title id="at-tree-t">Tree search: try several paths, score them, keep the best</title><defs><marker id="at-tree-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="117.0" y1="97.2" x2="163.5" y2="76.9" class="arrow-dash" marker-end="url(#at-tree-a)"/><line x1="117.0" y1="120.0" x2="163.5" y2="120.0" class="arrow" marker-end="url(#at-tree-a)"/><line x1="117.0" y1="142.8" x2="163.5" y2="163.1" class="arrow-dash" marker-end="url(#at-tree-a)"/><line x1="284.5" y1="107.8" x2="333.5" y2="97.7" class="arrow-dash" marker-end="url(#at-tree-a)"/><line x1="284.5" y1="132.2" x2="333.5" y2="142.3" class="arrow" marker-end="url(#at-tree-a)"/><line x1="454.5" y1="155.0" x2="496.0" y2="155.0" class="arrow" marker-end="url(#at-tree-a)"/><rect x="15.0" y="96.0" width="100.0" height="48.0" rx="6" class="box"/><text x="65.0" y="125.0" text-anchor="middle" class="t-strong">Task</text><rect x="167.5" y="26.0" width="115.0" height="48.0" rx="6" class="box-faint"/><text x="225.0" y="46.0" text-anchor="middle" class="t-strong">Path A</text><text x="225.0" y="64.0" text-anchor="middle">score 4</text><rect x="167.5" y="96.0" width="115.0" height="48.0" rx="6" class="box-accent"/><text x="225.0" y="116.0" text-anchor="middle" class="t-strong">Path B</text><text x="225.0" y="134.0" text-anchor="middle">score 8</text><rect x="167.5" y="166.0" width="115.0" height="48.0" rx="6" class="box-faint"/><text x="225.0" y="186.0" text-anchor="middle" class="t-strong">Path C</text><text x="225.0" y="204.0" text-anchor="middle">score 2</text><rect x="337.5" y="61.0" width="115.0" height="48.0" rx="6" class="box-faint"/><text x="395.0" y="81.0" text-anchor="middle" class="t-strong">Path B1</text><text x="395.0" y="99.0" text-anchor="middle">score 6</text><rect x="337.5" y="131.0" width="115.0" height="48.0" rx="6" class="box-accent"/><text x="395.0" y="151.0" text-anchor="middle" class="t-strong">Path B2</text><text x="395.0" y="169.0" text-anchor="middle">score 9</text><rect x="500.0" y="131.0" width="120.0" height="48.0" rx="6" class="box-accent"/><text x="560.0" y="151.0" text-anchor="middle" class="t-strong">Best</text><text x="560.0" y="169.0" text-anchor="middle">answer</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Hard coding problem.</strong> It writes three different fixes and runs the tests on each. It takes the best one, tries two ways to improve it, and keeps the version that passes the most tests.</li>
+                <li><strong>Math puzzle.</strong> "Use 4, 9, 10 and 13 to make 24." It tries several first moves, scores how promising each one looks, and keeps exploring only the good ones.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Finds better answers on hard problems.</li><li>Recovers from a bad first choice by trying another branch.</li><li>Works well when results are easy to score.</li></ul></td><td><ul><li>Very expensive: cost grows with every branch.</li><li>Slow.</li><li>Useless without a good scoring method.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> there is a clear way to score answers and quality matters most.<br><strong>Avoid it when</strong> budget or speed matter, or you cannot score results.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="code">
+                <div class="pattern-head">
+                    <span class="pattern-num">09</span>
+                    <h3>Code-Acting Agent</h3>
+                    <span class="pattern-idea">"Write a small program instead of many clicks."</span>
+                </div>
+            <p><strong>It works like</strong> an analyst who writes a quick script instead of copying cells by hand.</p>
+            <p>The agent writes and runs short programs as its actions, instead of calling one tool at a time. This is known as CodeAct (Wang et al., 2024). Hugging Face smolagents works this way. One script can loop, filter, calculate and save a chart. That is one step instead of twenty tool calls.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="at-code-t"><title id="at-code-t">Code-acting agent: the model writes a small program and a sandbox runs it</title><defs><marker id="at-code-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="152.0" y1="70.0" x2="221.0" y2="70.0" class="arrow" marker-end="url(#at-code-a)"/><line x1="407.0" y1="70.0" x2="471.0" y2="70.0" class="arrow" marker-end="url(#at-code-a)"/><path d="M545.0,96.0 C545.0,142.0 85.0,144.0 85.0,98.0" class="arrow" marker-end="url(#at-code-a)"/><text x="315.0" y="149.5" text-anchor="middle" class="t-accent">output or error goes back</text><rect x="20.0" y="46.0" width="130.0" height="48.0" rx="6" class="box"/><text x="85.0" y="66.0" text-anchor="middle" class="t-strong">Model</text><text x="85.0" y="84.0" text-anchor="middle">writes code</text><rect x="225.0" y="46.0" width="180.0" height="48.0" rx="6" class="box"/><text x="315.0" y="66.0" text-anchor="middle" class="t-strong">One script</text><text x="315.0" y="84.0" text-anchor="middle">loop, filter, plot</text><rect x="475.0" y="46.0" width="140.0" height="48.0" rx="6" class="box-accent"/><text x="545.0" y="66.0" text-anchor="middle" class="t-strong">Sandbox</text><text x="545.0" y="84.0" text-anchor="middle">runs it</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Spreadsheet analysis.</strong> "Which product grew most this year?" It writes Python that loads the file, groups by product and draws a chart.</li>
+                <li><strong>File cleanup.</strong> It writes a script that renames 500 photos by date and moves them into folders by month.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Does a lot in one step.</li><li>Fewer model calls.</li><li>Can use any library.</li></ul></td><td><ul><li>Running model-written code is risky: it needs a sandbox.</li><li>Errors inside the script can be hard to follow.</li><li>Overkill for simple tasks.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the task involves data, files, math or many small actions.<br><strong>Avoid it when</strong> you cannot run code safely in a sandbox.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <div class="category-head" id="job">
+                <span class="category-eyebrow">Group 2 of 3</span>
+                <h2>What Does It Work On?</h2>
+                <p>These types are built for one kind of job. Inside, they reuse the loops from Group 1, but the job gives them their own tools, risks and rules.</p>
+                <p class="category-items">Retrieval Agent (Agentic RAG) · Deep Research Agent · Coding Agent · Computer-Use Agent · Voice Agent</p>
+            </div>
+            <section class="pattern" id="rag">
+                <div class="pattern-head">
+                    <span class="pattern-num">10</span>
+                    <h3>Retrieval Agent (Agentic RAG)</h3>
+                    <span class="pattern-idea">"Search, judge, search again."</span>
+                </div>
+            <p><strong>It works like</strong> a librarian who keeps looking until they find the right book.</p>
+            <p>Plain RAG does one fixed search in your documents, then answers. Agentic RAG lets the model control the search: it rewrites the query, picks the source, judges the results, and searches again if they are weak. It can combine sources: documents, a SQL database and an API in one answer. It can also say "I could not find it" instead of guessing.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 235" role="img" aria-labelledby="at-rag-t"><title id="at-rag-t">Agentic RAG: rewrite, search, judge the results, search again or answer</title><defs><marker id="at-rag-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="132.0" y1="100.0" x2="151.0" y2="100.0" class="arrow" marker-end="url(#at-rag-a)"/><line x1="277.0" y1="100.0" x2="296.0" y2="100.0" class="arrow" marker-end="url(#at-rag-a)"/><line x1="452.0" y1="100.0" x2="481.0" y2="100.0" class="arrow" marker-end="url(#at-rag-a)"/><path d="M550.0,74.0 C550.0,28.0 215.0,26.0 215.0,72.0" class="arrow-red" marker-end="url(#at-rag-a)"/><text x="382.5" y="29.5" text-anchor="middle" class="t-red">no: try another search</text><line x1="550.0" y1="126.0" x2="550.0" y2="176.0" class="arrow" marker-end="url(#at-rag-a)"/><text x="558.0" y="155.0" text-anchor="start" class="t-accent">yes</text><rect x="20.0" y="76.0" width="110.0" height="48.0" rx="6" class="box"/><text x="75.0" y="105.0" text-anchor="middle" class="t-strong">Question</text><rect x="155.0" y="76.0" width="120.0" height="48.0" rx="6" class="box"/><text x="215.0" y="96.0" text-anchor="middle" class="t-strong">Rewrite</text><text x="215.0" y="114.0" text-anchor="middle">the query</text><rect x="300.0" y="76.0" width="150.0" height="48.0" rx="6" class="box"/><text x="375.0" y="96.0" text-anchor="middle" class="t-strong">Search</text><text x="375.0" y="114.0" text-anchor="middle">docs, SQL, API</text><rect x="485.0" y="76.0" width="130.0" height="48.0" rx="6" class="box-red"/><text x="550.0" y="96.0" text-anchor="middle" class="t-strong">Good</text><text x="550.0" y="114.0" text-anchor="middle">enough?</text><rect x="485.0" y="180.0" width="130.0" height="40.0" rx="6" class="box-accent"/><text x="550.0" y="205.0" text-anchor="middle" class="t-strong">Answer</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>HR helpdesk.</strong> "How many vacation days do I get after 5 years in Germany?" It searches the global policy, sees it is too general, then searches the German appendix.</li>
+                <li><strong>Sales question.</strong> "Which customers in Sweden have open support tickets?" It gets the customer list from the CRM and the tickets from the help desk, then joins them.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Better answers from large or messy knowledge bases.</li><li>Can join several sources.</li><li>Admits when it cannot find an answer.</li></ul></td><td><ul><li>Slower and costlier than plain RAG.</li><li>Harder to test.</li><li>Only as good as your documents and index.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> plain RAG misses answers because questions are complex or data lives in several places.<br><strong>Avoid it when</strong> plain RAG already answers well.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="deep">
+                <div class="pattern-head">
+                    <span class="pattern-num">11</span>
+                    <h3>Deep Research Agent</h3>
+                    <span class="pattern-idea">"Plan the research, read a lot, write the report."</span>
+                </div>
+            <p><strong>It works like</strong> a research analyst with a week to write a report, done in minutes.</p>
+            <p>It combines several loops: planning (Group 1), query decomposition, ReAct-style searching, and reflection to check sources. The output is a long report with sources. ChatGPT and Gemini offer this as "Deep Research", and Claude as "Research". Many versions run several sub-agents in parallel, one per topic.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 175" role="img" aria-labelledby="at-deep-t"><title id="at-deep-t">Deep research: plan, split, search and read, check sources, write the report</title><defs><marker id="at-deep-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="120.0" y1="110.0" x2="130.0" y2="110.0" class="arrow" marker-end="url(#at-deep-a)"/><line x1="244.0" y1="110.0" x2="258.0" y2="110.0" class="arrow" marker-end="url(#at-deep-a)"/><line x1="380.0" y1="110.0" x2="394.0" y2="110.0" class="arrow" marker-end="url(#at-deep-a)"/><line x1="508.0" y1="110.0" x2="518.0" y2="110.0" class="arrow" marker-end="url(#at-deep-a)"/><path d="M452.0,84.0 C452.0,38.0 320.0,36.0 320.0,82.0" class="arrow-red" marker-end="url(#at-deep-a)"/><text x="386.0" y="39.5" text-anchor="middle" class="t-red">gaps? dig deeper</text><rect x="10.0" y="86.0" width="108.0" height="48.0" rx="6" class="box"/><text x="64.0" y="106.0" text-anchor="middle" class="t-strong">1 Plan</text><text x="64.0" y="124.0" text-anchor="middle">topics</text><rect x="134.0" y="86.0" width="108.0" height="48.0" rx="6" class="box"/><text x="188.0" y="106.0" text-anchor="middle" class="t-strong">2 Split</text><text x="188.0" y="124.0" text-anchor="middle">questions</text><rect x="262.0" y="86.0" width="116.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="106.0" text-anchor="middle" class="t-strong">3 Search</text><text x="320.0" y="124.0" text-anchor="middle">and read</text><rect x="398.0" y="86.0" width="108.0" height="48.0" rx="6" class="box-red"/><text x="452.0" y="106.0" text-anchor="middle" class="t-strong">4 Check</text><text x="452.0" y="124.0" text-anchor="middle">sources</text><rect x="522.0" y="86.0" width="108.0" height="48.0" rx="6" class="box-accent"/><text x="576.0" y="106.0" text-anchor="middle" class="t-strong">5 Write</text><text x="576.0" y="124.0" text-anchor="middle">report</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Market scan.</strong> "Compare the top 5 vector databases for a mid-size company." It picks criteria, studies each one, checks source dates and writes a table.</li>
+                <li><strong>Literature review.</strong> "What does research say about remote work and productivity?" It finds studies, notes their sample sizes, and summarizes where they agree and disagree.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Handles big, multi-part questions.</li><li>Changes direction as evidence appears.</li><li>Saves hours of reading.</li></ul></td><td><ul><li>Expensive: many model calls and tokens.</li><li>Slow: minutes or longer.</li><li>Can sound sure while it is wrong, so a person must check key claims.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> depth matters more than speed.<br><strong>Avoid it when</strong> you need a quick answer, or one search is enough.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="coding">
+                <div class="pattern-head">
+                    <span class="pattern-num">12</span>
+                    <h3>Coding Agent</h3>
+                    <span class="pattern-idea">"Edit, test, fix, repeat."</span>
+                </div>
+            <p><strong>It works like</strong> a junior developer who runs the tests before asking for review.</p>
+            <p>A coding agent works inside a code project. It reads files, edits code, runs tests and commands, and repeats until the tests pass. Examples are Claude Code, OpenAI Codex, GitHub Copilot coding agent and SWE-agent. It mixes ReAct, code-acting and reflection. Its big advantage is that tests give a real signal of "done".</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 175" role="img" aria-labelledby="at-coding-t"><title id="at-coding-t">Coding agent: read, edit, run tests, fix until they pass, then a person reviews</title><defs><marker id="at-coding-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="142.0" y1="105.0" x2="166.0" y2="105.0" class="arrow" marker-end="url(#at-coding-a)"/><line x1="292.0" y1="105.0" x2="316.0" y2="105.0" class="arrow" marker-end="url(#at-coding-a)"/><line x1="442.0" y1="105.0" x2="471.0" y2="105.0" class="arrow" marker-end="url(#at-coding-a)"/><text x="456.5" y="73.0" text-anchor="middle" class="t-accent">pass</text><path d="M380.0,79.0 C380.0,33.0 230.0,31.0 230.0,77.0" class="arrow-red" marker-end="url(#at-coding-a)"/><text x="305.0" y="34.5" text-anchor="middle" class="t-red">fail: fix it</text><rect x="20.0" y="81.0" width="120.0" height="48.0" rx="6" class="box"/><text x="80.0" y="101.0" text-anchor="middle" class="t-strong">Read</text><text x="80.0" y="119.0" text-anchor="middle">the code</text><rect x="170.0" y="81.0" width="120.0" height="48.0" rx="6" class="box"/><text x="230.0" y="110.0" text-anchor="middle" class="t-strong">Edit</text><rect x="320.0" y="81.0" width="120.0" height="48.0" rx="6" class="box-red"/><text x="380.0" y="101.0" text-anchor="middle" class="t-strong">Run</text><text x="380.0" y="119.0" text-anchor="middle">the tests</text><rect x="475.0" y="81.0" width="140.0" height="48.0" rx="6" class="box-accent"/><text x="545.0" y="101.0" text-anchor="middle" class="t-strong">Diff for</text><text x="545.0" y="119.0" text-anchor="middle">human review</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Bug fix from a ticket.</strong> It reads the bug report, finds the function, writes a failing test, fixes the code, and opens a pull request.</li>
+                <li><strong>Library upgrade.</strong> It updates a package, runs the build, fixes each breaking change, and repeats until everything is green.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Fast, honest feedback from tests and the compiler.</li><li>The output is a diff that is easy to review.</li><li>Handles real tasks such as fixes and refactors.</li></ul></td><td><ul><li>Can pass the tests and still be wrong.</li><li>Weak on big, unclear tasks.</li><li>Needs a sandbox, limited permissions and human review.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the task is well defined and there are tests to check it.<br><strong>Avoid it when</strong> the code has no tests and the change is risky.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="computer">
+                <div class="pattern-head">
+                    <span class="pattern-num">13</span>
+                    <h3>Computer-Use Agent</h3>
+                    <span class="pattern-idea">"Use the screen like a person."</span>
+                </div>
+            <p><strong>It works like</strong> a temp worker who uses your apps with a mouse and keyboard.</p>
+            <p>The agent looks at screenshots or the page structure, then clicks, types and scrolls. Examples are Claude computer use, the ChatGPT agent and browser tools such as Browser Use. It can work in apps that have no API. Each step needs a new look at the screen, so it is slow.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="at-computer-t"><title id="at-computer-t">Computer use: look at the screen, decide, click or type, look again</title><defs><marker id="at-computer-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="177.0" y1="70.0" x2="241.0" y2="70.0" class="arrow" marker-end="url(#at-computer-a)"/><line x1="397.0" y1="70.0" x2="461.0" y2="70.0" class="arrow" marker-end="url(#at-computer-a)"/><path d="M540.0,96.0 C540.0,142.0 100.0,144.0 100.0,98.0" class="arrow" marker-end="url(#at-computer-a)"/><text x="320.0" y="149.5" text-anchor="middle" class="t-accent">the screen changes</text><rect x="25.0" y="46.0" width="150.0" height="48.0" rx="6" class="box"/><text x="100.0" y="66.0" text-anchor="middle" class="t-strong">Screenshot</text><text x="100.0" y="84.0" text-anchor="middle">of the app</text><rect x="245.0" y="46.0" width="150.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="66.0" text-anchor="middle" class="t-strong">Decide</text><text x="320.0" y="84.0" text-anchor="middle">next move</text><rect x="465.0" y="46.0" width="150.0" height="48.0" rx="6" class="box"/><text x="540.0" y="66.0" text-anchor="middle" class="t-strong">Click or type</text><text x="540.0" y="84.0" text-anchor="middle">in the app</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Old internal system.</strong> Copy 50 orders from emails into an old ordering system that has no API.</li>
+                <li><strong>Web form filling.</strong> Fill in the same supplier registration form on several partner websites.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Works where there is no API.</li><li>Can automate old systems without changing them.</li><li>One agent can work across many apps.</li></ul></td><td><ul><li>Slow: many steps, each with a screenshot.</li><li>Breaks when the screen layout changes.</li><li>Risky: web pages can hide instructions, so it needs approval for payments and sends.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> there is no API and the task is worth the extra time and risk.<br><strong>Avoid it when</strong> an API exists. Use the API.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="voice">
+                <div class="pattern-head">
+                    <span class="pattern-num">14</span>
+                    <h3>Voice Agent</h3>
+                    <span class="pattern-idea">"Talk and listen in real time."</span>
+                </div>
+            <p><strong>It works like</strong> a phone operator who never gets tired.</p>
+            <p>A voice agent hears speech, thinks, and answers out loud. It uses a speech-to-speech model, or a chain of speech-to-text, a language model and text-to-speech. The hard part is speed. In normal talk, people reply within a fraction of a second. A pause of more than about a second feels broken, so every step, including tool calls, must be fast.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 160" role="img" aria-labelledby="at-voice-t"><title id="at-voice-t">Voice agent: speech in, model, speech out, all in about a second</title><defs><marker id="at-voice-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="120.0" y1="60.0" x2="130.0" y2="60.0" class="arrow" marker-end="url(#at-voice-a)"/><line x1="244.0" y1="60.0" x2="258.0" y2="60.0" class="arrow" marker-end="url(#at-voice-a)"/><line x1="380.0" y1="60.0" x2="394.0" y2="60.0" class="arrow" marker-end="url(#at-voice-a)"/><line x1="508.0" y1="60.0" x2="518.0" y2="60.0" class="arrow" marker-end="url(#at-voice-a)"/><rect x="10.0" y="36.0" width="108.0" height="48.0" rx="6" class="box"/><text x="64.0" y="56.0" text-anchor="middle" class="t-strong">You</text><text x="64.0" y="74.0" text-anchor="middle">speak</text><rect x="134.0" y="36.0" width="108.0" height="48.0" rx="6" class="box"/><text x="188.0" y="56.0" text-anchor="middle" class="t-strong">Speech</text><text x="188.0" y="74.0" text-anchor="middle">to text</text><rect x="262.0" y="36.0" width="116.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="56.0" text-anchor="middle" class="t-strong">Model</text><text x="320.0" y="74.0" text-anchor="middle">+ tools</text><rect x="398.0" y="36.0" width="108.0" height="48.0" rx="6" class="box"/><text x="452.0" y="56.0" text-anchor="middle" class="t-strong">Text</text><text x="452.0" y="74.0" text-anchor="middle">to speech</text><rect x="522.0" y="36.0" width="108.0" height="48.0" rx="6" class="box"/><text x="576.0" y="56.0" text-anchor="middle" class="t-strong">You</text><text x="576.0" y="74.0" text-anchor="middle">hear</text><text x="320.0" y="125.0" text-anchor="middle" class="t-red">the whole round trip should take about one second or less</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Restaurant bookings.</strong> It answers the phone, checks free tables, books one and sends a text message confirmation.</li>
+                <li><strong>In-car assistant.</strong> "Find a charging station on my route with a cafe." The driver talks, the agent searches and answers out loud.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Natural for phone and hands-free use.</li><li>Handles interruptions and quick turn-taking.</li><li>Reaches people who do not want to type.</li></ul></td><td><ul><li>Strict speed limits.</li><li>Speech recognition errors with names and numbers.</li><li>Hard to share long or visual information by voice.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> users must talk, not type.<br><strong>Avoid it when</strong> answers are long, visual or full of numbers.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <div class="category-head" id="run">
+                <span class="category-eyebrow">Group 3 of 3</span>
+                <h2>How Does It Run in Your System?</h2>
+                <p>These types are about where the agent lives: what it remembers, who it waits for, what starts it, and who it works with. You add them on top of any core loop.</p>
+                <p class="category-items">Memory Agent · Human-in-the-Loop Agent · Event-Driven (Ambient) Agent · Multi-Agent System · Learning Agent</p>
+            </div>
+            <section class="pattern" id="memory">
+                <div class="pattern-head">
+                    <span class="pattern-num">15</span>
+                    <h3>Memory Agent</h3>
+                    <span class="pattern-idea">"Remember the user across sessions."</span>
+                </div>
+            <p><strong>It works like</strong> a family doctor who knows your history.</p>
+            <p>A memory agent saves useful facts between sessions and decides what to recall later. Known examples are MemGPT (2023), whose open-source project is now called Letta and the memory features in ChatGPT and Claude. Memory is not the same as a long chat history. The agent chooses what to keep, update and forget.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 205" role="img" aria-labelledby="at-memory-t"><title id="at-memory-t">Memory agent: it saves facts in one session and recalls them in the next</title><defs><marker id="at-memory-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="207.0" y1="61.9" x2="401.0" y2="88.5" class="arrow" marker-end="url(#at-memory-a)"/><text x="304.0" y="68.2" text-anchor="middle" class="t-accent">save</text><line x1="403.0" y1="115.5" x2="209.0" y2="142.6" class="arrow" marker-end="url(#at-memory-a)"/><text x="306.0" y="122.1" text-anchor="middle" class="t-accent">recall</text><rect x="35.0" y="26.0" width="170.0" height="48.0" rx="6" class="box"/><text x="120.0" y="46.0" text-anchor="middle" class="t-strong">Monday chat</text><text x="120.0" y="64.0" text-anchor="middle">&quot;I use Python&quot;</text><rect x="35.0" y="131.0" width="170.0" height="48.0" rx="6" class="box"/><text x="120.0" y="151.0" text-anchor="middle" class="t-strong">Friday chat</text><text x="120.0" y="169.0" text-anchor="middle">new question</text><rect x="405.0" y="70.0" width="190.0" height="64.0" rx="6" class="box-accent"/><text x="500.0" y="98.0" text-anchor="middle" class="t-strong">Memory store</text><text x="500.0" y="116.0" text-anchor="middle">facts, likes, lessons</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Personal tutor.</strong> It remembers that a student struggles with fractions, and starts the next lesson with a quick fractions check.</li>
+                <li><strong>Coding assistant.</strong> It remembers that the team uses Python 3.12 and pytest, so it stops asking in every session.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>A personal experience over time.</li><li>Does not ask the same questions again.</li><li>Can learn from earlier mistakes.</li></ul></td><td><ul><li>Can remember wrong or out-of-date facts.</li><li>Privacy duties: users must be able to see and delete what is stored.</li><li>Behaviour depends on history, which makes testing harder.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> users come back often and their context matters.<br><strong>Avoid it when</strong> each task stands alone, or you cannot store user data safely.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="hitl">
+                <div class="pattern-head">
+                    <span class="pattern-num">16</span>
+                    <h3>Human-in-the-Loop Agent</h3>
+                    <span class="pattern-idea">"Ask before you do anything risky."</span>
+                </div>
+            <p><strong>It works like</strong> a new employee who asks the manager before spending money.</p>
+            <p>The agent pauses at key points and waits for a person to approve, edit or reject the next step. It can wait minutes or days, then continue from where it stopped. To wait that long, it must save its state. This is called durable execution.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="at-hitl-t"><title id="at-hitl-t">Human in the loop: the agent pauses and a person approves, edits or rejects</title><defs><marker id="at-hitl-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="172.0" y1="70.0" x2="241.0" y2="70.0" class="arrow" marker-end="url(#at-hitl-a)"/><line x1="397.0" y1="70.0" x2="461.0" y2="70.0" class="arrow" marker-end="url(#at-hitl-a)"/><text x="429.0" y="38.0" text-anchor="middle" class="t-accent">approved</text><path d="M320.0,96.0 C320.0,142.0 95.0,144.0 95.0,98.0" class="arrow-red" marker-end="url(#at-hitl-a)"/><text x="207.5" y="149.5" text-anchor="middle" class="t-red">rejected or edited</text><rect x="20.0" y="46.0" width="150.0" height="48.0" rx="6" class="box"/><text x="95.0" y="66.0" text-anchor="middle" class="t-strong">Agent</text><text x="95.0" y="84.0" text-anchor="middle">prepares action</text><rect x="245.0" y="46.0" width="150.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="66.0" text-anchor="middle" class="t-strong">Pause</text><text x="320.0" y="84.0" text-anchor="middle">person reviews</text><rect x="465.0" y="46.0" width="150.0" height="48.0" rx="6" class="box"/><text x="540.0" y="66.0" text-anchor="middle" class="t-strong">Act</text><text x="540.0" y="84.0" text-anchor="middle">send, pay, delete</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Refunds.</strong> The agent prepares a refund and the reason. Refunds over $100 wait for a support lead to approve.</li>
+                <li><strong>Email outreach.</strong> It drafts 20 sales emails. A person reads them, edits two, and clicks send.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Safe for payments, deletes and messages to customers.</li><li>Builds trust in the system.</li><li>Often required for compliance.</li></ul></td><td><ul><li>Slower, because it waits for people.</li><li>Needs saved state so it can resume.</li><li>Too many approvals make people click "yes" without reading.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> an action cannot be undone, or rules require a human sign-off.<br><strong>Avoid it when</strong> actions are low-risk and easy to undo. Log them instead.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="event">
+                <div class="pattern-head">
+                    <span class="pattern-num">17</span>
+                    <h3>Event-Driven (Ambient) Agent</h3>
+                    <span class="pattern-idea">"Wake up when something happens."</span>
+                </div>
+            <p><strong>It works like</strong> a night guard who acts on alarms and calls you only when needed.</p>
+            <p>This agent runs in the background. An event starts it: a new email, a failed build, a new ticket or a timer. It works alone and asks a person only when it is unsure. It fits into systems you already have, such as queues, webhooks and scheduled jobs.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 215" role="img" aria-labelledby="at-event-t"><title id="at-event-t">Event-driven agent: events start it, it acts alone, and asks a person when unsure</title><defs><marker id="at-event-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="147.0" y1="58.1" x2="246.0" y2="85.0" class="arrow" marker-end="url(#at-event-a)"/><line x1="147.0" y1="105.0" x2="246.0" y2="105.0" class="arrow" marker-end="url(#at-event-a)"/><line x1="147.0" y1="151.9" x2="246.0" y2="125.0" class="arrow" marker-end="url(#at-event-a)"/><line x1="392.0" y1="90.3" x2="461.0" y2="76.2" class="arrow" marker-end="url(#at-event-a)"/><line x1="392.0" y1="119.7" x2="461.0" y2="133.8" class="arrow-red" marker-end="url(#at-event-a)"/><text x="420.5" y="142.8" text-anchor="end" class="t-red">unsure</text><rect x="15.0" y="16.0" width="130.0" height="48.0" rx="6" class="box"/><text x="80.0" y="45.0" text-anchor="middle" class="t-strong">New email</text><rect x="15.0" y="81.0" width="130.0" height="48.0" rx="6" class="box"/><text x="80.0" y="110.0" text-anchor="middle" class="t-strong">Build failed</text><rect x="15.0" y="146.0" width="130.0" height="48.0" rx="6" class="box"/><text x="80.0" y="175.0" text-anchor="middle" class="t-strong">Every hour</text><rect x="250.0" y="81.0" width="140.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="101.0" text-anchor="middle" class="t-strong">Agent</text><text x="320.0" y="119.0" text-anchor="middle">runs alone</text><rect x="465.0" y="36.0" width="150.0" height="48.0" rx="6" class="box"/><text x="540.0" y="65.0" text-anchor="middle" class="t-strong">Takes action</text><rect x="465.0" y="126.0" width="150.0" height="48.0" rx="6" class="box-red"/><text x="540.0" y="155.0" text-anchor="middle" class="t-strong">Asks a person</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Ticket triage.</strong> Every new ticket gets a category, a priority and a draft reply before a person opens it.</li>
+                <li><strong>Failed build.</strong> When the build fails, it reads the log, finds the likely cause and posts a short summary in the team chat.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Does work nobody has to remember to start.</li><li>Scales to many events.</li><li>Fits into existing systems.</li></ul></td><td><ul><li>Mistakes can go unseen, because no one is watching.</li><li>Needs monitoring, limits and alerts.</li><li>A burst of events can mean a burst of cost.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the work repeats and is started by events.<br><strong>Avoid it when</strong> each action needs careful human judgment, or you have no monitoring.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="multi">
+                <div class="pattern-head">
+                    <span class="pattern-num">18</span>
+                    <h3>Multi-Agent System</h3>
+                    <span class="pattern-idea">"Split the work across a team."</span>
+                </div>
+            <p><strong>It works like</strong> a project team with a lead.</p>
+            <p>Several agents with different roles work together. A supervisor splits the task and gives parts to workers, such as a researcher, a writer and a reviewer. Other shapes exist too: hand-offs, peer teams and debates. Each agent gets a small, focused prompt and tool set. Workers can run in parallel.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 222" role="img" aria-labelledby="at-multi-t"><title id="at-multi-t">Multi-agent: a supervisor splits the work and merges the results</title><defs><marker id="at-multi-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="272.5" y1="71.0" x2="161.1" y2="132.0" class="arrow" marker-end="url(#at-multi-a)" marker-start="url(#at-multi-a)"/><line x1="320.0" y1="71.0" x2="320.0" y2="132.0" class="arrow" marker-end="url(#at-multi-a)" marker-start="url(#at-multi-a)"/><line x1="367.5" y1="71.0" x2="478.9" y2="132.0" class="arrow" marker-end="url(#at-multi-a)" marker-start="url(#at-multi-a)"/><rect x="220.0" y="21.0" width="200.0" height="48.0" rx="6" class="box-accent"/><text x="320.0" y="41.0" text-anchor="middle" class="t-strong">Supervisor</text><text x="320.0" y="59.0" text-anchor="middle">splits and merges</text><rect x="35.0" y="136.0" width="150.0" height="48.0" rx="6" class="box"/><text x="110.0" y="165.0" text-anchor="middle" class="t-strong">Researcher</text><rect x="245.0" y="136.0" width="150.0" height="48.0" rx="6" class="box"/><text x="320.0" y="165.0" text-anchor="middle" class="t-strong">Writer</text><rect x="455.0" y="136.0" width="150.0" height="48.0" rx="6" class="box"/><text x="530.0" y="165.0" text-anchor="middle" class="t-strong">Reviewer</text><text x="320.0" y="210.0" text-anchor="middle">each worker gets a task and sends back a result</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Company due diligence.</strong> Separate agents check the legal, financial and market side at the same time. The supervisor merges their findings.</li>
+                <li><strong>Content pipeline.</strong> A researcher collects facts, a writer drafts the article, and a reviewer checks facts and tone.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Each agent stays small and focused.</li><li>Parallel work.</li><li>Specialists can use different models.</li></ul></td><td><ul><li>Much harder to debug: errors hide between agents.</li><li>Uses many more tokens. Anthropic reported about 15 times more than a normal chat for its research system.</li><li>Agents can misunderstand each other or repeat work.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> the task truly splits into separate specialist parts.<br><strong>Avoid it when</strong> one agent with good tools can do the job. That is most of the time.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="learn">
+                <div class="pattern-head">
+                    <span class="pattern-num">19</span>
+                    <h3>Learning Agent</h3>
+                    <span class="pattern-idea">"Get better with every task."</span>
+                </div>
+            <p><strong>It works like</strong> an apprentice who writes down every trick that works.</p>
+            <p>A learning agent improves from its own experience. It saves working solutions as reusable skills, improves its prompts, or learns from feedback. Voyager (2023) built a skill library; DSPy tunes prompts against a score. It needs a clear way to measure "better", or it may learn the wrong lesson.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="at-learn-t"><title id="at-learn-t">Learning agent: do the task, measure it, save what worked for next time</title><defs><marker id="at-learn-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><line x1="177.0" y1="70.0" x2="241.0" y2="70.0" class="arrow" marker-end="url(#at-learn-a)"/><line x1="397.0" y1="70.0" x2="461.0" y2="70.0" class="arrow" marker-end="url(#at-learn-a)"/><path d="M540.0,96.0 C540.0,142.0 100.0,144.0 100.0,98.0" class="arrow" marker-end="url(#at-learn-a)"/><text x="320.0" y="149.5" text-anchor="middle" class="t-accent">the next task uses it</text><rect x="25.0" y="46.0" width="150.0" height="48.0" rx="6" class="box"/><text x="100.0" y="75.0" text-anchor="middle" class="t-strong">Do the task</text><rect x="245.0" y="46.0" width="150.0" height="48.0" rx="6" class="box-red"/><text x="320.0" y="66.0" text-anchor="middle" class="t-strong">Measure</text><text x="320.0" y="84.0" text-anchor="middle">the result</text><rect x="465.0" y="46.0" width="150.0" height="48.0" rx="6" class="box-accent"/><text x="540.0" y="66.0" text-anchor="middle" class="t-strong">Save a lesson</text><text x="540.0" y="84.0" text-anchor="middle">or a skill</text></svg></div>
+            <h4>Two examples</h4>
+            <ol>
+                <li><strong>Support replies.</strong> Replies that customers rate highly are saved as examples. The agent uses them when a similar question comes in.</li>
+                <li><strong>Data cleaning.</strong> When a fix works on one messy file, it saves the fix as a skill and reuses it on the next file.</li>
+            </ol>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Strengths</th><th>Weaknesses</th></tr></thead>
+                    <tbody><tr><td><ul><li>Improves without a rebuild.</li><li>Reuses what worked.</li><li>Adapts to change.</li></ul></td><td><ul><li>Can learn the wrong lesson.</li><li>Behaviour changes over time, which makes it harder to trust.</li><li>Needs good tests to prove it improved.</li></ul></td></tr></tbody>
+                </table>
+            </div>
+            <p><strong>Use it when</strong> tasks repeat often and you can measure success.<br><strong>Avoid it when</strong> behaviour must stay fixed and auditable.</p>
+                <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+
+            <h2 id="choose">How to Choose</h2>
+            <p>First pick a starting point. Walk down this chart and stop at the first "yes":</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 338" role="img" aria-labelledby="at-choose-t"><title id="at-choose-t">Pick a starting point: walk down and stop at the first yes</title><defs><marker id="at-choose-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="8.0" y="14.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="39.0" text-anchor="middle" class="t-strong">Can you write the steps</text><text x="163.0" y="57.0" text-anchor="middle">down yourself, in advance?</text><rect x="382.0" y="14.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="39.0" text-anchor="middle" class="t-strong">Plain workflow or</text><text x="507.0" y="57.0" text-anchor="middle">reflex rules: no agent loop</text><line x1="320.0" y1="43.0" x2="380.0" y2="43.0" class="arrow" marker-end="url(#at-choose-a)"/><text x="350.0" y="36.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="73.0" x2="163.0" y2="96.0" class="arrow" marker-end="url(#at-choose-a)"/><text x="173.0" y="89.0" text-anchor="start">no</text><rect x="8.0" y="98.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="123.0" text-anchor="middle" class="t-strong">Is the main job finding</text><text x="163.0" y="141.0" text-anchor="middle">facts in docs or web?</text><rect x="382.0" y="98.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="123.0" text-anchor="middle" class="t-strong">Plain RAG first; agentic</text><text x="507.0" y="141.0" text-anchor="middle">RAG if it misses</text><line x1="320.0" y1="127.0" x2="380.0" y2="127.0" class="arrow" marker-end="url(#at-choose-a)"/><text x="350.0" y="120.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="157.0" x2="163.0" y2="180.0" class="arrow" marker-end="url(#at-choose-a)"/><text x="173.0" y="173.0" text-anchor="start">no</text><rect x="8.0" y="182.0" width="310.0" height="58.0" rx="6" class="box"/><text x="163.0" y="207.0" text-anchor="middle" class="t-strong">Is it long, and can the model</text><text x="163.0" y="225.0" text-anchor="middle">plan most steps up front?</text><rect x="382.0" y="182.0" width="250.0" height="58.0" rx="6" class="box-accent"/><text x="507.0" y="216.0" text-anchor="middle" class="t-strong">Planner-executor</text><line x1="320.0" y1="211.0" x2="380.0" y2="211.0" class="arrow" marker-end="url(#at-choose-a)"/><text x="350.0" y="204.0" text-anchor="middle" class="t-accent">yes</text><line x1="163.0" y1="241.0" x2="163.0" y2="264.0" class="arrow" marker-end="url(#at-choose-a)"/><text x="173.0" y="257.0" text-anchor="start">no</text><rect x="8.0" y="266.0" width="310.0" height="58.0" rx="6" class="box-accent"/><text x="163.0" y="291.0" text-anchor="middle" class="t-strong">Tool-calling (ReAct) agent</text><text x="163.0" y="309.0" text-anchor="middle">with a step limit</text></svg></div>
+            <p>Then add what your situation needs. These are not either-or choices. They stack on top of the loop:</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>If...</th><th>Add...</th></tr></thead>
+                    <tbody>
+                        <tr><td>The task truly splits into separate specialist jobs</td><td>A <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#multi">multi-agent</a> setup, with tracing</td></tr>
+                        <tr><td>Requests are of very different kinds</td><td>A <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#router">router</a> in front</td></tr>
+                        <tr><td>Mistakes are expensive</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#reflect">Reflection</a> with an outside check (tests, rules, a second model)</td></tr>
+                        <tr><td>An action cannot be undone</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#hitl">Human approval</a> before that step</td></tr>
+                        <tr><td>Users come back and context matters</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#memory">Memory</a></td></tr>
+                        <tr><td>Work is started by emails, alerts or timers</td><td>An <a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#event">event-driven</a> setup, with monitoring</td></tr>
+                        <tr><td>The job is data, files or math</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#code">Code-acting</a> in a sandbox</td></tr>
+                        <tr><td>There is no API, only a screen</td><td><a href="https://saeed-vayghan.github.io/blog/ai-agent-types.html#computer">Computer use</a>, with approvals</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Want help with the bigger decision of whether you need an agent at all? See <a href="https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html">How to Choose an AI Architecture</a> and try the <a href="https://saeed-vayghan.github.io/projects/ai-architecture-picker/index.html">AI Architecture Picker</a>. To pick the library to build it with, see <a href="https://saeed-vayghan.github.io/blog/choosing-an-agent-framework.html">Do You Need an Agent Framework?</a></p>
+
+            <h2 id="together">Mixing Types</h2>
+            <p>Real systems are rarely one pure type. Here is a typical customer support setup:</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 118" role="img" aria-labelledby="at-combo-t"><title id="at-combo-t">A real support system mixes several types</title><defs><marker id="at-combo-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6.0" y="24.0" width="139.0" height="70.0" rx="6" class="box"/><text x="75.5" y="55.0" text-anchor="middle" class="t-strong">Router</text><text x="75.5" y="73.0" text-anchor="middle">picks a team</text><line x1="147.0" y1="59.0" x2="167.0" y2="59.0" class="arrow" marker-end="url(#at-combo-a)"/><rect x="169.0" y="24.0" width="139.0" height="70.0" rx="6" class="box-accent"/><text x="238.5" y="55.0" text-anchor="middle" class="t-strong">Tool agent</text><text x="238.5" y="73.0" text-anchor="middle">looks it up</text><line x1="310.0" y1="59.0" x2="330.0" y2="59.0" class="arrow" marker-end="url(#at-combo-a)"/><rect x="332.0" y="24.0" width="139.0" height="70.0" rx="6" class="box-red"/><text x="401.5" y="55.0" text-anchor="middle" class="t-strong">Reflection</text><text x="401.5" y="73.0" text-anchor="middle">checks refund</text><line x1="473.0" y1="59.0" x2="493.0" y2="59.0" class="arrow" marker-end="url(#at-combo-a)"/><rect x="495.0" y="24.0" width="139.0" height="70.0" rx="6" class="box-accent"/><text x="564.5" y="55.0" text-anchor="middle" class="t-strong">Person</text><text x="564.5" y="73.0" text-anchor="middle">okays &gt; $100</text></svg></div>
+            <ol>
+                <li>A <strong>router</strong> reads the message and picks the billing team.</li>
+                <li>A <strong>tool-calling agent</strong> looks up the order and the payment.</li>
+                <li>A <strong>reflection</strong> step checks the refund against the policy.</li>
+                <li>A <strong>person</strong> approves any refund over $100.</li>
+                <li>Behind it all, <strong>memory</strong> remembers the customer's last issue.</li>
+            </ol>
+            <p>Each type is there for a reason. Nothing is added "just in case".</p>
+
+            <h2 id="cheat-sheet">Cheat Sheet</h2>
+            <p>Speed and cost compare the types with each other. Real numbers depend on the model, the tools and the task.</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Type</th><th>Main strength</th><th>Main weakness</th><th>Speed</th><th>Cost</th></tr></thead>
+                    <tbody><tr><td><strong>Reflex</strong></td><td>Instant, predictable</td><td>No multi-step reasoning</td><td>Very fast</td><td>Very low</td></tr><tr><td><strong>Router</strong></td><td>Understands meaning</td><td>A wrong route spoils the rest</td><td>Fast</td><td>Low</td></tr><tr><td><strong>ReAct</strong></td><td>Adapts as it goes</td><td>Slow, can loop</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Tool-calling</strong></td><td>Structured, reliable actions</td><td>Too many tools confuse it</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Planner-executor</strong></td><td>Clear plan, easy to debug</td><td>Plan can go stale</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Query decomposition</strong></td><td>Facts backed by sources</td><td>Many searches</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Reflection</strong></td><td>Catches errors early</td><td>Extra time and cost on top of the loop it checks</td><td>Slower</td><td>Higher</td></tr><tr><td><strong>Tree search</strong></td><td>Best quality on hard problems</td><td>Very costly</td><td>Slow</td><td>Very high</td></tr><tr><td><strong>Code-acting</strong></td><td>Many actions in one step</td><td>Needs a sandbox</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Agentic RAG</strong></td><td>Better answers from your data</td><td>Slower than plain RAG</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Deep research</strong></td><td>Deep, sourced reports</td><td>Very slow and costly</td><td>Very slow</td><td>Very high</td></tr><tr><td><strong>Coding</strong></td><td>Tests give real feedback</td><td>Can pass tests and still be wrong</td><td>Slow</td><td>High</td></tr><tr><td><strong>Computer use</strong></td><td>Works without an API</td><td>Slow, fragile, risky</td><td>Slow</td><td>High</td></tr><tr><td><strong>Voice</strong></td><td>Natural conversation</td><td>Strict speed limits</td><td>Must be fast</td><td>Medium</td></tr><tr><td><strong>Memory</strong></td><td>Personal over time</td><td>Stale facts, privacy duties</td><td>Medium</td><td>Medium</td></tr><tr><td><strong>Human in the loop</strong></td><td>Safe for risky actions</td><td>Waits for people</td><td>Slow (waits)</td><td>Low</td></tr><tr><td><strong>Event-driven</strong></td><td>Works in the background</td><td>Mistakes go unseen</td><td>Varies</td><td>Varies</td></tr><tr><td><strong>Multi-agent</strong></td><td>Specialists in parallel</td><td>Hard to debug, many tokens</td><td>Slow</td><td>Very high</td></tr><tr><td><strong>Learning</strong></td><td>Improves over time</td><td>Can learn wrong lessons</td><td>Varies</td><td>Medium</td></tr></tbody>
+                </table>
+            </div>
+
+            <h2 id="takeaways">Takeaways</h2>
+            <ul>
+                <li>An agent type is a <strong>way of working</strong>, not a product. Most products mix several.</li>
+                <li>Sort types with three questions: <strong>how does it think, what does it work on, how does it run?</strong></li>
+                <li>More thinking means more power, but also more cost, delay and ways to fail.</li>
+                <li>Checks work best with an outside signal: tests, rules, a calculator or a person.</li>
+                <li>Start with the simplest type that works. Move up only when a test shows you need to.</li>
+            </ul>
+            <p>The field moves fast, and new names appear every few months. Most new ones are a mix of the loops above, so this map should stay useful for a while.</p>]]></content:encoded>
+    </item>
+    <item>
         <title>How to Choose an AI Architecture: From Plain Code to a Team of Agents</title>
         <link>https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html</link>
         <guid>https://saeed-vayghan.github.io/blog/choosing-an-ai-architecture.html</guid>
