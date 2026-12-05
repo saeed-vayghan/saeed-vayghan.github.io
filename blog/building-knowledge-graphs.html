@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Building Knowledge Graphs for GraphRAG: When They Pay Off and How to Build One | Saeed Vayghani</title>
+    <meta name="description" content="A simple, practical guide to knowledge graphs for GraphRAG: when a graph beats plain vector RAG and when it does not, a 6-step build loop, correct Cypher loading with MERGE, keeping facts fresh, and how to choose tools and databases.">
+    <meta name="keywords" content="knowledge graph, GraphRAG, RAG, Neo4j, Cypher, MERGE, graph schema, ontology, entity extraction, entity resolution, Microsoft GraphRAG, graph database, vector search">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/building-knowledge-graphs.html">
+    <meta property="og:title" content="Building Knowledge Graphs for GraphRAG: When They Pay Off and How to Build One | Saeed Vayghani">
+    <meta property="og:description" content="A simple, practical guide to knowledge graphs for GraphRAG: when a graph beats plain vector RAG and when it does not, a 6-step build loop, correct Cypher loading with MERGE, keeping facts fresh, and how to choose tools and databases.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/building-knowledge-graphs.html">
+    <meta name="twitter:title" content="Building Knowledge Graphs for GraphRAG: When They Pay Off and How to Build One | Saeed Vayghani">
+    <meta name="twitter:description" content="A simple, practical guide to knowledge graphs for GraphRAG: when a graph beats plain vector RAG and when it does not, a 6-step build loop, correct Cypher loading with MERGE, keeping facts fresh, and how to choose tools and databases.">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">&larr; Back to Blog</a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <h1 class="post-title">Building Knowledge Graphs for GraphRAG: When They Pay Off and How to Build One</h1>
+                <time class="post-date">December 5, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">GraphRAG</span>
+                    <span class="pill-tag pill-media">Knowledge Graphs</span>
+                    <span class="pill-tag pill-realestate">Architecture</span>
+                </div>
+            </div>
+
+            <p>A knowledge graph stores facts as <strong>things</strong> and the <strong>links between them</strong>. A GraphRAG system can follow those links to answer questions that plain text search answers badly. But a graph is also more work to build and keep up to date than a folder of embeddings.</p>
+            <p>This post explains, in simple words, when a graph is worth it, how to build one step by step, and the small mistakes in loading code that quietly break a graph. All examples use one small company: its people, teams and policies.</p>
+            <blockquote>Build a graph for the questions that need links. For everything else, plain vector RAG is cheaper and often good enough.</blockquote>
+
+            <div class="toc-container card">
+                <ol>
+                    <li><a href="#what">What Is a Knowledge Graph?</a></li>
+                    <li><a href="#when">Graph or Plain Vector RAG?</a></li>
+                    <li><a href="#loop">The Build Loop in 6 Steps</a></li>
+                    <li><a href="#load">Load the Graph with Cypher</a></li>
+                    <li><a href="#query">Ask Questions of the Graph</a></li>
+                    <li><a href="#tools">Tools and Databases</a></li>
+                    <li><a href="#checklist">Checklist</a></li>
+                    <li><a href="#takeaways">Takeaways</a></li>
+                    <li><a href="#sources">Sources</a></li>
+                </ol>
+            </div>
+
+            <h2 id="what">What Is a Knowledge Graph?</h2>
+            <p>A knowledge graph has three parts:</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Part</th><th>What it is</th><th>Example</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Node</strong> (entity)</td><td>A thing: a person, team, document, idea</td><td><code>Maria Lind</code>, <code>Remote Work Policy</code></td></tr>
+                        <tr><td><strong>Edge</strong> (relationship)</td><td>A named link between two nodes</td><td><code>OWNS</code>, <code>APPLIES_TO</code></td></tr>
+                        <tr><td><strong>Property</strong></td><td>Extra detail stored on a node or edge</td><td><code>since: 2024</code>, <code>version: 3</code></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Each edge reads as a <strong>triple</strong>: <em>subject → predicate → object</em>.</p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-none">(Maria Lind)            --OWNS--&gt;        (Remote Work Policy)
+(Remote Work Policy)    --APPLIES_TO--&gt;  (Engineering)
+(Remote Work Policy)    --REFERENCES--&gt;  (Laptop Security Policy)</code></pre>
+            </div>
+            <p><strong>Two kinds of graph.</strong> <strong>RDF</strong> graphs store pure triples, name things with URIs and are queried with SPARQL. <strong>Property graphs</strong> (Neo4j and most GraphRAG tools) let nodes and edges carry properties and are queried with Cypher. GQL, the ISO standard for property-graph queries published in 2024, is very close to Cypher. This post uses property graphs.</p>
+
+            <h2 id="when">Graph or Plain Vector RAG?</h2>
+            <p>Normal (vector) RAG cuts documents into chunks and finds the few chunks most similar to the question. This works well when the answer sits in one place. It breaks when the answer is <strong>spread across many documents</strong>.</p>
+            <p><strong>Example question:</strong> <em>"If the Laptop Security Policy changes, which teams are affected?"</em></p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 272" role="img" aria-labelledby="kg-impact-t"><title id="kg-impact-t">Impact question: from the Laptop Security Policy, follow REFERENCES back to every policy that uses it, then APPLIES_TO to their teams</title><defs><marker id="kg-impact-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="200" y="16" text-anchor="middle" class="t-accent">REFERENCES</text><text x="430" y="16" text-anchor="middle" class="t-accent">APPLIES_TO</text><rect x="6" y="126" width="150" height="54" rx="6" class="box-accent"/><text x="81" y="149" text-anchor="middle" class="t-strong">Laptop Security</text><text x="81" y="167" text-anchor="middle">Policy</text><rect x="244" y="36" width="140" height="48" rx="6" class="box"/><text x="314" y="65" text-anchor="middle" class="t-strong">Remote Work</text><rect x="244" y="129" width="140" height="48" rx="6" class="box"/><text x="314" y="158" text-anchor="middle" class="t-strong">Travel</text><rect x="244" y="222" width="140" height="48" rx="6" class="box"/><text x="314" y="251" text-anchor="middle" class="t-strong">Own Device</text><line x1="243" y1="60" x2="158" y2="142" class="arrow" marker-end="url(#kg-impact-a)"/><line x1="243" y1="153" x2="158" y2="153" class="arrow" marker-end="url(#kg-impact-a)"/><line x1="243" y1="246" x2="158" y2="164" class="arrow" marker-end="url(#kg-impact-a)"/><rect x="476" y="36" width="158" height="48" rx="6" class="box"/><text x="555" y="65" text-anchor="middle" class="t-strong">Engineering</text><rect x="476" y="129" width="158" height="48" rx="6" class="box"/><text x="555" y="158" text-anchor="middle" class="t-strong">Sales</text><rect x="476" y="222" width="158" height="48" rx="6" class="box"/><text x="555" y="251" text-anchor="middle" class="t-strong">Support</text><line x1="385" y1="60" x2="474" y2="60" class="arrow" marker-end="url(#kg-impact-a)"/><line x1="385" y1="64" x2="474" y2="145" class="arrow" marker-end="url(#kg-impact-a)"/><line x1="385" y1="153" x2="474" y2="153" class="arrow" marker-end="url(#kg-impact-a)"/><line x1="385" y1="246" x2="474" y2="246" class="arrow" marker-end="url(#kg-impact-a)"/><line x1="385" y1="240" x2="474" y2="72" class="arrow" marker-end="url(#kg-impact-a)"/></svg></div>
+            <ul>
+                <li><strong>Vector RAG</strong> returns the top few chunks that mention laptops. In a real company, ten or more policies may point to the laptop policy, and each one applies to different teams. Any policy that is not in the top results is silently missed. The answer looks complete, but it is not.</li>
+                <li><strong>GraphRAG</strong> starts at the <code>Laptop Security Policy</code> node, follows every <code>REFERENCES</code> edge back to the policies that use it, then follows <code>APPLIES_TO</code> to their teams. The result is the <strong>full list</strong>, with the path that explains each team.</li>
+            </ul>
+            <p>Simple two-step questions ("who owns the laptop policy?") do <strong>not</strong> need a graph. Owner metadata on each chunk, or an agent that runs two searches in a row, handles them fine.</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th></th><th>Vector RAG</th><th>GraphRAG</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Best for</strong></td><td>Facts that sit in one place</td><td>Facts spread across many documents; "list all" and "what is affected" questions</td></tr>
+                        <tr><td><strong>"Summarize the whole collection"</strong></td><td>Weak with top results only (long context or map-reduce can help)</td><td>Good, <strong>if</strong> you build group summaries (as Microsoft GraphRAG does)</td></tr>
+                        <tr><td><strong>Explains its answer</strong></td><td>Shows chunks</td><td>Shows the path of nodes and edges</td></tr>
+                        <tr><td><strong>Build cost</strong></td><td>Low (embeddings)</td><td>Medium to high (an LLM call per chunk to extract facts)</td></tr>
+                        <tr><td><strong>Query cost</strong></td><td>Low</td><td>Low for graph walks; high for "global" summary search (many LLM calls per question)</td></tr>
+                        <tr><td><strong>Keeping it up to date</strong></td><td>Re-embed changed files</td><td>Re-extract changed files, remove old facts, rebuild summaries</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Try the cheaper options first.</strong> Before you build a graph, check whether metadata filters, an agent that runs several searches, or (for a small collection) a long-context model already answer your questions. Many good systems use <strong>both</strong> approaches: vector search finds a starting node, then the graph walks to related facts.</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>A graph is worth it when...</th><th>Skip it (or wait) when...</th></tr></thead>
+                    <tbody>
+                        <tr><td>Answers depend on <strong>links between</strong> people, systems, documents or events</td><td>Questions are mostly simple lookups that vector RAG already answers well</td></tr>
+                        <tr><td>Users ask <strong>"list all"</strong>, <strong>"what is affected"</strong> or <strong>"across everything"</strong> questions</td><td>The data is small enough for a long-context model to read it all</td></tr>
+                        <tr><td>You must <strong>explain</strong> an answer with a clear path of facts</td><td>The data changes faster than you can re-extract it</td></tr>
+                        <tr><td>Your data already holds links (org charts, dependency maps), so much of the graph can be built with plain code</td><td>No one on the team has time to own the schema and data quality</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 id="loop">The Build Loop in 6 Steps</h2>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 156" role="img" aria-labelledby="kg-loop-t"><title id="kg-loop-t">The build loop: questions, schema, collect, extract, load, resolve and refresh; what you learn goes back into the schema</title><defs><marker id="kg-loop-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="7" y="18" width="96" height="70" rx="6" class="box"/><text x="55" y="47" text-anchor="middle" class="t-strong">1 Questions</text><text x="55" y="67" text-anchor="middle">the goal</text><line x1="104" y1="53" x2="112" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="113" y="18" width="96" height="70" rx="6" class="box-accent"/><text x="161" y="47" text-anchor="middle" class="t-strong">2 Schema</text><text x="161" y="67" text-anchor="middle">the types</text><line x1="210" y1="53" x2="218" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="219" y="18" width="96" height="70" rx="6" class="box"/><text x="267" y="47" text-anchor="middle" class="t-strong">3 Collect</text><text x="267" y="67" text-anchor="middle">source IDs</text><line x1="316" y1="53" x2="324" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="325" y="18" width="96" height="70" rx="6" class="box"/><text x="373" y="47" text-anchor="middle" class="t-strong">4 Extract</text><text x="373" y="67" text-anchor="middle">text → JSON</text><line x1="422" y1="53" x2="430" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="431" y="18" width="96" height="70" rx="6" class="box"/><text x="479" y="47" text-anchor="middle" class="t-strong">5 Load</text><text x="479" y="67" text-anchor="middle">MERGE on ID</text><line x1="528" y1="53" x2="536" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="537" y="18" width="96" height="70" rx="6" class="box"/><text x="585" y="47" text-anchor="middle" class="t-strong">6 Resolve</text><text x="585" y="67" text-anchor="middle">and refresh</text><path d="M585,90 L585,120 L161,120 L161,92" class="arrow-dash" marker-end="url(#kg-loop-a)"/><text x="373" y="144" text-anchor="middle">what you learn changes the schema</text></svg></div>
+            <p>It is a <strong>loop</strong>, not a straight line. What you learn in steps 4 to 6 changes the schema in step 2.</p>
+
+            <h3>1. Write the questions</h3>
+            <ul>
+                <li>Start from what users will ask, not from the data you happen to have.</li>
+                <li>These questions decide the schema. They also become your test set in step 6.</li>
+            </ul>
+
+            <h3>2. Design the schema</h3>
+            <p>The schema is the backbone of the graph. It lists the allowed node types, edge types and properties.</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>From</th><th>Edge</th><th>To</th><th>Meaning</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>Person</code></td><td><code>MEMBER_OF</code></td><td><code>Team</code></td><td>The person works in this team</td></tr>
+                        <tr><td><code>Person</code></td><td><code>OWNS</code></td><td><code>Policy</code></td><td>The person is responsible for the policy</td></tr>
+                        <tr><td><code>Policy</code></td><td><code>APPLIES_TO</code></td><td><code>Team</code></td><td>The policy covers this team</td></tr>
+                        <tr><td><code>Policy</code></td><td><code>REFERENCES</code></td><td><code>Policy</code></td><td>One policy points to another</td></tr>
+                        <tr><td><code>Chunk</code></td><td><code>MENTIONS</code></td><td>any node</td><td>Links the graph back to the source text</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <blockquote><strong>Schema or ontology?</strong> In property graphs this is usually called a <strong>graph schema</strong>. "Ontology" is the RDF/OWL word; an ontology can also hold class hierarchies and rules that a reasoner uses to infer new facts.</blockquote>
+
+            <h3>3. Collect and clean the data</h3>
+            <ul>
+                <li>Gather documents, databases, wikis and tickets. For a company, start small: the core policies the agent must know.</li>
+                <li>Clean the text: remove repeated and irrelevant parts, make dates and names the same format, split into chunks.</li>
+                <li>Give every document and chunk a <strong>stable ID</strong>. You need it to show sources, delete old facts and control access.</li>
+                <li><strong>Structured data needs no LLM.</strong> Org charts, product catalogs and service lists already have structure. Map them into the graph with plain code. Use an LLM only for free text.</li>
+            </ul>
+
+            <h3>4. Extract entities and relationships</h3>
+            <p>For free text, ask an LLM to return the facts as structured output:</p>
+            <ol>
+                <li>Give the LLM a chunk of text and the schema (the allowed types).</li>
+                <li>Ask for entities and relationships as JSON.</li>
+                <li>Drop anything that does not fit the schema.</li>
+                <li>Keep the chunk ID with every fact.</li>
+            </ol>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-none">Extract entities and relationships from the text.
+Only use these node types: Person, Team, Policy.
+Only use these relationship types: MEMBER_OF, OWNS, APPLIES_TO, REFERENCES.
+Return JSON: {"nodes": [...], "relationships": [...]}.
+If you are not sure, leave it out.</code></pre>
+            </div>
+            <ul>
+                <li><strong>Limit the types.</strong> Without a schema, the LLM invents many edge names (<code>OWNS</code>, <code>IS_OWNER_OF</code>, <code>OWNED_BY</code>...) and your queries miss data.</li>
+                <li><strong>Test on a sample first</strong>, and try a cheaper model. Extraction calls the LLM on every chunk, so it is the main cost of building the graph.</li>
+            </ul>
+
+            <h3>5. Load the graph</h3>
+            <p>Write nodes and edges into the database. Use <strong>merge</strong> (find it, or create it if missing) so that running the job twice does not create duplicates. The code is in the <a href="#load">next section</a>.</p>
+
+            <h3>6. Resolve, check and refresh</h3>
+            <ul>
+                <li><strong>Entity resolution:</strong> merge duplicates. <code>"M. Lind"</code>, <code>"Maria Lind"</code> and <code>"maria.lind@corp.example"</code> are one person. Match on a stable key (employee ID, email), not on the name.</li>
+                <li><strong>Automatic checks:</strong> every <code>Policy</code> has an owner, no edge types outside the schema, no nodes without links.</li>
+                <li><strong>Test questions:</strong> run the questions from step 1. Run them against a plain vector RAG baseline too. If the graph is not clearly better, it is not worth its cost.</li>
+                <li><strong>Refresh:</strong> when a document changes, delete the facts that came from its old version, then load the new version. Adding new facts alone is not enough: old facts stay and give wrong answers.</li>
+            </ul>
+
+            <h2 id="load">Load the Graph with Cypher</h2>
+            <p>The examples use <strong>Neo4j 5</strong> syntax. Other databases that use Cypher (Memgraph, FalkorDB, Apache AGE) write constraints differently, so check their docs.</p>
+
+            <h3>Step 1: Make each ID unique</h3>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-cypher">CREATE CONSTRAINT person_id IF NOT EXISTS FOR (n:Person) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT team_id   IF NOT EXISTS FOR (n:Team)   REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT policy_id IF NOT EXISTS FOR (n:Policy) REQUIRE n.id IS UNIQUE;
+CREATE CONSTRAINT chunk_id  IF NOT EXISTS FOR (n:Chunk)  REQUIRE n.id IS UNIQUE;</code></pre>
+            </div>
+            <p>A constraint also creates an index, so <code>MERGE</code> on nodes is fast and never creates duplicate nodes, even with parallel jobs. Edges have no such guard: load edges from one job at a time, or retry on deadlock errors.</p>
+
+            <h3>Step 2: Create nodes and edges</h3>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-cypher">MERGE (maria:Person {id: "maria.lind@corp.example"})  SET maria.name  = "Maria Lind"
+MERGE (eng:Team     {id: "engineering"})              SET eng.name    = "Engineering"
+MERGE (remote:Policy {id: "remote-work"})             SET remote.name = "Remote Work Policy"
+MERGE (laptop:Policy {id: "laptop-security"})         SET laptop.name = "Laptop Security Policy"
+MERGE (maria)-[o:OWNS]-&gt;(remote) ON CREATE SET o.since = 2024
+MERGE (remote)-[:APPLIES_TO]-&gt;(eng)
+MERGE (remote)-[:REFERENCES]-&gt;(laptop);</code></pre>
+            </div>
+            <p>Two rules hide in this code:</p>
+            <ul>
+                <li><strong>Merge on the ID only</strong>, then <code>SET</code> the other properties. If you merge on <code>name</code>, two people with the same name become one node.</li>
+                <li><strong><code>MERGE</code> matches the whole pattern, properties included.</strong> <code>MERGE (maria)-[:OWNS {since: 2024}]-&gt;(remote)</code> creates a <strong>second</strong> <code>OWNS</code> edge as soon as <code>since</code> has a different value. Put only identifying values inside <code>MERGE</code>, and set the rest with <code>ON CREATE SET</code> or <code>SET</code>.</li>
+            </ul>
+
+            <h3>In a real pipeline: load in bulk and keep the source</h3>
+            <p>Pass the extracted facts as a list of rows. Store the source document on each edge and link each chunk to what it mentions.</p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-cypher">UNWIND $rows AS row
+MERGE (a:Policy {id: row.from_id})  SET a.name = row.from_name
+MERGE (b:Policy {id: row.to_id})    SET b.name = row.to_name
+MERGE (a)-[:REFERENCES {source_doc: row.doc_id}]-&gt;(b)
+MERGE (c:Chunk {id: row.chunk_id})  SET c.doc_id = row.doc_id
+MERGE (c)-[:MENTIONS]-&gt;(a)
+MERGE (c)-[:MENTIONS]-&gt;(b);</code></pre>
+            </div>
+            <p>Here <code>source_doc</code> belongs inside <code>MERGE</code> on purpose: it is part of what identifies the edge ("this fact, from this document").</p>
+
+            <h3>When a document changes: remove its old facts first</h3>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-cypher">// 0. Once: index the source on each edge type you load from text
+CREATE INDEX ref_source IF NOT EXISTS FOR ()-[r:REFERENCES]-() ON (r.source_doc);
+
+// 1. Remove facts and chunks from the old version (repeat per edge type)
+MATCH ()-[r:REFERENCES {source_doc: $doc_id}]-&gt;() DELETE r;
+MATCH (c:Chunk {doc_id: $doc_id}) DETACH DELETE c;
+
+// 2. Load the new version with the UNWIND query above
+
+// 3. Remove policies that nothing links to any more
+MATCH (p:Policy) WHERE NOT EXISTS { (p)--() } DELETE p;</code></pre>
+            </div>
+            <p>Always name the edge type in step 1. Without it, the query scans every edge in the database and no index can help. Run step 3 only for node types that come from text alone. Nodes you load from structured data (for example teams from the org chart) can have no links yet and still be valid.</p>
+
+            <h2 id="query">Ask Questions of the Graph</h2>
+            <p>The impact question from earlier:</p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-cypher">MATCH (:Policy {id: "laptop-security"})&lt;-[:REFERENCES*0..3]-(p:Policy)-[:APPLIES_TO]-&gt;(t:Team)
+RETURN t.name AS team, collect(DISTINCT p.name) AS via;</code></pre>
+            </div>
+            <ul>
+                <li><code>*0..3</code> means "follow zero to three <code>REFERENCES</code> links". It finds the laptop policy itself, the policies that point to it, and so on, up to three links away.</li>
+                <li><code>via</code> shows <strong>why</strong> each team is on the list.</li>
+            </ul>
+            <p>Ways to search a graph in GraphRAG:</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Method</th><th>How it works</th><th>Good for</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Vector hit + graph walk</strong></td><td>Vector search finds a start node; the query follows edges from there</td><td>Most RAG questions</td></tr>
+                        <tr><td><strong>Text-to-Cypher</strong></td><td>An LLM writes the Cypher query from the user's question</td><td>Exact questions on a clean schema</td></tr>
+                        <tr><td><strong>Local search</strong> (Microsoft GraphRAG)</td><td>Looks at one entity and its close neighbours</td><td>"Tell me about X"</td></tr>
+                        <tr><td><strong>Global search</strong> (Microsoft GraphRAG)</td><td>Uses summaries of groups of nodes</td><td>"What are the main themes?" (expensive per question)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <blockquote><strong>Safety for text-to-Cypher:</strong> never let generated queries change data. On Neo4j Enterprise, or AuraDB tiers with role management, use a user with the built-in <code>reader</code> role. Neo4j Community Edition has no user roles, so run generated queries in a <strong>read transaction</strong> (for example <code>session.execute_read</code> in the Python driver), with a timeout and a <code>LIMIT</code>.</blockquote>
+
+            <h2 id="tools">Tools and Databases</h2>
+
+            <h3>1. Try it fast: Microsoft GraphRAG</h3>
+            <p>Open source. It builds a graph from a folder of text files, groups related entities into <strong>communities</strong> and writes a summary of each group.</p>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-bash">pip install graphrag
+graphrag init --root ./my-project
+# put your .txt files in ./my-project/input/
+# set GRAPHRAG_API_KEY in ./my-project/.env and pick your models in settings.yaml
+graphrag index --root ./my-project
+graphrag query "What are the main themes?" --root ./my-project --method global</code></pre>
+            </div>
+            <ul>
+                <li>Good for experiments. Indexing calls the LLM many times, so try a small folder first.</li>
+                <li>The CLI changes between versions. Check the <a href="https://microsoft.github.io/graphrag/get_started/" target="_blank" rel="noopener">official docs</a> for your version.</li>
+            </ul>
+
+            <h3>2. Build it into an app: libraries</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Library</th><th>What it gives you</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>neo4j-graphrag</code> (Python)</td><td>A pipeline that extracts a graph from text into Neo4j, plus vector, hybrid, graph-expanding and text-to-Cypher retrievers</td></tr>
+                        <tr><td>LangChain <code>LLMGraphTransformer</code></td><td>Turns documents into graph nodes and edges with an LLM</td></tr>
+                        <tr><td>LlamaIndex <code>PropertyGraphIndex</code></td><td>Builds and queries a property graph inside LlamaIndex</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h3>3. Store it: choose a graph database</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Database</th><th>Query language</th><th>Vector index</th><th>Hosting</th><th>Notes</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Neo4j</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or AuraDB (cloud)</td><td>Most GraphRAG libraries support it. Clustering and user roles need Enterprise or AuraDB (higher tiers)</td></tr>
+                        <tr><td><strong>Amazon Neptune</strong></td><td>openCypher, Gremlin, SPARQL</td><td>In Neptune Analytics only</td><td>AWS only</td><td>Supports both property graphs and RDF</td></tr>
+                        <tr><td><strong>Memgraph</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or cloud</td><td>In-memory: plan RAM for the whole graph</td></tr>
+                        <tr><td><strong>FalkorDB</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or cloud</td><td>Runs as a Redis module</td></tr>
+                        <tr><td><strong>PostgreSQL + Apache AGE</strong></td><td>Cypher inside SQL</td><td>Through pgvector</td><td>Self-hosted Postgres or Azure; not on AWS RDS or Aurora</td><td>Graph and normal tables in one database</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p><strong>Simple rule:</strong> start with what your team already runs. A small graph that you query only 2–3 hops deep often works fine in normal Postgres tables with recursive queries. Pick Neo4j if you want the most GraphRAG tooling, or Neptune if you live in AWS.</p>
+
+            <h2 id="checklist">Checklist</h2>
+            <h3>Design</h3>
+            <ul>
+                <li>Write 10–20 real questions the graph must answer.</li>
+                <li>Check that metadata filters or agentic search cannot already answer them.</li>
+                <li>Design the schema from those questions. <em>Without one, the LLM invents edge names and queries miss data.</em></li>
+            </ul>
+            <h3>Build</h3>
+            <ul>
+                <li>Give every document and chunk a stable ID.</li>
+                <li>Map structured data with plain code; use an LLM only for free text.</li>
+                <li>Test extraction on a small sample before running it on everything.</li>
+                <li>Add unique constraints and load with <code>MERGE</code> on IDs. <em><code>CREATE</code>, or merging on names, makes duplicates.</em></li>
+                <li>Keep the source on every fact and link chunks to entities. <em>Without it you cannot cite, delete or control access.</em></li>
+                <li>Keep the text chunks too. <em>Some details do not fit in a triple.</em></li>
+            </ul>
+            <h3>Before production</h3>
+            <ul>
+                <li>Run the test questions against a vector RAG baseline.</li>
+                <li>On document change, delete old facts, then reload. <em>Otherwise stale facts give wrong answers.</em></li>
+                <li><strong>Access control:</strong> keep the source document on every edge and filter edges by the user's access to that document at query time. Build group summaries per access level. <em>A merged node or a summary that mixes documents can leak private facts.</em></li>
+                <li>Run LLM-written queries read-only, with a timeout and a limit.</li>
+                <li>Track cost: extraction at build time, global search at query time.</li>
+            </ul>
+
+            <h2 id="takeaways">Takeaways</h2>
+            <ul>
+                <li>A knowledge graph pays off for questions that need <strong>links</strong>: "list all", "what is affected", "across everything". For single facts, vector RAG is cheaper.</li>
+                <li>Start from the questions, then the schema. The schema keeps LLM extraction clean.</li>
+                <li>Use plain code for structured data, and an LLM only for free text.</li>
+                <li>In Cypher, <code>MERGE</code> on stable IDs only, and set other properties separately.</li>
+                <li>Keep the source of every fact. You need it to cite answers, delete old facts and control access.</li>
+                <li>Prove the graph beats a vector RAG baseline on your own questions before you pay to run it.</li>
+            </ul>
+            <p>Not sure your problem needs RAG, an agent or something simpler? Read <a href="./choosing-an-ai-architecture.html">How to Choose an AI Architecture</a>.</p>
+
+            <h2 id="sources">Sources</h2>
+            <ul>
+                <li><a href="https://arxiv.org/abs/2404.16130" target="_blank" rel="noopener">Edge et al.: From Local to Global, a Graph RAG approach to query-focused summarization (Microsoft GraphRAG paper)</a></li>
+                <li><a href="https://microsoft.github.io/graphrag/get_started/" target="_blank" rel="noopener">Microsoft GraphRAG: Getting started</a></li>
+                <li><a href="https://neo4j.com/docs/cypher-manual/current/clauses/merge/" target="_blank" rel="noopener">Neo4j Cypher manual: MERGE</a></li>
+                <li><a href="https://neo4j.com/docs/cypher-manual/current/schema/constraints/" target="_blank" rel="noopener">Neo4j Cypher manual: Constraints</a></li>
+                <li><a href="https://neo4j.com/docs/operations-manual/current/authentication-authorization/built-in-roles/" target="_blank" rel="noopener">Neo4j operations manual: Built-in roles</a></li>
+                <li><a href="https://neo4j.com/docs/neo4j-graphrag-python/current/" target="_blank" rel="noopener">neo4j-graphrag for Python</a></li>
+                <li><a href="https://learn.microsoft.com/en-us/azure/postgresql/azure-ai/generative-ai-age-overview" target="_blank" rel="noopener">Microsoft Learn: Apache AGE in Azure Database for PostgreSQL</a></li>
+            </ul>
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-cypher.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+</body>
+
+</html>

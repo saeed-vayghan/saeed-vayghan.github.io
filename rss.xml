@@ -96,26 +96,13 @@
                         <tr><td>Answers depend on <strong>links between</strong> people, systems, documents or events</td><td>Questions are mostly simple lookups that vector RAG already answers well</td></tr>
                         <tr><td>Users ask <strong>"list all"</strong>, <strong>"what is affected"</strong> or <strong>"across everything"</strong> questions</td><td>The data is small enough for a long-context model to read it all</td></tr>
                         <tr><td>You must <strong>explain</strong> an answer with a clear path of facts</td><td>The data changes faster than you can re-extract it</td></tr>
-                        <tr><td>The data already has structure (org charts, catalogs, service maps)</td><td>No one on the team has time to own the schema and data quality</td></tr>
+                        <tr><td>Your data already holds links (org charts, dependency maps), so much of the graph can be built with plain code</td><td>No one on the team has time to own the schema and data quality</td></tr>
                     </tbody>
                 </table>
             </div>
 
             <h2 id="loop">The Build Loop in 6 Steps</h2>
-            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 156" role="img" aria-labelledby="kg-loop-t"><title id="kg-loop-t">The build loop: questions, schema, collect, extract, load, check and refresh; what you learn goes back into the schema</title><defs><marker id="kg-loop-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="7" y="18" width="96" height="70" rx="6" class="box"/><text x="55" y="47" text-anchor="middle" class="t-strong">1 Questions</text><text x="55" y="67" text-anchor="middle">the goal</text><line x1="104" y1="53" x2="112" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="113" y="18" width="96" height="70" rx="6" class="box-accent"/><text x="161" y="47" text-anchor="middle" class="t-strong">2 Schema</text><text x="161" y="67" text-anchor="middle">the types</text><line x1="210" y1="53" x2="218" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="219" y="18" width="96" height="70" rx="6" class="box"/><text x="267" y="47" text-anchor="middle" class="t-strong">3 Collect</text><text x="267" y="67" text-anchor="middle">source IDs</text><line x1="316" y1="53" x2="324" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="325" y="18" width="96" height="70" rx="6" class="box"/><text x="373" y="47" text-anchor="middle" class="t-strong">4 Extract</text><text x="373" y="67" text-anchor="middle">text → JSON</text><line x1="422" y1="53" x2="430" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="431" y="18" width="96" height="70" rx="6" class="box"/><text x="479" y="47" text-anchor="middle" class="t-strong">5 Load</text><text x="479" y="67" text-anchor="middle">MERGE on ID</text><line x1="528" y1="53" x2="536" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="537" y="18" width="96" height="70" rx="6" class="box"/><text x="585" y="47" text-anchor="middle" class="t-strong">6 Check</text><text x="585" y="67" text-anchor="middle">and refresh</text><path d="M585,90 L585,120 L161,120 L161,92" class="arrow-dash" marker-end="url(#kg-loop-a)"/><text x="373" y="144" text-anchor="middle">what you learn changes the schema</text></svg></div>
-            <div class="table-container">
-                <table>
-                    <thead><tr><th>#</th><th>Step</th><th>Goal</th></tr></thead>
-                    <tbody>
-                        <tr><td>1</td><td><strong>Write the questions</strong></td><td>List 10–20 real questions the graph must answer</td></tr>
-                        <tr><td>2</td><td><strong>Design the schema</strong></td><td>Decide which node types, edge types and properties you need</td></tr>
-                        <tr><td>3</td><td><strong>Collect and clean the data</strong></td><td>Gather sources, remove noise, keep a source ID for everything</td></tr>
-                        <tr><td>4</td><td><strong>Extract entities and relationships</strong></td><td>Turn text into nodes and edges that fit the schema</td></tr>
-                        <tr><td>5</td><td><strong>Load the graph</strong></td><td>Write nodes and edges into the database without duplicates</td></tr>
-                        <tr><td>6</td><td><strong>Resolve, check and refresh</strong></td><td>Merge duplicates, test quality, keep the graph up to date</td></tr>
-                    </tbody>
-                </table>
-            </div>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 156" role="img" aria-labelledby="kg-loop-t"><title id="kg-loop-t">The build loop: questions, schema, collect, extract, load, resolve and refresh; what you learn goes back into the schema</title><defs><marker id="kg-loop-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="7" y="18" width="96" height="70" rx="6" class="box"/><text x="55" y="47" text-anchor="middle" class="t-strong">1 Questions</text><text x="55" y="67" text-anchor="middle">the goal</text><line x1="104" y1="53" x2="112" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="113" y="18" width="96" height="70" rx="6" class="box-accent"/><text x="161" y="47" text-anchor="middle" class="t-strong">2 Schema</text><text x="161" y="67" text-anchor="middle">the types</text><line x1="210" y1="53" x2="218" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="219" y="18" width="96" height="70" rx="6" class="box"/><text x="267" y="47" text-anchor="middle" class="t-strong">3 Collect</text><text x="267" y="67" text-anchor="middle">source IDs</text><line x1="316" y1="53" x2="324" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="325" y="18" width="96" height="70" rx="6" class="box"/><text x="373" y="47" text-anchor="middle" class="t-strong">4 Extract</text><text x="373" y="67" text-anchor="middle">text → JSON</text><line x1="422" y1="53" x2="430" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="431" y="18" width="96" height="70" rx="6" class="box"/><text x="479" y="47" text-anchor="middle" class="t-strong">5 Load</text><text x="479" y="67" text-anchor="middle">MERGE on ID</text><line x1="528" y1="53" x2="536" y2="53" class="arrow" marker-end="url(#kg-loop-a)"/><rect x="537" y="18" width="96" height="70" rx="6" class="box"/><text x="585" y="47" text-anchor="middle" class="t-strong">6 Resolve</text><text x="585" y="67" text-anchor="middle">and refresh</text><path d="M585,90 L585,120 L161,120 L161,92" class="arrow-dash" marker-end="url(#kg-loop-a)"/><text x="373" y="144" text-anchor="middle">what you learn changes the schema</text></svg></div>
             <p>It is a <strong>loop</strong>, not a straight line. What you learn in steps 4 to 6 changes the schema in step 2.</p>
 
             <h3>1. Write the questions</h3>
@@ -199,7 +186,7 @@ CREATE CONSTRAINT team_id   IF NOT EXISTS FOR (n:Team)   REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT policy_id IF NOT EXISTS FOR (n:Policy) REQUIRE n.id IS UNIQUE;
 CREATE CONSTRAINT chunk_id  IF NOT EXISTS FOR (n:Chunk)  REQUIRE n.id IS UNIQUE;</code></pre>
             </div>
-            <p>A constraint also creates an index, so <code>MERGE</code> stays fast and safe when many jobs load data at the same time.</p>
+            <p>A constraint also creates an index, so <code>MERGE</code> on nodes is fast and never creates duplicate nodes, even with parallel jobs. Edges have no such guard: load edges from one job at a time, or retry on deadlock errors.</p>
 
             <h3>Step 2: Create nodes and edges</h3>
             <div class="mac-window">
@@ -235,7 +222,8 @@ MERGE (a:Policy {id: row.from_id})  SET a.name = row.from_name
 MERGE (b:Policy {id: row.to_id})    SET b.name = row.to_name
 MERGE (a)-[:REFERENCES {source_doc: row.doc_id}]-&gt;(b)
 MERGE (c:Chunk {id: row.chunk_id})  SET c.doc_id = row.doc_id
-MERGE (c)-[:MENTIONS]-&gt;(a);</code></pre>
+MERGE (c)-[:MENTIONS]-&gt;(a)
+MERGE (c)-[:MENTIONS]-&gt;(b);</code></pre>
             </div>
             <p>Here <code>source_doc</code> belongs inside <code>MERGE</code> on purpose: it is part of what identifies the edge ("this fact, from this document").</p>
 
@@ -246,8 +234,11 @@ MERGE (c)-[:MENTIONS]-&gt;(a);</code></pre>
                     <span class="mac-dot yellow"></span>
                     <span class="mac-dot green"></span>
                 </div>
-                <pre><code class="language-cypher">// 1. Remove facts and chunks from the old version
-MATCH ()-[r {source_doc: $doc_id}]-&gt;() DELETE r;
+                <pre><code class="language-cypher">// 0. Once: index the source on each edge type you load from text
+CREATE INDEX ref_source IF NOT EXISTS FOR ()-[r:REFERENCES]-() ON (r.source_doc);
+
+// 1. Remove facts and chunks from the old version (repeat per edge type)
+MATCH ()-[r:REFERENCES {source_doc: $doc_id}]-&gt;() DELETE r;
 MATCH (c:Chunk {doc_id: $doc_id}) DETACH DELETE c;
 
 // 2. Load the new version with the UNWIND query above
@@ -255,6 +246,7 @@ MATCH (c:Chunk {doc_id: $doc_id}) DETACH DELETE c;
 // 3. Remove policies that nothing links to any more
 MATCH (p:Policy) WHERE NOT EXISTS { (p)--() } DELETE p;</code></pre>
             </div>
+            <p>Always name the edge type in step 1. Without it, the query scans every edge in the database and no index can help. Run step 3 only for node types that come from text alone. Nodes you load from structured data (for example teams from the org chart) can have no links yet and still be valid.</p>
 
             <h2 id="query">Ask Questions of the Graph</h2>
             <p>The impact question from earlier:</p>
@@ -268,7 +260,7 @@ MATCH (p:Policy) WHERE NOT EXISTS { (p)--() } DELETE p;</code></pre>
 RETURN t.name AS team, collect(DISTINCT p.name) AS via;</code></pre>
             </div>
             <ul>
-                <li><code>*0..3</code> means "follow zero to three <code>REFERENCES</code> links". It finds the laptop policy itself, the policies that point to it, and the policies that point to those.</li>
+                <li><code>*0..3</code> means "follow zero to three <code>REFERENCES</code> links". It finds the laptop policy itself, the policies that point to it, and so on, up to three links away.</li>
                 <li><code>via</code> shows <strong>why</strong> each team is on the list.</li>
             </ul>
             <p>Ways to search a graph in GraphRAG:</p>
@@ -283,7 +275,7 @@ RETURN t.name AS team, collect(DISTINCT p.name) AS via;</code></pre>
                     </tbody>
                 </table>
             </div>
-            <blockquote><strong>Safety for text-to-Cypher:</strong> never let generated queries change data. On Neo4j Enterprise or AuraDB, use a user with the built-in <code>reader</code> role. Neo4j Community Edition has no user roles, so run generated queries in a <strong>read transaction</strong> (for example <code>session.execute_read</code> in the Python driver), with a timeout and a <code>LIMIT</code>.</blockquote>
+            <blockquote><strong>Safety for text-to-Cypher:</strong> never let generated queries change data. On Neo4j Enterprise, or AuraDB tiers with role management, use a user with the built-in <code>reader</code> role. Neo4j Community Edition has no user roles, so run generated queries in a <strong>read transaction</strong> (for example <code>session.execute_read</code> in the Python driver), with a timeout and a <code>LIMIT</code>.</blockquote>
 
             <h2 id="tools">Tools and Databases</h2>
 
@@ -324,7 +316,7 @@ graphrag query "What are the main themes?" --root ./my-project --method global</
                 <table>
                     <thead><tr><th>Database</th><th>Query language</th><th>Vector index</th><th>Hosting</th><th>Notes</th></tr></thead>
                     <tbody>
-                        <tr><td><strong>Neo4j</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or AuraDB (cloud)</td><td>Most GraphRAG libraries support it. Clustering and user roles need Enterprise or AuraDB</td></tr>
+                        <tr><td><strong>Neo4j</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or AuraDB (cloud)</td><td>Most GraphRAG libraries support it. Clustering and user roles need Enterprise or AuraDB (higher tiers)</td></tr>
                         <tr><td><strong>Amazon Neptune</strong></td><td>openCypher, Gremlin, SPARQL</td><td>In Neptune Analytics only</td><td>AWS only</td><td>Supports both property graphs and RDF</td></tr>
                         <tr><td><strong>Memgraph</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or cloud</td><td>In-memory: plan RAM for the whole graph</td></tr>
                         <tr><td><strong>FalkorDB</strong></td><td>Cypher</td><td>Yes</td><td>Self-hosted or cloud</td><td>Runs as a Redis module</td></tr>
@@ -332,7 +324,7 @@ graphrag query "What are the main themes?" --root ./my-project --method global</
                     </tbody>
                 </table>
             </div>
-            <p><strong>Simple rule:</strong> start with what your team already runs. A graph of a few hundred thousand edges fits fine in normal Postgres tables with recursive queries. Pick Neo4j if you want the most GraphRAG tooling, or Neptune if you live in AWS.</p>
+            <p><strong>Simple rule:</strong> start with what your team already runs. A small graph that you query only 2–3 hops deep often works fine in normal Postgres tables with recursive queries. Pick Neo4j if you want the most GraphRAG tooling, or Neptune if you live in AWS.</p>
 
             <h2 id="checklist">Checklist</h2>
             <h3>Design</h3>
@@ -352,10 +344,9 @@ graphrag query "What are the main themes?" --root ./my-project --method global</
             </ul>
             <h3>Before production</h3>
             <ul>
-                <li>Merge duplicate entities on stable keys.</li>
                 <li>Run the test questions against a vector RAG baseline.</li>
                 <li>On document change, delete old facts, then reload. <em>Otherwise stale facts give wrong answers.</em></li>
-                <li><strong>Access control:</strong> store a source or permission label on each node and edge, and filter on it at query time. Build group summaries per access level. <em>A summary that mixes documents can leak private facts.</em></li>
+                <li><strong>Access control:</strong> keep the source document on every edge and filter edges by the user's access to that document at query time. Build group summaries per access level. <em>A merged node or a summary that mixes documents can leak private facts.</em></li>
                 <li>Run LLM-written queries read-only, with a timeout and a limit.</li>
                 <li>Track cost: extraction at build time, global search at query time.</li>
             </ul>
@@ -376,10 +367,10 @@ graphrag query "What are the main themes?" --root ./my-project --method global</
                 <li><a href="https://arxiv.org/abs/2404.16130" target="_blank" rel="noopener">Edge et al.: From Local to Global, a Graph RAG approach to query-focused summarization (Microsoft GraphRAG paper)</a></li>
                 <li><a href="https://microsoft.github.io/graphrag/get_started/" target="_blank" rel="noopener">Microsoft GraphRAG: Getting started</a></li>
                 <li><a href="https://neo4j.com/docs/cypher-manual/current/clauses/merge/" target="_blank" rel="noopener">Neo4j Cypher manual: MERGE</a></li>
-                <li><a href="https://neo4j.com/docs/cypher-manual/current/constraints/" target="_blank" rel="noopener">Neo4j Cypher manual: Constraints</a></li>
+                <li><a href="https://neo4j.com/docs/cypher-manual/current/schema/constraints/" target="_blank" rel="noopener">Neo4j Cypher manual: Constraints</a></li>
                 <li><a href="https://neo4j.com/docs/operations-manual/current/authentication-authorization/built-in-roles/" target="_blank" rel="noopener">Neo4j operations manual: Built-in roles</a></li>
                 <li><a href="https://neo4j.com/docs/neo4j-graphrag-python/current/" target="_blank" rel="noopener">neo4j-graphrag for Python</a></li>
-                <li><a href="https://learn.microsoft.com/en-gb/azure/horizondb/graph/age-overview" target="_blank" rel="noopener">Microsoft Learn: Apache AGE on Azure</a></li>
+                <li><a href="https://learn.microsoft.com/en-us/azure/postgresql/azure-ai/generative-ai-age-overview" target="_blank" rel="noopener">Microsoft Learn: Apache AGE in Azure Database for PostgreSQL</a></li>
             </ul>]]></content:encoded>
     </item>
     <item>
