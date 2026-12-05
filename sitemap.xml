@@ -50,6 +50,16 @@
   
   <!-- Blog Posts -->
   <url>
+    <loc>https://saeed-vayghan.github.io/blog/building-knowledge-graphs.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://saeed-vayghan.github.io/blog/agent-tool-selection-and-topologies.html</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://saeed-vayghan.github.io/blog/ai-agent-types.html</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>

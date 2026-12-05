@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>How AI Agents Pick and Run Tools: 8 Selection Methods and 11 Topologies | Saeed Vayghani</title>
+    <meta name="description" content="A simple guide to tool selection and tool topologies for AI agents: how an agent picks the right tool from many, and in what shape the tools run. Each method has a diagram and two everyday examples.">
+    <meta name="keywords" content="AI agents, tool selection, tool calling, function calling, tool RAG, semantic search, reranking, tool search, MCP, ReAct, LLMCompiler, programmatic tool calling, agent topology, LangGraph">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="article">
+    <meta property="og:url" content="https://saeed-vayghan.github.io/blog/agent-tool-selection-and-topologies.html">
+    <meta property="og:title" content="How AI Agents Pick and Run Tools: 8 Selection Methods and 11 Topologies | Saeed Vayghani">
+    <meta property="og:description" content="A simple guide to tool selection and tool topologies for AI agents: how an agent picks the right tool from many, and in what shape the tools run. Each method has a diagram and two everyday examples.">
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://saeed-vayghan.github.io/blog/agent-tool-selection-and-topologies.html">
+    <meta name="twitter:title" content="How AI Agents Pick and Run Tools: 8 Selection Methods and 11 Topologies | Saeed Vayghani">
+    <meta name="twitter:description" content="A simple guide to tool selection and tool topologies for AI agents: how an agent picks the right tool from many, and in what shape the tools run. Each method has a diagram and two everyday examples.">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="../statics/styles.css">
+    <script src="../statics/theme.js"></script>
+</head>
+
+<body>
+    <header>
+        <div class="site-container">
+            <nav>
+                <div class="logo">Saeed Vayghani</div>
+                <ul>
+                    <li><a href="../index.html">Home</a></li>
+                    <li><a href="../projects/index.html">Projects</a></li>
+                    <li><a href="../blog/index.html" class="active">Blog</a></li>
+                    <li><a href="../index.html#contact" class="nav-cta">Get in Touch</a></li>
+                    <li>
+                        <button id="theme-toggle" class="theme-toggle" aria-label="Toggle theme">
+                            <!-- Moon Icon -->
+                            <svg class="icon-moon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                            </svg>
+                            <!-- Sun Icon -->
+                            <svg class="icon-sun" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="5"></circle>
+                                <line x1="12" y1="1" x2="12" y2="3"></line>
+                                <line x1="12" y1="21" x2="12" y2="23"></line>
+                                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                                <line x1="1" y1="12" x2="3" y2="12"></line>
+                                <line x1="21" y1="12" x2="23" y2="12"></line>
+                                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                            </svg>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="site-container">
+        <a href="./index.html" class="back-link">&larr; Back to Blog</a>
+
+        <article class="blog-content">
+            <div class="post-header">
+                <h1 class="post-title">How AI Agents Pick and Run Tools: 8 Selection Methods and 11 Topologies</h1>
+                <time class="post-date">December 5, 2026</time>
+                <div class="tag-row" style="margin-top: 1rem;">
+                    <span class="pill-tag pill-fintech">AI Agents</span>
+                    <span class="pill-tag pill-media">Tool Use</span>
+                    <span class="pill-tag pill-realestate">Architecture</span>
+                </div>
+            </div>
+
+            <p>An AI agent is only as good as the tools it uses, and how it uses them. Give a model 5 tools and it does fine. Give it 200 and it starts to pick the wrong one, slows down, and costs more. This post explains, in simple words, the two decisions behind every tool call.</p>
+
+            <div class="toc-container card">
+                <ol>
+                    <li><a href="#two-questions">The Two Questions</a></li>
+                    <li><a href="#index">Index</a></li>
+                    <li><a href="#selection">Part 1: Tool Selection</a></li>
+                    <li><a href="#describe">Write Tools the Model Can Pick</a></li>
+                    <li><a href="#topologies">Part 2: Tool Topologies</a></li>
+                    <li><a href="#cheat-sheet">Cheat Sheet</a></li>
+                    <li><a href="#together">Putting It Together</a></li>
+                    <li><a href="#start-simple">Start Simple</a></li>
+                    <li><a href="#takeaways">Takeaways</a></li>
+                    <li><a href="#sources">Sources</a></li>
+                </ol>
+            </div>
+
+            <h2 id="two-questions">The Two Questions</h2>
+            <p>Every time an agent uses tools, two questions are answered, even if nobody planned them:</p>
+            <ol>
+                <li><strong>Selection: which tools?</strong> Out of everything the agent could use, which few does it look at, and which one does it pick?</li>
+                <li><strong>Topology: in what shape?</strong> Once tools are picked, do they run once, side by side, one after another, in a loop, or as a full map with branches?</li>
+            </ol>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 200" role="img" aria-labelledby="tt-over-t"><title id="tt-over-t">Two questions: which tools (selection), then in what shape they run (topology)</title><defs><marker id="tt-over-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="72" width="86" height="56" rx="6" class="box-faint"/><text x="49.0" y="95.5" text-anchor="middle" class="t-strong">user</text><text x="49.0" y="113.5" text-anchor="middle">request</text><line x1="94" y1="100" x2="114" y2="100" class="arrow" marker-end="url(#tt-over-a)"/><rect x="116" y="14" width="210" height="172" rx="4" class="box"/><text x="221" y="38" text-anchor="middle" class="t-accent">1 · Selection</text><text x="221" y="56" text-anchor="middle">which tools?</text><circle cx="134" cy="82" r="4" class="ev"/><circle cx="147" cy="82" r="4" class="ev"/><circle cx="160" cy="82" r="4" class="ev"/><circle cx="173" cy="82" r="4" class="ev"/><circle cx="186" cy="82" r="4" class="ev"/><circle cx="199" cy="82" r="4" class="ev"/><circle cx="212" cy="82" r="4" class="ev"/><circle cx="134" cy="95" r="4" class="ev"/><circle cx="147" cy="95" r="4" class="ev"/><circle cx="160" cy="95" r="4" class="ev"/><circle cx="173" cy="95" r="4" class="ev"/><circle cx="186" cy="95" r="4" class="ev"/><circle cx="199" cy="95" r="4" class="ev"/><circle cx="212" cy="95" r="4" class="ev"/><circle cx="134" cy="108" r="4" class="ev"/><circle cx="147" cy="108" r="4" class="ev"/><circle cx="160" cy="108" r="4" class="ev"/><circle cx="173" cy="108" r="4" class="ev"/><circle cx="186" cy="108" r="4" class="ev"/><circle cx="199" cy="108" r="4" class="ev"/><circle cx="212" cy="108" r="4" class="ev"/><circle cx="134" cy="121" r="4" class="ev"/><circle cx="147" cy="121" r="4" class="ev"/><circle cx="160" cy="121" r="4" class="ev"/><circle cx="173" cy="121" r="4" class="ev"/><circle cx="186" cy="121" r="4" class="ev"/><circle cx="199" cy="121" r="4" class="ev"/><circle cx="212" cy="121" r="4" class="ev"/><line x1="222" y1="101" x2="254" y2="101" class="arrow" marker-end="url(#tt-over-a)"/><circle cx="268" cy="101" r="5" class="run"/><circle cx="284" cy="101" r="5" class="run"/><circle cx="300" cy="101" r="5" class="run"/><text x="221" y="168" text-anchor="middle" class="t-strong">many tools → a few</text><line x1="328" y1="100" x2="348" y2="100" class="arrow" marker-end="url(#tt-over-a)"/><rect x="350" y="14" width="170" height="172" rx="4" class="box"/><text x="435" y="38" text-anchor="middle" class="t-accent">2 · Topology</text><text x="435" y="56" text-anchor="middle">in what shape?</text><line x1="377" y1="104" x2="429" y2="80" class="arrow"/><line x1="441" y1="80" x2="493" y2="104" class="arrow"/><circle cx="435" cy="80" r="6" class="run"/><line x1="377" y1="104" x2="429" y2="104" class="arrow"/><line x1="441" y1="104" x2="493" y2="104" class="arrow"/><circle cx="435" cy="104" r="6" class="run"/><line x1="377" y1="104" x2="429" y2="128" class="arrow"/><line x1="441" y1="128" x2="493" y2="104" class="arrow"/><circle cx="435" cy="128" r="6" class="run"/><circle cx="371" cy="104" r="6" class="ev"/><circle cx="499" cy="104" r="6" class="ev"/><text x="435" y="168" text-anchor="middle" class="t-strong">chain, loop, graph</text><line x1="522" y1="100" x2="542" y2="100" class="arrow" marker-end="url(#tt-over-a)"/><rect x="544" y="72" width="90" height="56" rx="6" class="box-accent"/><text x="589.0" y="104.5" text-anchor="middle" class="t-strong">answer</text></svg></div>
+            <p>We will follow one example through the post: <strong>a travel assistant with 60 tools</strong>, such as <code>search_flights</code>, <code>search_hotels</code>, <code>book_trip</code>, <code>get_weather</code>, <code>convert_currency</code> and <code>cancel_booking</code>. Every method also has two everyday examples from other fields.</p>
+
+            <h2 id="index">Index</h2>
+            <p>19 patterns in 2 parts. Click any one to jump to it.</p>
+            <div class="table-container">
+                <table class="index-table">
+                    <thead>
+                        <tr><th>#</th><th>Pattern</th><th>The idea in one line</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr class="index-group"><td colspan="3"><a href="#selection">Part 1. Tool Selection: which tools?</a></td></tr>
+<tr><td>S01</td><td><a href="#standard">Standard Selection</a></td><td>Show every tool. Let the model pick.</td></tr>
+<tr><td>S02</td><td><a href="#semantic">Semantic Selection</a></td><td>Search tools by meaning, then pick.</td></tr>
+<tr><td>S03</td><td><a href="#hierarchical">Hierarchical Selection</a></td><td>Pick the drawer, then the tool.</td></tr>
+<tr><td>S04</td><td><a href="#hybrid">Hybrid Search and Rerank</a></td><td>Two searches, then a second opinion.</td></tr>
+<tr><td>S05</td><td><a href="#agent-search">Agent-Driven Tool Search</a></td><td>Give the model a search box.</td></tr>
+<tr><td>S06</td><td><a href="#rules">Rule-Based Routing</a></td><td>Plain code decides.</td></tr>
+<tr><td>S07</td><td><a href="#state">State-Based Filtering</a></td><td>Only what makes sense right now.</td></tr>
+<tr><td>S08</td><td><a href="#finetuned">Fine-Tuned Router</a></td><td>A small model trained to pick.</td></tr>
+                        <tr class="index-group"><td colspan="3"><a href="#topologies">Part 2. Tool Topologies: in what shape?</a></td></tr>
+<tr><td>T01</td><td><a href="#single">Single Tool</a></td><td>One tool, one call.</td></tr>
+<tr><td>T02</td><td><a href="#parallel">Parallel Tools</a></td><td>Several at once, then merge.</td></tr>
+<tr><td>T03</td><td><a href="#chain">Chain</a></td><td>Fixed steps, in order.</td></tr>
+<tr><td>T04</td><td><a href="#branch">Branch (Router)</a></td><td>Check once, take one path.</td></tr>
+<tr><td>T05</td><td><a href="#graph">Graph</a></td><td>A map with branches, merges and loops.</td></tr>
+<tr><td>T06</td><td><a href="#loop">Loop (ReAct)</a></td><td>Act, look, repeat.</td></tr>
+<tr><td>T07</td><td><a href="#plan">Plan Then Run</a></td><td>Plan everything first, then run.</td></tr>
+<tr><td>T08</td><td><a href="#map">Map-Reduce (Fan-Out)</a></td><td>Same tool on every item, then combine.</td></tr>
+<tr><td>T09</td><td><a href="#code">Code Execution</a></td><td>The model writes a small script.</td></tr>
+<tr><td>T10</td><td><a href="#fallback">Fallback</a></td><td>Have a plan B.</td></tr>
+<tr><td>T11</td><td><a href="#nested">Nested (Agent as a Tool)</a></td><td>A tool that is really another agent.</td></tr>
+                        <tr class="index-group"><td colspan="3">Extra: <a href="#cheat-sheet">Cheat Sheet</a> &middot; <a href="#together">Putting It Together</a></td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>In the diagrams, a dot is a tool:</p>
+            <div class="viz-legend">
+                <span class="lg-ev">a tool</span>
+                <span class="lg-run">a tool the model sees or picks</span>
+                <span class="lg-wait">a model call or the chosen option</span>
+            </div>
+
+            <div class="category-head" id="selection">
+                <span class="category-eyebrow">Part 1 of 2</span>
+                <h2>Tool Selection: Which Tools?</h2>
+                <p>The model can only pick well from a short, clear list. These methods decide what is on that list.</p>
+                <p class="category-items">Standard · Semantic · Hierarchical · Hybrid + rerank · Agent search · Rules · State filter · Fine-tuned router</p>
+            </div>
+            <section class="pattern" id="standard">
+                <div class="pattern-head">
+                    <span class="pattern-num">S01</span>
+                    <h3>Standard Selection</h3>
+                    <span class="pattern-idea">"Show every tool. Let the model pick."</span>
+                </div>
+            <p>You put the name and description of every tool in the prompt. The model reads them all and picks the one that fits the request. This is what you get by default when you pass a list of tools to a model API.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 170" role="img" aria-labelledby="ts-std-t"><title id="ts-std-t">Standard selection: every tool goes into the prompt and the model picks one</title><defs><marker id="ts-std-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="85" y="30" text-anchor="middle" class="t-strong">toolbox: 60 tools</text><circle cx="40" cy="55" r="5" class="ev"/><circle cx="58" cy="55" r="5" class="ev"/><circle cx="76" cy="55" r="5" class="ev"/><circle cx="94" cy="55" r="5" class="ev"/><circle cx="112" cy="55" r="5" class="ev"/><circle cx="130" cy="55" r="5" class="ev"/><circle cx="40" cy="73" r="5" class="ev"/><circle cx="58" cy="73" r="5" class="ev"/><circle cx="76" cy="73" r="5" class="ev"/><circle cx="94" cy="73" r="5" class="ev"/><circle cx="112" cy="73" r="5" class="ev"/><circle cx="130" cy="73" r="5" class="ev"/><circle cx="40" cy="91" r="5" class="ev"/><circle cx="58" cy="91" r="5" class="ev"/><circle cx="76" cy="91" r="5" class="ev"/><circle cx="94" cy="91" r="5" class="ev"/><circle cx="112" cy="91" r="5" class="ev"/><circle cx="130" cy="91" r="5" class="ev"/><circle cx="40" cy="109" r="5" class="ev"/><circle cx="58" cy="109" r="5" class="ev"/><circle cx="76" cy="109" r="5" class="ev"/><circle cx="94" cy="109" r="5" class="ev"/><circle cx="112" cy="109" r="5" class="ev"/><circle cx="130" cy="109" r="5" class="ev"/><line x1="150" y1="82" x2="250" y2="82" class="arrow" marker-end="url(#ts-std-a)"/><text x="200" y="72" text-anchor="middle">all 60</text><rect x="252" y="52" width="170" height="60" rx="6" class="box-accent"/><text x="337.0" y="77.5" text-anchor="middle" class="t-strong">Model</text><text x="337.0" y="95.5" text-anchor="middle">reads all 60</text><line x1="424" y1="82" x2="494" y2="82" class="arrow" marker-end="url(#ts-std-a)"/><rect x="496" y="52" width="136" height="60" rx="6" class="box"/><text x="564.0" y="77.5" text-anchor="middle" class="t-strong">picks 1</text><text x="564.0" y="95.5" text-anchor="middle">get_weather</text><text x="320" y="152" text-anchor="middle" class="t-red">The prompt grows with every tool you add</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A calculator bot with 6 tools. The user asks <em>"What is 12% of 340?"</em> and the model picks <code>percent</code>.</li>
+                <li><strong>Example 2:</strong> A small shop's support bot with 8 tools. <em>"Where is my package?"</em> goes to <code>track_order</code>.</li>
+            </ul>
+            <p><strong>Good:</strong> Nothing to build. Works well with a small toolbox. <strong>Watch out:</strong> Every tool costs tokens on every request. As the list grows, tools with similar names get mixed up.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="semantic">
+                <div class="pattern-head">
+                    <span class="pattern-num">S02</span>
+                    <h3>Semantic Selection</h3>
+                    <span class="pattern-idea">"Search tools by meaning, then pick."</span>
+                </div>
+            <p>Ahead of time, you turn each tool description into a vector (a list of numbers that captures its meaning). For each request, you find the 5 or so closest tools. The model only sees that short list. This is a common setup for large toolboxes, also called <strong>tool RAG</strong> (retrieval-augmented generation: find first, then generate).</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 180" role="img" aria-labelledby="ts-sem-t"><title id="ts-sem-t">Semantic selection: search tools by meaning, keep the top 5, the model picks one</title><defs><marker id="ts-sem-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="74" y="30" text-anchor="middle" class="t-strong">60 tools</text><circle cx="30" cy="50" r="5" class="ev"/><circle cx="52" cy="50" r="5" class="ev"/><circle cx="74" cy="50" r="5" class="ev"/><circle cx="96" cy="50" r="5" class="ev"/><circle cx="118" cy="50" r="5" class="ev"/><circle cx="30" cy="72" r="5" class="ev"/><circle cx="52" cy="72" r="5" class="ev"/><circle cx="74" cy="72" r="5" class="ev"/><circle cx="96" cy="72" r="5" class="ev"/><circle cx="118" cy="72" r="5" class="ev"/><circle cx="30" cy="94" r="5" class="ev"/><circle cx="52" cy="94" r="5" class="ev"/><circle cx="74" cy="94" r="5" class="ev"/><circle cx="96" cy="94" r="5" class="ev"/><circle cx="118" cy="94" r="5" class="ev"/><circle cx="30" cy="116" r="5" class="ev"/><circle cx="52" cy="116" r="5" class="ev"/><circle cx="74" cy="116" r="5" class="ev"/><circle cx="96" cy="116" r="5" class="ev"/><circle cx="118" cy="116" r="5" class="ev"/><line x1="136" y1="83" x2="176" y2="83" class="arrow" marker-end="url(#ts-sem-a)"/><rect x="178" y="53" width="130" height="60" rx="6" class="box"/><text x="243.0" y="78.5" text-anchor="middle" class="t-strong">Search</text><text x="243.0" y="96.5" text-anchor="middle">by meaning</text><line x1="310" y1="83" x2="340" y2="83" class="arrow" marker-end="url(#ts-sem-a)"/><circle cx="356" cy="55" r="5" class="run"/><circle cx="356" cy="69" r="5" class="run"/><circle cx="356" cy="83" r="5" class="run"/><circle cx="356" cy="97" r="5" class="run"/><circle cx="356" cy="111" r="5" class="run"/><text x="356" y="135" text-anchor="middle">top 5</text><line x1="372" y1="83" x2="402" y2="83" class="arrow" marker-end="url(#ts-sem-a)"/><rect x="404" y="53" width="110" height="60" rx="6" class="box-accent"/><text x="459.0" y="78.5" text-anchor="middle" class="t-strong">Model</text><text x="459.0" y="96.5" text-anchor="middle">reads 5</text><line x1="516" y1="83" x2="546" y2="83" class="arrow" marker-end="url(#ts-sem-a)"/><rect x="548" y="53" width="84" height="60" rx="6" class="box"/><text x="590.0" y="87.5" text-anchor="middle" class="t-strong">picks 1</text><text x="320" y="166" text-anchor="middle" class="t-red">Fast and scales well, but look-alike tools can slip in</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A company assistant with 300 internal APIs. <em>"Reset my VPN password"</em> finds <code>reset_vpn_password</code>, <code>reset_email_password</code> and 3 others. The model picks <code>reset_vpn_password</code>.</li>
+                <li><strong>Example 2:</strong> An online store helper with 150 tools. <em>"Do you have this in red?"</em> finds <code>check_stock_by_variant</code> without the word "stock" in the question.</li>
+            </ul>
+            <p><strong>Good:</strong> Fast, cheap, and grows to thousands of tools. <strong>Watch out:</strong> Tools that "sound the same" collide. <code>cancel_flight</code> and <code>cancel_hotel</code> are very close in meaning, so the wrong one can rank first.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="hierarchical">
+                <div class="pattern-head">
+                    <span class="pattern-num">S03</span>
+                    <h3>Hierarchical Selection</h3>
+                    <span class="pattern-idea">"Pick the drawer, then the tool."</span>
+                </div>
+            <p>You sort tools into groups and write a short description for each group. The first choice is between groups. The second choice is only among the tools in the chosen group. Each choice can use the model or semantic search.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 212" role="img" aria-labelledby="ts-hier-t"><title id="ts-hier-t">Hierarchical selection: pick a group first, then a tool inside that group</title><defs><marker id="ts-hier-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="76" width="96" height="48" rx="6" class="box-faint"/><text x="54.0" y="104.5" text-anchor="middle" class="t-strong">request</text><line x1="104" y1="100" x2="134" y2="100" class="arrow" marker-end="url(#ts-hier-a)"/><text x="196" y="20" text-anchor="middle" class="t-accent">1 · pick a group</text><rect x="136" y="32" width="120" height="30" rx="6" class="box-accent"/><text x="196.0" y="51.5" text-anchor="middle" class="t-strong">Cards</text><rect x="136" y="70" width="120" height="30" rx="6" class="box"/><text x="196.0" y="89.5" text-anchor="middle" class="t-strong">Loans</text><rect x="136" y="108" width="120" height="30" rx="6" class="box"/><text x="196.0" y="127.5" text-anchor="middle" class="t-strong">Transfers</text><rect x="136" y="146" width="120" height="30" rx="6" class="box"/><text x="196.0" y="165.5" text-anchor="middle" class="t-strong">Account</text><line x1="258" y1="47" x2="320" y2="70" class="arrow" marker-end="url(#ts-hier-a)"/><text x="397" y="20" text-anchor="middle" class="t-accent">2 · pick a tool</text><rect x="322" y="32" width="152" height="108" rx="4" class="box-faint"/><circle cx="340" cy="50" r="5" class="run"/><text x="352" y="54" text-anchor="start" class="t-strong">freeze_card</text><circle cx="340" cy="74" r="5" class="ev"/><text x="352" y="78" text-anchor="start">order_card</text><circle cx="340" cy="98" r="5" class="ev"/><text x="352" y="102" text-anchor="start">card_limit</text><circle cx="340" cy="122" r="5" class="ev"/><text x="352" y="126" text-anchor="start">pin_reset</text><line x1="476" y1="86" x2="498" y2="86" class="arrow" marker-end="url(#ts-hier-a)"/><rect x="500" y="60" width="132" height="52" rx="6" class="box-accent"/><text x="566.0" y="81.5" text-anchor="middle" class="t-strong">picks</text><text x="566.0" y="99.5" text-anchor="middle">freeze_card</text><text x="320" y="202" text-anchor="middle" class="t-strong">Two small choices instead of one big one</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A bank assistant with groups Cards, Loans, Transfers and Account. <em>"Freeze my card"</em> goes to Cards, then to <code>freeze_card</code>.</li>
+                <li><strong>Example 2:</strong> A DevOps agent with groups GitHub, AWS, Kubernetes and Slack. <em>"Restart the payments pod"</em> goes to Kubernetes, then to <code>restart_pod</code>.</li>
+            </ul>
+            <p><strong>Good:</strong> Handles hundreds of tools, even when many look alike. <strong>Watch out:</strong> Two choices means more time. A wrong group choice means the right tool is never seen.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="hybrid">
+                <div class="pattern-head">
+                    <span class="pattern-num">S04</span>
+                    <h3>Hybrid Search and Rerank</h3>
+                    <span class="pattern-idea">"Two searches, then a second opinion."</span>
+                </div>
+            <p>Keyword search finds exact words such as names, IDs and error codes. Meaning search finds similar ideas. You merge both lists, then a small <strong>reranker</strong> model reads the request next to each candidate and sorts them again. The model sees the top few.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 200" role="img" aria-labelledby="ts-hyb-t"><title id="ts-hyb-t">Hybrid search and rerank: keyword and meaning search, then a reranker sorts the list</title><defs><marker id="ts-hyb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="76" width="90" height="48" rx="6" class="box-faint"/><text x="51.0" y="104.5" text-anchor="middle" class="t-strong">request</text><path d="M98,92 L128,56" class="arrow" marker-end="url(#ts-hyb-a)"/><path d="M98,108 L128,144" class="arrow" marker-end="url(#ts-hyb-a)"/><rect x="130" y="30" width="150" height="46" rx="6" class="box"/><text x="205.0" y="48.5" text-anchor="middle" class="t-strong">Keyword search</text><text x="205.0" y="66.5" text-anchor="middle">exact words, IDs</text><rect x="130" y="124" width="150" height="46" rx="6" class="box"/><text x="205.0" y="142.5" text-anchor="middle" class="t-strong">Meaning search</text><text x="205.0" y="160.5" text-anchor="middle">similar ideas</text><path d="M282,53 L330,88" class="arrow" marker-end="url(#ts-hyb-a)"/><path d="M282,147 L330,112" class="arrow" marker-end="url(#ts-hyb-a)"/><rect x="332" y="72" width="130" height="56" rx="6" class="box-accent"/><text x="397.0" y="95.5" text-anchor="middle" class="t-strong">Reranker</text><text x="397.0" y="113.5" text-anchor="middle">re-sorts list</text><line x1="464" y1="100" x2="494" y2="100" class="arrow" marker-end="url(#ts-hyb-a)"/><circle cx="510" cy="86" r="5" class="run"/><circle cx="510" cy="100" r="5" class="run"/><circle cx="510" cy="114" r="5" class="run"/><text x="510" y="140" text-anchor="middle">top 3</text><line x1="526" y1="100" x2="556" y2="100" class="arrow" marker-end="url(#ts-hyb-a)"/><rect x="558" y="72" width="74" height="56" rx="6" class="box-accent"/><text x="595.0" y="95.5" text-anchor="middle" class="t-strong">Model</text><text x="595.0" y="113.5" text-anchor="middle">picks</text><text x="320" y="190" text-anchor="middle" class="t-strong">Catches exact names that meaning search misses</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> An IT helpdesk. <em>"I get error ORA-12541"</em>. Meaning search does not understand the code, but keyword search matches it to <code>oracle_db_diagnose</code>, because that tool's description lists its ORA- error codes.</li>
+                <li><strong>Example 2:</strong> A travel assistant. <em>"I can't make it, drop my room for Friday"</em>. Meaning search ranks <code>cancel_hotel</code> below the top 5 cut. The reranker checks the top 30 one by one against the request and moves it into the top 3.</li>
+            </ul>
+            <p><strong>Good:</strong> More accurate than meaning search alone, still fast. <strong>Watch out:</strong> More parts to run and tune. The reranker adds a small delay.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="agent-search">
+                <div class="pattern-head">
+                    <span class="pattern-num">S05</span>
+                    <h3>Agent-Driven Tool Search</h3>
+                    <span class="pattern-idea">"Give the model a search box."</span>
+                </div>
+            <p>At the start, the model sees only a few common tools plus one special tool: <code>search_tools</code>. When it needs something else, it searches, and the matching tool definitions are loaded into the conversation. Anthropic's tool search tool (with <code>defer_loading</code>) and MCP-Zero work this way.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 220" role="img" aria-labelledby="ts-agent-t"><title id="ts-agent-t">Agent-driven tool search: the model starts with a search tool and loads tools when it needs them</title><defs><marker id="ts-agent-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="60" width="200" height="90" rx="6" class="box-accent"/><text x="120.0" y="91.5" text-anchor="middle" class="t-strong">Model</text><text x="120.0" y="109.5" text-anchor="middle">sees: search_tools</text><text x="120.0" y="127.5" text-anchor="middle">+ 3 common tools</text><rect x="330" y="20" width="300" height="170" rx="4" class="box-faint"/><text x="480" y="42" text-anchor="middle" class="t-strong">hidden library: 200 tools</text><circle cx="358" cy="66" r="5" class="ev-faint"/><circle cx="380" cy="66" r="5" class="ev-faint"/><circle cx="402" cy="66" r="5" class="ev-faint"/><circle cx="424" cy="66" r="5" class="ev-faint"/><circle cx="446" cy="66" r="5" class="ev-faint"/><circle cx="468" cy="66" r="5" class="ev-faint"/><circle cx="490" cy="66" r="5" class="ev-faint"/><circle cx="512" cy="66" r="5" class="ev-faint"/><circle cx="534" cy="66" r="5" class="ev-faint"/><circle cx="556" cy="66" r="5" class="ev-faint"/><circle cx="578" cy="66" r="5" class="ev-faint"/><circle cx="600" cy="66" r="5" class="ev-faint"/><circle cx="358" cy="88" r="5" class="ev-faint"/><circle cx="380" cy="88" r="5" class="ev-faint"/><circle cx="402" cy="88" r="5" class="ev-faint"/><circle cx="424" cy="88" r="5" class="run"/><circle cx="446" cy="88" r="5" class="run"/><circle cx="468" cy="88" r="5" class="ev-faint"/><circle cx="490" cy="88" r="5" class="ev-faint"/><circle cx="512" cy="88" r="5" class="ev-faint"/><circle cx="534" cy="88" r="5" class="ev-faint"/><circle cx="556" cy="88" r="5" class="ev-faint"/><circle cx="578" cy="88" r="5" class="ev-faint"/><circle cx="600" cy="88" r="5" class="ev-faint"/><circle cx="358" cy="110" r="5" class="ev-faint"/><circle cx="380" cy="110" r="5" class="ev-faint"/><circle cx="402" cy="110" r="5" class="ev-faint"/><circle cx="424" cy="110" r="5" class="ev-faint"/><circle cx="446" cy="110" r="5" class="ev-faint"/><circle cx="468" cy="110" r="5" class="ev-faint"/><circle cx="490" cy="110" r="5" class="ev-faint"/><circle cx="512" cy="110" r="5" class="ev-faint"/><circle cx="534" cy="110" r="5" class="ev-faint"/><circle cx="556" cy="110" r="5" class="ev-faint"/><circle cx="578" cy="110" r="5" class="ev-faint"/><circle cx="600" cy="110" r="5" class="ev-faint"/><circle cx="358" cy="132" r="5" class="ev-faint"/><circle cx="380" cy="132" r="5" class="ev-faint"/><circle cx="402" cy="132" r="5" class="ev-faint"/><circle cx="424" cy="132" r="5" class="ev-faint"/><circle cx="446" cy="132" r="5" class="ev-faint"/><circle cx="468" cy="132" r="5" class="ev-faint"/><circle cx="490" cy="132" r="5" class="ev-faint"/><circle cx="512" cy="132" r="5" class="ev-faint"/><circle cx="534" cy="132" r="5" class="ev-faint"/><circle cx="556" cy="132" r="5" class="ev-faint"/><circle cx="578" cy="132" r="5" class="ev-faint"/><circle cx="600" cy="132" r="5" class="ev-faint"/><circle cx="358" cy="154" r="5" class="ev-faint"/><circle cx="380" cy="154" r="5" class="ev-faint"/><circle cx="402" cy="154" r="5" class="ev-faint"/><circle cx="424" cy="154" r="5" class="ev-faint"/><circle cx="446" cy="154" r="5" class="ev-faint"/><circle cx="468" cy="154" r="5" class="ev-faint"/><circle cx="490" cy="154" r="5" class="ev-faint"/><circle cx="512" cy="154" r="5" class="ev-faint"/><circle cx="534" cy="154" r="5" class="ev-faint"/><circle cx="556" cy="154" r="5" class="ev-faint"/><circle cx="578" cy="154" r="5" class="ev-faint"/><circle cx="600" cy="154" r="5" class="ev-faint"/><line x1="222" y1="88" x2="328" y2="88" class="arrow-dash" marker-end="url(#ts-agent-a)"/><text x="275" y="78" text-anchor="middle">1 · search</text><line x1="328" y1="124" x2="222" y2="124" class="arrow" marker-end="url(#ts-agent-a)"/><text x="275" y="144" text-anchor="middle">2 · load 2</text><text x="320" y="210" text-anchor="middle" class="t-strong">The prompt stays small until a tool is needed</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A coding assistant connected to 10 MCP servers (MCP is a standard way to plug tool servers into an agent) with 200 tools. <em>"What is the newest Sentry error?"</em> The model searches "sentry errors", 2 tools load, and it calls one.</li>
+                <li><strong>Example 2:</strong> A personal assistant that always has calendar and email loaded. For the rare <em>"Book a table for Friday"</em>, it searches and finds the restaurant tool.</li>
+            </ul>
+            <p><strong>Good:</strong> The prompt stays small, even with hundreds of tools from many servers. <strong>Watch out:</strong> The model must realize it needs to search. Keep your most used tools always loaded.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="rules">
+                <div class="pattern-head">
+                    <span class="pattern-num">S06</span>
+                    <h3>Rule-Based Routing</h3>
+                    <span class="pattern-idea">"Plain code decides."</span>
+                </div>
+            <p>Before the model runs, plain code looks at the request and picks a tool set. It can be a keyword, a menu the user tapped, or who sent the message. No AI is needed for this step.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 200" role="img" aria-labelledby="ts-rule-t"><title id="ts-rule-t">Rule-based routing: plain code maps the request to one tool set before the model runs</title><defs><marker id="ts-rule-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="76" width="96" height="48" rx="6" class="box-faint"/><text x="54.0" y="104.5" text-anchor="middle" class="t-strong">request</text><line x1="104" y1="100" x2="130" y2="100" class="arrow" marker-end="url(#ts-rule-a)"/><rect x="132" y="56" width="150" height="88" rx="6" class="box"/><text x="207.0" y="86.5" text-anchor="middle" class="t-strong">Rules in code</text><text x="207.0" y="104.5" text-anchor="middle">if text has</text><text x="207.0" y="122.5" text-anchor="middle">&#x27;refund&#x27; → …</text><line x1="284" y1="100" x2="328" y2="44" class="arrow" marker-end="url(#ts-rule-a)"/><rect x="330" y="26" width="170" height="36" rx="6" class="box-accent"/><text x="415.0" y="48.5" text-anchor="middle" class="t-strong">refund tools (4)</text><line x1="284" y1="100" x2="328" y2="96" class="arrow-dash" marker-end="url(#ts-rule-a)"/><rect x="330" y="78" width="170" height="36" rx="6" class="box-faint"/><text x="415.0" y="100.5" text-anchor="middle" class="t-strong">shipping tools (5)</text><line x1="284" y1="100" x2="328" y2="148" class="arrow-dash" marker-end="url(#ts-rule-a)"/><rect x="330" y="130" width="170" height="36" rx="6" class="box-faint"/><text x="415.0" y="152.5" text-anchor="middle" class="t-strong">account tools (6)</text><line x1="502" y1="44" x2="538" y2="44" class="arrow" marker-end="url(#ts-rule-a)"/><rect x="540" y="24" width="92" height="40" rx="6" class="box-accent"/><text x="586.0" y="48.5" text-anchor="middle" class="t-strong">Model</text><text x="320" y="190" text-anchor="middle" class="t-strong">No AI call to route. Only works for intents you planned.</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A support chat with buttons. The user taps <em>Billing</em>, so only the 5 billing tools are given to the model.</li>
+                <li><strong>Example 2:</strong> An email agent. Emails from <code>billing@</code> addresses get only the invoice tools.</li>
+            </ul>
+            <p><strong>Good:</strong> The fastest and cheapest option. Easy to test and to explain. <strong>Watch out:</strong> Rigid. A request you did not plan for gets the wrong tools, or none.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="state">
+                <div class="pattern-head">
+                    <span class="pattern-num">S07</span>
+                    <h3>State-Based Filtering</h3>
+                    <span class="pattern-idea">"Only what makes sense right now."</span>
+                </div>
+            <p>The tools shown depend on where you are: the current step of a flow, or what this user is allowed to do. Some setups keep every tool in the prompt and have code refuse calls to the ones not allowed right now (<strong>tool masking</strong>). The tool list never changes, so the prompt cache keeps working.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="ts-state-t"><title id="ts-state-t">State-based filtering: each step of a checkout flow shows only the tools that fit</title><defs><marker id="ts-state-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="20" y="30" width="150" height="40" rx="6" class="box"/><text x="95.0" y="54.5" text-anchor="middle" class="t-strong">Cart</text><line x1="172" y1="50" x2="243" y2="50" class="arrow" marker-end="url(#ts-state-a)"/><circle cx="40" cy="100" r="6" class="run"/><circle cx="62" cy="100" r="6" class="run"/><circle cx="84" cy="100" r="6" class="ev-faint"/><circle cx="106" cy="100" r="6" class="ev-faint"/><circle cx="128" cy="100" r="6" class="ev-faint"/><circle cx="150" cy="100" r="6" class="ev-faint"/><text x="95" y="132" text-anchor="middle">add, remove item</text><rect x="245" y="30" width="150" height="40" rx="6" class="box"/><text x="320.0" y="54.5" text-anchor="middle" class="t-strong">Address</text><line x1="397" y1="50" x2="468" y2="50" class="arrow" marker-end="url(#ts-state-a)"/><circle cx="265" cy="100" r="6" class="ev-faint"/><circle cx="287" cy="100" r="6" class="ev-faint"/><circle cx="309" cy="100" r="6" class="run"/><circle cx="331" cy="100" r="6" class="run"/><circle cx="353" cy="100" r="6" class="ev-faint"/><circle cx="375" cy="100" r="6" class="ev-faint"/><text x="320" y="132" text-anchor="middle">set address</text><rect x="470" y="30" width="150" height="40" rx="6" class="box-accent"/><text x="545.0" y="54.5" text-anchor="middle" class="t-strong">Payment</text><circle cx="490" cy="100" r="6" class="ev-faint"/><circle cx="512" cy="100" r="6" class="ev-faint"/><circle cx="534" cy="100" r="6" class="ev-faint"/><circle cx="556" cy="100" r="6" class="ev-faint"/><circle cx="578" cy="100" r="6" class="run"/><circle cx="600" cy="100" r="6" class="run"/><text x="545" y="132" text-anchor="middle">pay, coupon</text><text x="545" y="22" text-anchor="middle" class="t-accent">now</text><text x="320" y="174" text-anchor="middle" class="t-strong">Same toolbox. Each step shows only the tools that fit.</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A checkout flow. In the <em>Cart</em> step the model has <code>add_item</code> and <code>remove_item</code>. It cannot call <code>pay</code> until the address step is done.</li>
+                <li><strong>Example 2:</strong> Permissions. A guest user never sees <code>refund_order</code> or <code>delete_account</code>. An admin does. The server also checks the user's rights on every call: never trust the model alone for this.</li>
+            </ul>
+            <p><strong>Good:</strong> Removes wrong and unsafe tools at the right moment. <strong>Watch out:</strong> You need a clear flow or role model. It does not help inside one big open step.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="finetuned">
+                <div class="pattern-head">
+                    <span class="pattern-num">S08</span>
+                    <h3>Fine-Tuned Router</h3>
+                    <span class="pattern-idea">"A small model trained to pick."</span>
+                </div>
+            <p>You collect examples of "request → correct tool" (often from your own logs) and train a small model on them. At run time this small model picks the tool in milliseconds. The large model then sees only that one tool, fills in its inputs, and writes the answer. (Research such as Gorilla and ToolLLM goes further: it fine-tunes a whole LLM to both pick and call tools.)</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 190" role="img" aria-labelledby="ts-ft-t"><title id="ts-ft-t">Fine-tuned router: a small model trained on past requests picks the tool</title><defs><marker id="ts-ft-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="18" width="150" height="56" rx="6" class="box-faint"/><text x="81.0" y="41.5" text-anchor="middle" class="t-strong">Past logs</text><text x="81.0" y="59.5" text-anchor="middle">request → tool</text><path d="M158,48 L238,80" class="arrow-dash" marker-end="url(#ts-ft-a)"/><text x="214" y="50" text-anchor="start">train</text><rect x="6" y="112" width="150" height="46" rx="6" class="box-faint"/><text x="81.0" y="139.5" text-anchor="middle" class="t-strong">new request</text><path d="M158,135 L238,108" class="arrow" marker-end="url(#ts-ft-a)"/><rect x="240" y="64" width="160" height="60" rx="6" class="box-accent"/><text x="320.0" y="89.5" text-anchor="middle" class="t-strong">Small router</text><text x="320.0" y="107.5" text-anchor="middle">trained model</text><line x1="402" y1="94" x2="450" y2="94" class="arrow" marker-end="url(#ts-ft-a)"/><rect x="452" y="68" width="180" height="52" rx="6" class="box"/><text x="542.0" y="89.5" text-anchor="middle" class="t-strong">picks 1 tool</text><text x="542.0" y="107.5" text-anchor="middle">in milliseconds</text><text x="320" y="180" text-anchor="middle" class="t-red">Fast and cheap, but retrain when tools change</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A voice assistant on a phone. A tiny model maps <em>"Turn on the flashlight"</em> to <code>flashlight_on</code>, fast and offline.</li>
+                <li><strong>Example 2:</strong> A support system with a million requests a day. A router trained on last year's tickets picks the tool cheaply, so the big model reads one tool instead of 80.</li>
+            </ul>
+            <p><strong>Good:</strong> Very fast and cheap per request. Very accurate on a fixed toolbox. <strong>Watch out:</strong> Needs labeled data. Every new or changed tool means training again.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+
+            <h2 id="describe">Write Tools the Model Can Pick</h2>
+            <p>Every method above depends on one thing: <strong>good tool descriptions</strong>. A model cannot pick a tool it does not understand, and search cannot find a tool with a vague description.</p>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Rule</th><th>Weak</th><th>Better</th></tr></thead>
+                    <tbody>
+                        <tr><td><strong>Clear name</strong></td><td><code>process_numbers</code></td><td><code>calculate_sum</code></td></tr>
+                        <tr><td><strong>One-line purpose</strong></td><td>"Handles weather."</td><td>"Returns the current weather for one city."</td></tr>
+                        <tr><td><strong>Show an example</strong></td><td>No example</td><td><code>{"city": "Oslo"}</code> &rarr; <code>{"temp_c": 4}</code></td></tr>
+                        <tr><td><strong>Strict inputs</strong></td><td><code>x</code>: any</td><td><code>x</code>: integer, 0 to 1000</td></tr>
+                        <tr><td><strong>Say when not to use it</strong></td><td>Nothing</td><td>"Not for forecasts: use <code>get_forecast</code>."</td></tr>
+                        <tr><td><strong>No overlap</strong></td><td><code>get_user</code> and <code>fetch_user</code></td><td>Merge them into one tool</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="mac-window">
+                <div class="mac-header">
+                    <span class="mac-dot red"></span>
+                    <span class="mac-dot yellow"></span>
+                    <span class="mac-dot green"></span>
+                </div>
+                <pre><code class="language-json">{
+  &quot;name&quot;: &quot;get_weather&quot;,
+  &quot;description&quot;: &quot;Returns the current weather for one city. Use it for questions about temperature, rain or wind today. Example: {\&quot;city\&quot;: \&quot;Oslo\&quot;} -&gt; {\&quot;temp_c\&quot;: 4, \&quot;sky\&quot;: \&quot;rain\&quot;}. Not for forecasts: use get_forecast.&quot;,
+  &quot;input_schema&quot;: {
+    &quot;type&quot;: &quot;object&quot;,
+    &quot;properties&quot;: {
+      &quot;city&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;description&quot;: &quot;City name in English, e.g. Oslo&quot; },
+      &quot;units&quot;: { &quot;type&quot;: &quot;string&quot;, &quot;enum&quot;: [&quot;metric&quot;, &quot;imperial&quot;] }
+    },
+    &quot;required&quot;: [&quot;city&quot;]
+  }
+}</code></pre>
+            </div>
+            <p>Then <strong>test it</strong>: run 20 to 50 real requests, check which tool was picked, and fix the descriptions where it went wrong. This often helps more than a smarter selection method.</p>
+
+            <div class="category-head" id="topologies">
+                <span class="category-eyebrow">Part 2 of 2</span>
+                <h2>Tool Topologies: In What Shape?</h2>
+                <p>Picking the tool is half the job. The other half is the shape of the run: how many calls, in what order, and who decides the next step.</p>
+                <p class="category-items">Basic shapes: Single · Parallel · Chain · Branch · Loop<br>Built from them: Graph · Plan then run · Map-reduce<br>Add to any shape: Code execution · Fallback · Nested</p>
+            </div>
+            <section class="pattern" id="single">
+                <div class="pattern-head">
+                    <span class="pattern-num">T01</span>
+                    <h3>Single Tool</h3>
+                    <span class="pattern-idea">"One tool, one call."</span>
+                </div>
+            <p>The model picks one tool, fills in its inputs, and runs it. The result goes back to the model, which writes the answer. Most simple assistants work like this most of the time.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 130" role="img" aria-labelledby="tp-single-t"><title id="tp-single-t">Single tool: the model picks one tool, runs it, and writes the answer</title><defs><marker id="tp-single-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="40" width="96" height="50" rx="6" class="box-faint"/><text x="54.0" y="69.5" text-anchor="middle" class="t-strong">question</text><line x1="104" y1="65" x2="124" y2="65" class="arrow" marker-end="url(#tp-single-a)"/><rect x="126" y="40" width="110" height="50" rx="6" class="box-accent"/><text x="181.0" y="60.5" text-anchor="middle" class="t-strong">Model</text><text x="181.0" y="78.5" text-anchor="middle">picks tool</text><line x1="238" y1="65" x2="260" y2="65" class="arrow" marker-end="url(#tp-single-a)"/><rect x="262" y="40" width="130" height="50" rx="6" class="box"/><text x="327.0" y="60.5" text-anchor="middle" class="t-strong">get_weather</text><text x="327.0" y="78.5" text-anchor="middle">Oslo</text><line x1="394" y1="65" x2="416" y2="65" class="arrow" marker-end="url(#tp-single-a)"/><rect x="418" y="40" width="112" height="50" rx="6" class="box-accent"/><text x="474.0" y="60.5" text-anchor="middle" class="t-strong">Model</text><text x="474.0" y="78.5" text-anchor="middle">writes answer</text><line x1="532" y1="65" x2="552" y2="65" class="arrow" marker-end="url(#tp-single-a)"/><rect x="554" y="40" width="80" height="50" rx="6" class="box-faint"/><text x="594.0" y="69.5" text-anchor="middle" class="t-strong">answer</text><text x="320" y="118" text-anchor="middle" class="t-strong">1 tool call · 2 model calls</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> <em>"What is the weather in Oslo?"</em> One call to <code>get_weather</code>.</li>
+                <li><strong>Example 2:</strong> <em>"Convert 100 USD to SEK."</em> One call to <code>convert_currency</code>.</li>
+            </ul>
+            <p><strong>Good:</strong> Simple, fast, easy to test. <strong>Watch out:</strong> Wrong inputs are the main failure, so check them (types, ranges).</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="parallel">
+                <div class="pattern-head">
+                    <span class="pattern-num">T02</span>
+                    <h3>Parallel Tools</h3>
+                    <span class="pattern-idea">"Several at once, then merge."</span>
+                </div>
+            <p>Some requests need data from several places that do not depend on each other. The model asks for all of them in one turn, your code runs them at the same time, and the model merges the results. Most model APIs support several tool calls in one turn.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 210" role="img" aria-labelledby="tp-par-t"><title id="tp-par-t">Parallel tools: three lookups run at the same time, then the model merges them</title><defs><marker id="tp-par-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="72" width="110" height="56" rx="6" class="box-accent"/><text x="61.0" y="95.5" text-anchor="middle" class="t-strong">Model</text><text x="61.0" y="113.5" text-anchor="middle">picks 3</text><line x1="118" y1="100" x2="194" y2="40" class="arrow" marker-end="url(#tp-par-a)"/><rect x="196" y="20" width="150" height="40" rx="6" class="box"/><text x="271.0" y="44.5" text-anchor="middle" class="t-strong">lab_results</text><line x1="348" y1="40" x2="424" y2="100" class="arrow" marker-end="url(#tp-par-a)"/><line x1="118" y1="100" x2="194" y2="100" class="arrow" marker-end="url(#tp-par-a)"/><rect x="196" y="80" width="150" height="40" rx="6" class="box"/><text x="271.0" y="104.5" text-anchor="middle" class="t-strong">pharmacy</text><line x1="348" y1="100" x2="424" y2="100" class="arrow" marker-end="url(#tp-par-a)"/><line x1="118" y1="100" x2="194" y2="160" class="arrow" marker-end="url(#tp-par-a)"/><rect x="196" y="140" width="150" height="40" rx="6" class="box"/><text x="271.0" y="164.5" text-anchor="middle" class="t-strong">appointments</text><line x1="348" y1="160" x2="424" y2="100" class="arrow" marker-end="url(#tp-par-a)"/><rect x="426" y="72" width="110" height="56" rx="6" class="box-accent"/><text x="481.0" y="95.5" text-anchor="middle" class="t-strong">Model</text><text x="481.0" y="113.5" text-anchor="middle">merges</text><line x1="538" y1="100" x2="560" y2="100" class="arrow" marker-end="url(#tp-par-a)"/><rect x="562" y="72" width="72" height="56" rx="6" class="box-faint"/><text x="598.0" y="104.5" text-anchor="middle" class="t-strong">answer</text><text x="320" y="200" text-anchor="middle" class="t-strong">All 3 run at once · total time = the slowest tool</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A doctor's assistant pulls a patient's lab results, medicines and appointments from 3 systems at once.</li>
+                <li><strong>Example 2:</strong> <em>"Compare flight prices on 3 airlines."</em> Three searches run side by side.</li>
+            </ul>
+            <p><strong>Good:</strong> Much faster than one by one. <strong>Watch out:</strong> Only for calls that do not depend on each other. One slow or failed call holds up the answer, so set timeouts and decide what to do if one fails.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="chain">
+                <div class="pattern-head">
+                    <span class="pattern-num">T03</span>
+                    <h3>Chain</h3>
+                    <span class="pattern-idea">"Fixed steps, in order."</span>
+                </div>
+            <p>Steps run one after another. Each step uses the output of the one before. The order is known before you start, so you can often write it as normal code.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 130" role="img" aria-labelledby="tp-chain-t"><title id="tp-chain-t">Chain: fetch the page, summarize it, then email it, in that order</title><defs><marker id="tp-chain-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="10" y="36" width="130" height="50" rx="6" class="box"/><text x="75.0" y="56.5" text-anchor="middle" class="t-strong">fetch_url</text><text x="75.0" y="74.5" text-anchor="middle">get the page</text><line x1="142" y1="61" x2="168" y2="61" class="arrow" marker-end="url(#tp-chain-a)"/><rect x="170" y="36" width="130" height="50" rx="6" class="box"/><text x="235.0" y="56.5" text-anchor="middle" class="t-strong">summarize</text><text x="235.0" y="74.5" text-anchor="middle">short version</text><line x1="302" y1="61" x2="328" y2="61" class="arrow" marker-end="url(#tp-chain-a)"/><rect x="330" y="36" width="130" height="50" rx="6" class="box"/><text x="395.0" y="56.5" text-anchor="middle" class="t-strong">send_email</text><text x="395.0" y="74.5" text-anchor="middle">to you</text><line x1="462" y1="61" x2="488" y2="61" class="arrow" marker-end="url(#tp-chain-a)"/><rect x="490" y="36" width="140" height="50" rx="6" class="box-faint"/><text x="560.0" y="65.5" text-anchor="middle" class="t-strong">done</text><text x="320" y="118" text-anchor="middle" class="t-strong">Each step needs the result of the one before</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> <em>"Email me a summary of this article."</em> <code>fetch_url</code> → <code>summarize</code> → <code>send_email</code>.</li>
+                <li><strong>Example 2:</strong> Invoice handling: read the PDF → pull out the amount and date → save it in the accounting system.</li>
+            </ul>
+            <p><strong>Good:</strong> Easy to follow, test and debug. <strong>Watch out:</strong> If one step fails, everything after it stops. Add checks between steps.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="branch">
+                <div class="pattern-head">
+                    <span class="pattern-num">T04</span>
+                    <h3>Branch (Router)</h3>
+                    <span class="pattern-idea">"Check once, take one path."</span>
+                </div>
+            <p>The model, or a rule, looks at the request once and sends it down one of a few paths. Each path can be a single tool or a whole chain. Only one path runs, so nothing needs to be combined. (Rule-based routing picks which tools the model <em>sees</em>; a branch picks which steps <em>run</em>.)</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 195" role="img" aria-labelledby="tp-branch-t"><title id="tp-branch-t">Branch: the model checks the ticket once and takes one of two paths</title><defs><marker id="tp-branch-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="67" width="96" height="50" rx="6" class="box-faint"/><text x="54.0" y="96.5" text-anchor="middle" class="t-strong">ticket</text><line x1="104" y1="92" x2="128" y2="92" class="arrow" marker-end="url(#tp-branch-a)"/><rect x="130" y="62" width="140" height="60" rx="6" class="box-accent"/><text x="200.0" y="87.5" text-anchor="middle" class="t-strong">Model</text><text x="200.0" y="105.5" text-anchor="middle">refund or bug?</text><path d="M272,80 L358,44" class="arrow" marker-end="url(#tp-branch-a)"/><text x="300" y="46" text-anchor="middle" class="t-accent">refund</text><path d="M272,104 L358,140" class="arrow-dash" marker-end="url(#tp-branch-a)"/><text x="300" y="148" text-anchor="middle">bug</text><rect x="360" y="20" width="150" height="46" rx="6" class="box"/><text x="435.0" y="47.5" text-anchor="middle" class="t-strong">refund_order</text><rect x="360" y="118" width="150" height="46" rx="6" class="box-faint"/><text x="435.0" y="145.5" text-anchor="middle" class="t-strong">create_bug</text><path d="M512,43 L558,84" class="arrow" marker-end="url(#tp-branch-a)"/><path d="M512,141 L558,100" class="arrow-dash" marker-end="url(#tp-branch-a)"/><rect x="560" y="67" width="72" height="50" rx="6" class="box-faint"/><text x="596.0" y="96.5" text-anchor="middle" class="t-strong">reply</text><text x="320" y="186" text-anchor="middle" class="t-strong">Only one path runs</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A support ticket: if it is about money, call <code>refund_order</code>. If it is a bug report, call <code>create_bug</code>.</li>
+                <li><strong>Example 2:</strong> A document reader: images go to OCR (text from pictures), PDFs go to a text extractor.</li>
+            </ul>
+            <p><strong>Good:</strong> Each path stays simple and focused. <strong>Watch out:</strong> If the first check is wrong, the whole answer is wrong. Have a "not sure" path.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="graph">
+                <div class="pattern-head">
+                    <span class="pattern-num">T05</span>
+                    <h3>Graph</h3>
+                    <span class="pattern-idea">"A map with branches, merges and loops."</span>
+                </div>
+            <p>Each box is a step and each arrow has a condition. Paths can split, run side by side, join again, and even go back to an earlier step. Tools like LangGraph are built for this.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="tp-graph-t"><title id="tp-graph-t">Graph: branches that run side by side, merge, and can loop back for a fix</title><defs><marker id="tp-graph-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="85" width="110" height="56" rx="6" class="box-accent"/><text x="61.0" y="108.5" text-anchor="middle" class="t-strong">Model</text><text x="61.0" y="126.5" text-anchor="middle">classify</text><path d="M118,100 L158,52" class="arrow" marker-end="url(#tp-graph-a)"/><path d="M118,126 L158,172" class="arrow" marker-end="url(#tp-graph-a)"/><rect x="160" y="30" width="130" height="44" rx="6" class="box"/><text x="225.0" y="56.5" text-anchor="middle" class="t-strong">billing</text><rect x="160" y="150" width="130" height="44" rx="6" class="box"/><text x="225.0" y="176.5" text-anchor="middle" class="t-strong">tech_support</text><path d="M292,52 L338,100" class="arrow" marker-end="url(#tp-graph-a)"/><path d="M292,172 L338,126" class="arrow" marker-end="url(#tp-graph-a)"/><rect x="340" y="85" width="130" height="56" rx="6" class="box-accent"/><text x="405.0" y="108.5" text-anchor="middle" class="t-strong">summarize</text><text x="405.0" y="126.5" text-anchor="middle">response</text><line x1="472" y1="113" x2="508" y2="113" class="arrow" marker-end="url(#tp-graph-a)"/><rect x="510" y="85" width="124" height="56" rx="6" class="box-accent"/><text x="572.0" y="108.5" text-anchor="middle" class="t-strong">quality</text><text x="572.0" y="126.5" text-anchor="middle">check</text><path d="M572,141 L572,200 L405,200 L405,145" class="arrow-red" marker-end="url(#tp-graph-a)"/><text x="488" y="218" text-anchor="middle" class="t-red">not good → redo</text><line x1="572" y1="85" x2="572" y2="52" class="arrow" marker-end="url(#tp-graph-a)"/><text x="572" y="42" text-anchor="middle" class="t-accent">send ✓</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A customer email about a wrong charge <em>and</em> a broken app: billing and tech support run, their findings merge into one reply, and a quality check sends it back if it is not good enough.</li>
+                <li><strong>Example 2:</strong> A loan application: check ID and credit score; if the score is low, add a manual review; then merge into one decision.</li>
+            </ul>
+            <p><strong>Good:</strong> The most flexible shape. Can model almost any process. <strong>Watch out:</strong> More model calls, more cost. Endless loops and dead ends are new kinds of bugs. Limit depth and branches, and test the paths.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="loop">
+                <div class="pattern-head">
+                    <span class="pattern-num">T06</span>
+                    <h3>Loop (ReAct)</h3>
+                    <span class="pattern-idea">"Act, look, repeat."</span>
+                </div>
+            <p>The model thinks, calls a tool, looks at the result, and decides what to do next. It repeats until the job is done. The number of steps is not known in advance. This is the classic "agent" shape.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 215" role="img" aria-labelledby="tp-loop-t"><title id="tp-loop-t">Loop: think, act, look at the result, and repeat until done</title><defs><marker id="tp-loop-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="40" y="70" width="140" height="56" rx="6" class="box-accent"/><text x="110.0" y="93.5" text-anchor="middle" class="t-strong">Model</text><text x="110.0" y="111.5" text-anchor="middle">think</text><rect x="255" y="18" width="130" height="50" rx="6" class="box"/><text x="320.0" y="38.5" text-anchor="middle" class="t-strong">Tool</text><text x="320.0" y="56.5" text-anchor="middle">act</text><rect x="255" y="128" width="130" height="50" rx="6" class="box"/><text x="320.0" y="148.5" text-anchor="middle" class="t-strong">Result</text><text x="320.0" y="166.5" text-anchor="middle">look</text><path d="M182,86 L253,46" class="arrow" marker-end="url(#tp-loop-a)"/><line x1="320" y1="70" x2="320" y2="126" class="arrow" marker-end="url(#tp-loop-a)"/><path d="M253,152 L182,110" class="arrow" marker-end="url(#tp-loop-a)"/><text x="332" y="102" text-anchor="start" class="t-red">max 10 rounds</text><path d="M110,126 L110,198 L555,198 L555,130" class="arrow" marker-end="url(#tp-loop-a)"/><text x="330" y="192" text-anchor="middle">done</text><rect x="490" y="74" width="130" height="54" rx="6" class="box-faint"/><text x="555.0" y="105.5" text-anchor="middle" class="t-strong">answer</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> Fixing a failing test: run the tests → read the error → edit the code → run again, until all tests pass.</li>
+                <li><strong>Example 2:</strong> A research question: search → read → search again with better words → answer.</li>
+            </ul>
+            <p><strong>Good:</strong> Handles tasks where the next step depends on what you just learned. <strong>Watch out:</strong> It can run for a long time and cost a lot. Always set a maximum number of rounds.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="plan">
+                <div class="pattern-head">
+                    <span class="pattern-num">T07</span>
+                    <h3>Plan Then Run</h3>
+                    <span class="pattern-idea">"Plan everything first, then run."</span>
+                </div>
+            <p>The model writes the full plan first: the steps and which step needs which. Steps that do not depend on each other run in parallel; a step that needs another waits for it. The model is called again only at the end, or if the plan fails. LLMCompiler is a well-known example.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 220" role="img" aria-labelledby="tp-plan-t"><title id="tp-plan-t">Plan then run: a planner writes the steps, independent steps run in parallel, then one step uses all results</title><defs><marker id="tp-plan-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="75" width="120" height="60" rx="6" class="box-accent"/><text x="66.0" y="100.5" text-anchor="middle" class="t-strong">Planner</text><text x="66.0" y="118.5" text-anchor="middle">writes plan</text><line x1="128" y1="95" x2="148" y2="52" class="arrow" marker-end="url(#tp-plan-a)"/><rect x="150" y="30" width="110" height="40" rx="6" class="box"/><text x="205.0" y="45.5" text-anchor="middle" class="t-strong">flights</text><text x="205.0" y="63.5" text-anchor="middle">best dates</text><line x1="262" y1="50" x2="286" y2="50" class="arrow" marker-end="url(#tp-plan-a)"/><rect x="288" y="30" width="110" height="40" rx="6" class="box"/><text x="343.0" y="45.5" text-anchor="middle" class="t-strong">hotels</text><text x="343.0" y="63.5" text-anchor="middle">for dates</text><line x1="128" y1="115" x2="148" y2="158" class="arrow" marker-end="url(#tp-plan-a)"/><rect x="150" y="140" width="110" height="40" rx="6" class="box"/><text x="205.0" y="164.5" text-anchor="middle" class="t-strong">weather</text><line x1="400" y1="50" x2="418" y2="92" class="arrow" marker-end="url(#tp-plan-a)"/><line x1="262" y1="160" x2="418" y2="118" class="arrow" marker-end="url(#tp-plan-a)"/><rect x="420" y="80" width="110" height="50" rx="6" class="box-accent"/><text x="475.0" y="100.5" text-anchor="middle" class="t-strong">Model</text><text x="475.0" y="118.5" text-anchor="middle">build trip</text><line x1="532" y1="105" x2="552" y2="105" class="arrow" marker-end="url(#tp-plan-a)"/><rect x="554" y="80" width="78" height="50" rx="6" class="box-faint"/><text x="593.0" y="100.5" text-anchor="middle" class="t-strong">3-day</text><text x="593.0" y="118.5" text-anchor="middle">plan</text><text x="275" y="18" text-anchor="middle" class="t-accent">hotels wait for flights</text><text x="205" y="205" text-anchor="middle" class="t-accent">weather runs at the same time</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> <em>"Plan 3 days in Rome, cheapest dates."</em> Find the cheapest flight dates, then search hotels for those dates. The weather lookup runs at the same time. Then one step builds the trip.</li>
+                <li><strong>Example 2:</strong> <em>"Which is older: the company that bought GitHub, or the one that bought Instagram?"</em> Find both buyers in parallel, then look up each founding year (needs the buyer), then compare.</li>
+            </ul>
+            <p><strong>Good:</strong> Fewer model calls and faster than a loop. <strong>Watch out:</strong> A bad plan is hard to fix halfway. Let the model re-plan when a step fails.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="map">
+                <div class="pattern-head">
+                    <span class="pattern-num">T08</span>
+                    <h3>Map-Reduce (Fan-Out)</h3>
+                    <span class="pattern-idea">"Same tool on every item, then combine."</span>
+                </div>
+            <p>You have a list of items. The same tool or prompt runs on each one, often in parallel. Then one final step combines all the results.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 225" role="img" aria-labelledby="tp-map-t"><title id="tp-map-t">Map-reduce: the same tool runs on every item, then the model combines the results</title><defs><marker id="tp-map-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="80" width="100" height="56" rx="6" class="box-faint"/><text x="56.0" y="103.5" text-anchor="middle" class="t-strong">50</text><text x="56.0" y="121.5" text-anchor="middle">reviews</text><line x1="108" y1="108" x2="158" y2="28" class="arrow" marker-end="url(#tp-map-a)"/><rect x="160" y="14" width="150" height="28" rx="6" class="box"/><text x="235.0" y="32.5" text-anchor="middle" class="t-strong">summarize #1</text><line x1="312" y1="28" x2="378" y2="108" class="arrow" marker-end="url(#tp-map-a)"/><line x1="108" y1="108" x2="158" y2="66" class="arrow" marker-end="url(#tp-map-a)"/><rect x="160" y="52" width="150" height="28" rx="6" class="box"/><text x="235.0" y="70.5" text-anchor="middle" class="t-strong">summarize #2</text><line x1="312" y1="66" x2="378" y2="108" class="arrow" marker-end="url(#tp-map-a)"/><line x1="108" y1="108" x2="158" y2="104" class="arrow" marker-end="url(#tp-map-a)"/><rect x="160" y="90" width="150" height="28" rx="6" class="box"/><text x="235.0" y="108.5" text-anchor="middle" class="t-strong">summarize #3</text><line x1="312" y1="104" x2="378" y2="108" class="arrow" marker-end="url(#tp-map-a)"/><line x1="108" y1="108" x2="158" y2="142" class="arrow" marker-end="url(#tp-map-a)"/><rect x="160" y="128" width="150" height="28" rx="6" class="box-faint"/><text x="235.0" y="146.5" text-anchor="middle" class="t-strong">…</text><line x1="312" y1="142" x2="378" y2="108" class="arrow" marker-end="url(#tp-map-a)"/><line x1="108" y1="108" x2="158" y2="180" class="arrow" marker-end="url(#tp-map-a)"/><rect x="160" y="166" width="150" height="28" rx="6" class="box"/><text x="235.0" y="184.5" text-anchor="middle" class="t-strong">summarize #50</text><line x1="312" y1="180" x2="378" y2="108" class="arrow" marker-end="url(#tp-map-a)"/><rect x="380" y="80" width="130" height="56" rx="6" class="box-accent"/><text x="445.0" y="103.5" text-anchor="middle" class="t-strong">Model</text><text x="445.0" y="121.5" text-anchor="middle">combine</text><line x1="512" y1="108" x2="546" y2="108" class="arrow" marker-end="url(#tp-map-a)"/><rect x="548" y="80" width="84" height="56" rx="6" class="box-faint"/><text x="590.0" y="112.5" text-anchor="middle" class="t-strong">themes</text><text x="320" y="216" text-anchor="middle" class="t-red">Cost grows with the number of items</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> Summarize 50 customer reviews one by one, then combine them into the top 5 themes.</li>
+                <li><strong>Example 2:</strong> Check 200 contracts for a missing clause, then list the ones that fail.</li>
+            </ul>
+            <p><strong>Good:</strong> Handles more data than fits in one prompt. <strong>Watch out:</strong> Cost grows with the number of items. Start with a small batch.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="code">
+                <div class="pattern-head">
+                    <span class="pattern-num">T09</span>
+                    <h3>Code Execution</h3>
+                    <span class="pattern-idea">"The model writes a small script."</span>
+                </div>
+            <p>Instead of calling tools one by one, the model writes a short program that calls them, with loops and <code>if</code>s. The program runs in a safe sandbox. Only the final result goes back to the model, so big tool outputs never fill the prompt. Anthropic's programmatic tool calling and Cloudflare's Code Mode work this way.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="tp-code-t"><title id="tp-code-t">Code execution: the model writes a script that calls tools in a sandbox; only the final result comes back</title><defs><marker id="tp-code-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="80" width="110" height="60" rx="6" class="box-accent"/><text x="61.0" y="105.5" text-anchor="middle" class="t-strong">Model</text><text x="61.0" y="123.5" text-anchor="middle">writes script</text><line x1="118" y1="110" x2="148" y2="110" class="arrow" marker-end="url(#tp-code-a)"/><rect x="150" y="14" width="330" height="200" rx="4" class="box-faint"/><text x="315" y="36" text-anchor="middle" class="t-accent">sandbox</text><text x="168" y="72" text-anchor="start">for p in team:</text><text x="184" y="94" text-anchor="start" class="t-strong">e = get_expenses(p)</text><text x="184" y="116" text-anchor="start">if sum(e) &gt; budget:</text><text x="200" y="138" text-anchor="start">over.append(p)</text><text x="168" y="160" text-anchor="start">return over</text><circle cx="392" cy="70" r="4" class="ev"/><circle cx="410" cy="70" r="4" class="ev"/><circle cx="428" cy="70" r="4" class="ev"/><circle cx="446" cy="70" r="4" class="ev"/><circle cx="392" cy="88" r="4" class="ev"/><circle cx="410" cy="88" r="4" class="ev"/><circle cx="428" cy="88" r="4" class="ev"/><circle cx="446" cy="88" r="4" class="ev"/><circle cx="392" cy="106" r="4" class="ev"/><circle cx="410" cy="106" r="4" class="ev"/><circle cx="428" cy="106" r="4" class="ev"/><circle cx="446" cy="106" r="4" class="ev"/><text x="419" y="146" text-anchor="middle">20 calls</text><text x="419" y="164" text-anchor="middle">2,000 rows</text><text x="419" y="182" text-anchor="middle">stay here</text><line x1="482" y1="110" x2="508" y2="110" class="arrow" marker-end="url(#tp-code-a)"/><rect x="510" y="80" width="122" height="60" rx="6" class="box-accent"/><text x="571.0" y="105.5" text-anchor="middle" class="t-strong">Model gets</text><text x="571.0" y="123.5" text-anchor="middle">3 names</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> <em>"Who on my team went over the travel budget?"</em> The script loops over 20 people, reads 2,000 expense rows, and returns 3 names.</li>
+                <li><strong>Example 2:</strong> A spreadsheet task: <em>"Fill column D with today's price."</em> One script calls <code>get_price(sku)</code> for 500 rows and writes the column.</li>
+            </ul>
+            <p><strong>Good:</strong> Saves many tokens and round trips. Great for loops and large data. <strong>Watch out:</strong> You need a safe sandbox. Code can fail in new ways, so return clear errors.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="fallback">
+                <div class="pattern-head">
+                    <span class="pattern-num">T10</span>
+                    <h3>Fallback</h3>
+                    <span class="pattern-idea">"Have a plan B."</span>
+                </div>
+            <p>Try the main tool. If it fails, times out, or returns nothing, try a backup tool. Simple, but very useful in real systems.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 185" role="img" aria-labelledby="tp-fb-t"><title id="tp-fb-t">Fallback: try the main tool, and if it fails use the backup</title><defs><marker id="tp-fb-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="60" width="96" height="50" rx="6" class="box-faint"/><text x="54.0" y="89.5" text-anchor="middle" class="t-strong">address</text><line x1="104" y1="85" x2="138" y2="85" class="arrow" marker-end="url(#tp-fb-a)"/><rect x="140" y="60" width="150" height="50" rx="6" class="box"/><text x="215.0" y="80.5" text-anchor="middle" class="t-strong">map_api_a</text><text x="215.0" y="98.5" text-anchor="middle">main</text><line x1="292" y1="85" x2="350" y2="85" class="arrow-red" marker-end="url(#tp-fb-a)"/><text x="321" y="75" text-anchor="middle" class="t-red">fails</text><rect x="352" y="60" width="150" height="50" rx="6" class="box"/><text x="427.0" y="80.5" text-anchor="middle" class="t-strong">map_api_b</text><text x="427.0" y="98.5" text-anchor="middle">backup</text><line x1="504" y1="85" x2="538" y2="85" class="arrow" marker-end="url(#tp-fb-a)"/><rect x="540" y="60" width="92" height="50" rx="6" class="box-accent"/><text x="586.0" y="89.5" text-anchor="middle" class="t-strong">location</text><path d="M215,60 L215,26 L586,26 L586,58" class="arrow" marker-end="url(#tp-fb-a)"/><text x="400" y="18" text-anchor="middle">works → use it</text><text x="320" y="158" text-anchor="middle" class="t-red">Log every fallback, or real failures stay hidden</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> Finding an address: the main map API is down, so the backup map API is used.</li>
+                <li><strong>Example 2:</strong> Search: the internal docs have no answer, so the agent searches the web.</li>
+            </ul>
+            <p><strong>Good:</strong> The user still gets an answer when one service is down. <strong>Watch out:</strong> Log every fallback. If you do not, real problems stay hidden.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+            <section class="pattern" id="nested">
+                <div class="pattern-head">
+                    <span class="pattern-num">T11</span>
+                    <h3>Nested (Agent as a Tool)</h3>
+                    <span class="pattern-idea">"A tool that is really another agent."</span>
+                </div>
+            <p>One of the tools is a whole agent with its own model, tools and loop. The main agent calls it like any other tool and gets one answer back. This keeps the main agent's context small.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 220" role="img" aria-labelledby="tp-nest-t"><title id="tp-nest-t">Nested: the main agent calls a tool that is really another agent with its own tools</title><defs><marker id="tp-nest-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="80" width="130" height="60" rx="6" class="box-accent"/><text x="71.0" y="105.5" text-anchor="middle" class="t-strong">Main agent</text><text x="71.0" y="123.5" text-anchor="middle">one call</text><line x1="138" y1="110" x2="198" y2="110" class="arrow" marker-end="url(#tp-nest-a)"/><text x="168" y="100" text-anchor="middle">ask</text><rect x="200" y="14" width="290" height="192" rx="4" class="box-faint"/><text x="345" y="36" text-anchor="middle" class="t-accent">research_agent (a tool)</text><rect x="222" y="82" width="110" height="56" rx="6" class="box-accent"/><text x="277.0" y="105.5" text-anchor="middle" class="t-strong">Model</text><text x="277.0" y="123.5" text-anchor="middle">own loop</text><line x1="334" y1="110" x2="363" y2="73" class="arrow" marker-end="url(#tp-nest-a)"/><rect x="365" y="58" width="110" height="30" rx="6" class="box"/><text x="420.0" y="77.5" text-anchor="middle" class="t-strong">web_search</text><line x1="334" y1="110" x2="363" y2="113" class="arrow" marker-end="url(#tp-nest-a)"/><rect x="365" y="98" width="110" height="30" rx="6" class="box"/><text x="420.0" y="117.5" text-anchor="middle" class="t-strong">read_page</text><line x1="334" y1="110" x2="363" y2="153" class="arrow" marker-end="url(#tp-nest-a)"/><rect x="365" y="138" width="110" height="30" rx="6" class="box"/><text x="420.0" y="157.5" text-anchor="middle" class="t-strong">take_notes</text><line x1="492" y1="110" x2="518" y2="110" class="arrow" marker-end="url(#tp-nest-a)"/><rect x="520" y="80" width="112" height="60" rx="6" class="box"/><text x="576.0" y="105.5" text-anchor="middle" class="t-strong">report</text><text x="576.0" y="123.5" text-anchor="middle">back to main</text></svg></div>
+            <ul>
+                <li><strong>Example 1:</strong> A writing assistant calls <code>research_agent</code>, which searches, reads pages, takes notes, and returns a short report.</li>
+                <li><strong>Example 2:</strong> A coding agent calls a <code>test_writer</code> sub-agent that writes and runs tests in its own space.</li>
+            </ul>
+            <p><strong>Good:</strong> Splits big jobs into focused parts. Each part has a clean context. <strong>Watch out:</strong> Harder to debug. The sub-agent does not know what the main agent knows, so pass enough context.</p>
+                <a href="#index" class="pattern-top">&uarr; Back to index</a>
+            </section>
+
+            <h2 id="cheat-sheet">Cheat Sheet</h2>
+            <h3>Tool selection</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Method</th><th>Model reads</th><th>Speed</th><th>Use when</th></tr></thead>
+                    <tbody>
+                        <tr><td>Standard</td><td>All tools</td><td>Costs more, less accurate as tools grow</td><td>Up to about 20 tools</td></tr>
+                        <tr><td>Semantic</td><td>Top 5 to 10</td><td>Fast</td><td>Most large toolboxes</td></tr>
+                        <tr><td>Hierarchical</td><td>Groups, then a few tools</td><td>Slower (2 steps)</td><td>Hundreds of tools in clear groups</td></tr>
+                        <tr><td>Hybrid + rerank</td><td>Top 3 to 5</td><td>Fast (reranker adds a little)</td><td>Exact names, IDs, error codes</td></tr>
+                        <tr><td>Agent search</td><td>A few + what it finds</td><td>One extra step when needed</td><td>Many MCP servers, changing tools</td></tr>
+                        <tr><td>Rules</td><td>One fixed set</td><td>Fastest</td><td>Few, clear intents</td></tr>
+                        <tr><td>State filter</td><td>Tools for this step or role</td><td>Fastest</td><td>Step-by-step flows, permissions</td></tr>
+                        <tr><td>Fine-tuned router</td><td>Only the picked tool</td><td>Very fast</td><td>Fixed tools, high traffic</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>The number "about 20 tools" is a rule of thumb, not a hard limit. It depends on the model and on how different the tools are. Also note: methods that change the tool list on every request make the prompt cache less useful. Tool search with deferred loading avoids this.</p>
+            <h3>Tool topologies</h3>
+            <div class="table-container">
+                <table>
+                    <thead><tr><th>Topology</th><th>Who decides the next step</th><th>Model calls</th><th>Use when</th><th>Main risk</th></tr></thead>
+                    <tbody>
+                        <tr><td>Single</td><td>Model, once</td><td>2</td><td>One clear action</td><td>Wrong inputs</td></tr>
+                        <tr><td>Parallel</td><td>Model, once</td><td>2</td><td>Independent lookups</td><td>Too many or too few tools</td></tr>
+                        <tr><td>Chain</td><td>Code (fixed order)</td><td>0 to 1 per step</td><td>Known, fixed steps</td><td>One failure stops all</td></tr>
+                        <tr><td>Branch</td><td>Model or rule, once</td><td>Low</td><td>A few clear cases</td><td>Wrong first check</td></tr>
+                        <tr><td>Graph</td><td>Mixed: code and model</td><td>High</td><td>Many decision points</td><td>Cost, endless loops</td></tr>
+                        <tr><td>Loop</td><td>Model, every round</td><td>1 per round</td><td>Next step unknown</td><td>Runs too long</td></tr>
+                        <tr><td>Plan then run</td><td>Model, up front</td><td>Low</td><td>Many steps, some independent</td><td>Bad plan</td></tr>
+                        <tr><td>Map-reduce</td><td>Code</td><td>Up to N + 1</td><td>Same job on many items</td><td>Cost grows with N</td></tr>
+                        <tr><td>Code execution</td><td>The script</td><td>1 to 2</td><td>Loops, large data</td><td>Needs a sandbox</td></tr>
+                        <tr><td>Fallback</td><td>Code (on failure)</td><td>Same as A</td><td>Unreliable services</td><td>Hides real errors</td></tr>
+                        <tr><td>Nested</td><td>The sub-agent</td><td>High</td><td>Separate areas of work</td><td>Hard to debug</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <h2 id="together">Putting It Together</h2>
+            <p>Real agents mix these methods. Back to our travel assistant. The user writes: <em>"Book me a weekend in Lisbon under 800 EUR, and tell me the weather."</em></p>
+            <p><strong>Selection</strong> uses cheap filters first and the model last:</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 230" role="img" aria-labelledby="tw-funnel-t"><title id="tw-funnel-t">Worked example: 60 tools shrink to 4 through four selection steps</title><defs><marker id="tw-funnel-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="168" y="36" text-anchor="end" class="t-strong">all tools</text><rect x="180" y="18" width="360" height="26" rx="4" class="box-accent"/><text x="546" y="36" text-anchor="start">60</text><text x="168" y="76" text-anchor="end" class="t-strong">state filter</text><rect x="180" y="58" width="270" height="26" rx="4" class="box-accent"/><text x="456" y="76" text-anchor="start">45  logged in, can book</text><text x="168" y="116" text-anchor="end" class="t-strong">rules</text><rect x="180" y="98" width="72" height="26" rx="4" class="box-accent"/><text x="258" y="116" text-anchor="start">12  travel intent</text><text x="168" y="156" text-anchor="end" class="t-strong">semantic search</text><rect x="180" y="138" width="30" height="26" rx="4" class="box-accent"/><text x="216" y="156" text-anchor="start">5  closest in meaning</text><text x="168" y="196" text-anchor="end" class="t-strong">model picks</text><rect x="180" y="178" width="24" height="26" rx="4" class="bar-fill"/><text x="210" y="196" text-anchor="start">4</text><text x="320" y="222" text-anchor="middle" class="t-strong">Cheap filters first, the model last</text></svg></div>
+            <ol>
+                <li><strong>State filter:</strong> the user is logged in and allowed to book, so 45 of the 60 tools stay.</li>
+                <li><strong>Rules:</strong> the request is about travel, not account settings, so 12 tools stay.</li>
+                <li><strong>Semantic search:</strong> the 5 closest in meaning are kept.</li>
+                <li><strong>The model picks</strong> 4: <code>search_flights</code>, <code>search_hotels</code>, <code>get_weather</code> and <code>book_trip</code>.</li>
+            </ol>
+            <p>In a run with several steps, this selection happens again before each model call, so the list can change as the task moves on.</p>
+            <p><strong>Topology</strong> mixes several shapes:</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 225" role="img" aria-labelledby="tw-run-t"><title id="tw-run-t">Worked example: flights, hotels and weather in parallel, then a budget check in code, a human check, and booking</title><defs><marker id="tw-run-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><rect x="6" y="80" width="100" height="56" rx="6" class="box-accent"/><text x="56.0" y="103.5" text-anchor="middle" class="t-strong">Model</text><text x="56.0" y="121.5" text-anchor="middle">3 calls</text><line x1="108" y1="108" x2="140" y2="38" class="arrow" marker-end="url(#tw-run-a)"/><rect x="142" y="20" width="136" height="36" rx="6" class="box"/><text x="210.0" y="42.5" text-anchor="middle" class="t-strong">flights</text><line x1="280" y1="38" x2="306" y2="108" class="arrow" marker-end="url(#tw-run-a)"/><line x1="108" y1="108" x2="140" y2="104" class="arrow" marker-end="url(#tw-run-a)"/><rect x="142" y="86" width="136" height="36" rx="6" class="box"/><text x="210.0" y="108.5" text-anchor="middle" class="t-strong">hotels (+backup)</text><line x1="280" y1="104" x2="306" y2="108" class="arrow" marker-end="url(#tw-run-a)"/><line x1="108" y1="108" x2="140" y2="170" class="arrow" marker-end="url(#tw-run-a)"/><rect x="142" y="152" width="136" height="36" rx="6" class="box"/><text x="210.0" y="174.5" text-anchor="middle" class="t-strong">weather</text><line x1="280" y1="170" x2="306" y2="108" class="arrow" marker-end="url(#tw-run-a)"/><rect x="308" y="80" width="110" height="56" rx="6" class="box"/><text x="363.0" y="103.5" text-anchor="middle" class="t-strong">code</text><text x="363.0" y="121.5" text-anchor="middle">≤ 800 EUR?</text><line x1="420" y1="108" x2="438" y2="108" class="arrow" marker-end="url(#tw-run-a)"/><rect x="440" y="80" width="92" height="56" rx="6" class="box"/><text x="486.0" y="103.5" text-anchor="middle" class="t-strong">ask user</text><text x="486.0" y="121.5" text-anchor="middle">book?</text><line x1="534" y1="108" x2="552" y2="108" class="arrow" marker-end="url(#tw-run-a)"/><rect x="554" y="80" width="80" height="56" rx="6" class="box"/><text x="594.0" y="103.5" text-anchor="middle" class="t-strong">book</text><text x="594.0" y="121.5" text-anchor="middle">trip</text><text x="210" y="214" text-anchor="middle" class="t-accent">parallel + fallback</text><text x="363" y="214" text-anchor="middle" class="t-accent">chain</text><text x="536" y="214" text-anchor="middle" class="t-accent">human check</text></svg></div>
+            <ol>
+                <li><strong>Parallel:</strong> the dates are known, so flights, hotels and weather do not depend on each other and run at the same time.</li>
+                <li><strong>Fallback:</strong> if the main hotel API is down, a backup API is used.</li>
+                <li><strong>Chain:</strong> plain code checks the total against 800 EUR (no model needed for math), then asks the user, then books.</li>
+                <li><strong>Human check</strong> (not a topology, but a safety step you can add to any shape): booking spends money, so the user approves it first.</li>
+            </ol>
+
+            <h2 id="start-simple">Start Simple</h2>
+            <p>The most common mistake is to start with the most powerful method. Start at the bottom of each ladder. Move up one step only when you can show the step below is not good enough, for example with a test set of real requests.</p>
+            <div class="viz-wrap"><svg class="viz" viewBox="0 0 640 268" role="img" aria-labelledby="tw-ladder-t"><title id="tw-ladder-t">Start simple: climb each ladder one step only when the step below is not enough</title><defs><marker id="tw-ladder-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="arrowhead"/></marker></defs><text x="160" y="24" text-anchor="middle" class="t-accent">Selection</text><text x="480" y="24" text-anchor="middle" class="t-accent">Topology</text><rect x="20" y="206" width="280" height="32" rx="6" class="box-accent"/><text x="160.0" y="226.5" text-anchor="middle" class="t-strong">Standard</text><rect x="20" y="166" width="280" height="32" rx="6" class="box"/><text x="160.0" y="186.5" text-anchor="middle" class="t-strong">+ rules / state filter</text><rect x="20" y="126" width="280" height="32" rx="6" class="box"/><text x="160.0" y="146.5" text-anchor="middle" class="t-strong">Semantic search</text><rect x="20" y="86" width="280" height="32" rx="6" class="box"/><text x="160.0" y="106.5" text-anchor="middle" class="t-strong">+ hybrid and rerank</text><rect x="20" y="46" width="280" height="32" rx="6" class="box"/><text x="160.0" y="66.5" text-anchor="middle" class="t-strong">Hierarchical / agent search</text><rect x="340" y="206" width="280" height="32" rx="6" class="box-accent"/><text x="480.0" y="226.5" text-anchor="middle" class="t-strong">Single</text><rect x="340" y="166" width="280" height="32" rx="6" class="box"/><text x="480.0" y="186.5" text-anchor="middle" class="t-strong">Parallel or chain</text><rect x="340" y="126" width="280" height="32" rx="6" class="box"/><text x="480.0" y="146.5" text-anchor="middle" class="t-strong">Branch</text><rect x="340" y="86" width="280" height="32" rx="6" class="box"/><text x="480.0" y="106.5" text-anchor="middle" class="t-strong">Loop or plan-then-run</text><rect x="340" y="46" width="280" height="32" rx="6" class="box"/><text x="480.0" y="66.5" text-anchor="middle" class="t-strong">Graph, nested agents</text><text x="320" y="260" text-anchor="middle" class="t-strong">↑ move up only when the step below is not enough</text></svg></div>
+            <p>Two things are not rungs. <strong>Permission filtering</strong> (only show tools this user may use) and <strong>fallbacks</strong> for unreliable services belong in the system from day one. And if your model API has built-in tool search, turning it on can be an early, cheap step.</p>
+
+            <h2 id="takeaways">Takeaways</h2>
+            <ul>
+                <li>Two questions decide every tool call: <strong>which tools</strong> (selection) and <strong>in what shape</strong> (topology).</li>
+                <li>Good tool names and descriptions help more than any clever method. Fix them first.</li>
+                <li>With few tools, just show them all. With many, filter with cheap steps first: rules, state, search. Let the model make the last choice.</li>
+                <li>Use the simplest shape that works: single, then parallel or chain. Use a loop only when the next step cannot be known in advance, and a graph when a known process has many decision points.</li>
+                <li>Always set limits: maximum rounds, maximum branches, maximum cost.</li>
+                <li>Measure. Keep a small set of real requests and check which tools get picked.</li>
+            </ul>
+            <p>Not sure your problem needs an agent at all? Read <a href="./choosing-an-ai-architecture.html">How to Choose an AI Architecture</a>. Choosing a framework to build it? Read <a href="./choosing-an-agent-framework.html">Do You Need an Agent Framework?</a></p>
+
+            <h2 id="sources">Sources</h2>
+            <ul>
+                <li><a href="https://www.anthropic.com/engineering/advanced-tool-use" target="_blank" rel="noopener">Anthropic: Advanced tool use (tool search and programmatic tool calling)</a></li>
+                <li><a href="https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool" target="_blank" rel="noopener">Anthropic docs: Tool search tool</a></li>
+                <li><a href="https://next.redhat.com/2025/11/26/tool-rag-the-next-breakthrough-in-scalable-ai-agents/" target="_blank" rel="noopener">Red Hat: Tool RAG for scalable agents</a></li>
+                <li><a href="https://arxiv.org/abs/2503.01763" target="_blank" rel="noopener">TOOLRET: Benchmarking tool retrieval for LLMs</a></li>
+                <li><a href="https://arxiv.org/abs/2312.04511" target="_blank" rel="noopener">LLMCompiler: An LLM compiler for parallel function calling</a></li>
+                <li><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct: Synergizing reasoning and acting in language models</a></li>
+            </ul>
+        </article>
+    </main>
+
+    <footer>
+        <div class="site-container">
+            <p>&copy; 2026 Saeed Vayghani. All rights reserved.</p>
+        </div>
+    </footer>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+</body>
+
+</html>

@@ -49,6 +49,8 @@ This file acts as a directory map for the entire static website. **Whenever a ne
     ├── index.html              (Blog post list/index page)
     ├── post-template.html      (Template for new blog posts)
     ├── ai-agent-types.html (AI Agent Types in Simple English: 19 Ways an Agent Can Think and Work - December 5, 2026)
+    ├── building-knowledge-graphs.html (Building Knowledge Graphs for GraphRAG: When They Pay Off and How to Build One - December 5, 2026)
+    ├── agent-tool-selection-and-topologies.html (How AI Agents Pick and Run Tools: 8 Selection Methods and 11 Topologies - December 5, 2026)
     ├── choosing-an-ai-architecture.html (How to Choose an AI Architecture: From Plain Code to a Team of Agents - December 4, 2026)
     ├── choosing-an-agent-framework.html (Do You Need an Agent Framework? A Simple Way to Choose - December 4, 2026)
     ├── security-compliance-part-2-stride-threat-modeling.html (Security Compliance Part 2: STRIDE Threat Modeling for SOC 2 and CASA - October 25, 2026)
