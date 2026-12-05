@@ -23,6 +23,7 @@ When asked to create a new project or a new blog post:
 3. **Update `index.md`**: Add the new file to the directory tree in `index.md`.
 4. **Domain Tags & Badges**: Every post must include category/domain pill tags:
    - On the list index (`blog/index.html`): Wrapped in a `<div class="tag-container">` below the post description, e.g., `<span class="tag">LLMs</span>`.
+   - Also on the list index: give the `<li class="post-item">` a `data-topics` attribute with one or more topic keys, space-separated, e.g. `<li class="post-item" data-topics="agents architecture">`. The keys are `agents`, `llms`, `context`, `architecture`, `security`, `practice` and `databases`, and they drive the topic filter on the blog index (`statics/blog-finder.js`). To add a new topic, add it to the `TOPICS` list in that file.
    - On the individual post page: Wrapped in a `<div class="tag-row" style="margin-top: 1rem;">` inside the `.post-header`, using the classes `.pill-tag` along with a color theme class:
      - `.pill-fintech` (blue tint)
      - `.pill-realestate` (pink/red tint)

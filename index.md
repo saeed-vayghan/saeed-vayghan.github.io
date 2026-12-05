@@ -14,6 +14,7 @@ This file acts as a directory map for the entire static website. **Whenever a ne
 │   ├── styles.css              (Global design system: tokens, layout, components)
 │   ├── theme.js                (Dark/Light mode toggling logic)
 │   ├── motion.js               (Scroll reveals, sticky header, scroll-spy, count-up)
+│   ├── blog-finder.js          (Blog index search box, topic/source filters and year headings)
 │   ├── favicon.svg             (Site favicon - mint node-graph mark)
 │   ├── apple-touch-icon.png    (180x180 iOS home-screen icon)
 │   ├── og-image.png            (1200x630 social share card)

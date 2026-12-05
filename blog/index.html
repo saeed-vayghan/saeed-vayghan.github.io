@@ -9,6 +9,7 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../statics/styles.css">
     <script src="../statics/theme.js"></script>
+    <script src="../statics/blog-finder.js" defer></script>
 </head>
 
 <body>
@@ -62,9 +63,37 @@
             <p>Thoughts on software engineering, AI, and continuous learning.</p>
         </section>
 
+        <!-- Post finder: shown and wired up by statics/blog-finder.js. Without JS the full list below still works. -->
+        <section class="post-finder" id="post-finder" aria-label="Find a post" hidden>
+            <div class="finder-search">
+                <svg class="finder-icon" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <line x1="16.5" y1="16.5" x2="21" y2="21"></line>
+                </svg>
+                <input type="search" id="post-search" class="finder-input" placeholder="Search by title, topic or tag" aria-label="Search posts" autocomplete="off" spellcheck="false">
+                <kbd class="finder-kbd" aria-hidden="true">/</kbd>
+            </div>
+            <div class="finder-row">
+                <span class="finder-label" id="topic-label">Topic</span>
+                <div class="finder-chips" id="topic-chips" role="group" aria-labelledby="topic-label"></div>
+            </div>
+            <div class="finder-row">
+                <span class="finder-label" id="source-label">Source</span>
+                <div class="finder-chips" id="source-chips" role="group" aria-labelledby="source-label"></div>
+            </div>
+            <div class="finder-status-row">
+                <p class="finder-status" id="finder-status" aria-live="polite"></p>
+                <button type="button" class="finder-reset" id="finder-clear" hidden>Clear filters</button>
+            </div>
+        </section>
+
         <section>
+            <div class="finder-empty" id="finder-empty" hidden>
+                <p>No posts match your search.</p>
+                <button type="button" class="finder-reset" id="finder-empty-clear">Clear filters</button>
+            </div>
             <ul class="post-list">
-                <li class="post-item">
+                <li class="post-item" data-topics="architecture llms">
                     <div class="post-item-header">
                         <a href="./building-knowledge-graphs.html">
                             <h2>Building Knowledge Graphs for GraphRAG: When They Pay Off and How to Build One</h2>
@@ -77,7 +106,7 @@
                     </div>
                     <a href="./building-knowledge-graphs.html" class="read-more">Read Post &rarr;</a>
                 </li>
-                <li class="post-item">
+                <li class="post-item" data-topics="agents architecture">
                     <div class="post-item-header">
                         <a href="./agent-tool-selection-and-topologies.html">
                             <h2>How AI Agents Pick and Run Tools: 8 Selection Methods and 11 Topologies</h2>
@@ -91,7 +120,7 @@
                     <a href="./agent-tool-selection-and-topologies.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents architecture">
                     <div class="post-item-header">
                         <a href="./ai-agent-types.html">
                             <h2>AI Agent Types in Simple English: 19 Ways an Agent Can Think and Work</h2>
@@ -105,7 +134,7 @@
                     <a href="./ai-agent-types.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="architecture agents">
                     <div class="post-item-header">
                         <a href="./choosing-an-ai-architecture.html">
                             <h2>How to Choose an AI Architecture: From Plain Code to a Team of Agents</h2>
@@ -119,7 +148,7 @@
                     <a href="./choosing-an-ai-architecture.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents architecture">
                     <div class="post-item-header">
                         <a href="./choosing-an-agent-framework.html">
                             <h2>Do You Need an Agent Framework? A Simple Way to Choose</h2>
@@ -133,7 +162,7 @@
                     <a href="./choosing-an-agent-framework.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="security">
                     <div class="post-item-header">
                         <a href="./security-compliance-part-2-stride-threat-modeling.html">
                             <h2>Security Compliance in Simple English, Part 2: STRIDE Threat Modeling for SOC 2 and CASA</h2>
@@ -147,7 +176,7 @@
                     <a href="./security-compliance-part-2-stride-threat-modeling.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="security">
                     <div class="post-item-header">
                         <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html">
                             <h2>Security Compliance in Simple English, Part 1: ISO 27001, SOC 2, GDPR and CASA</h2>
@@ -161,7 +190,7 @@
                     <a href="./security-compliance-part-1-iso-soc2-gdpr-casa.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="architecture">
                     <div class="post-item-header">
                         <a href="./flow-control-patterns.html">
                             <h2>Debounce, Throttle, Rate Limit and Friends: 18 Flow-Control Patterns in Simple English</h2>
@@ -175,7 +204,7 @@
                     <a href="./flow-control-patterns.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents practice">
                     <div class="post-item-header">
                         <a href="./agentic-golden-paths.html">
                             <h2>Agentic Golden Paths: From Paved Roads to AI Agents That Walk Them With You</h2>
@@ -189,7 +218,7 @@
                     <a href="./agentic-golden-paths.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="practice">
                     <div class="post-item-header">
                         <a href="./code-review-in-the-ai-era.html">
                             <h2>How to Review Code When AI Writes Most of It</h2>
@@ -203,7 +232,7 @@
                     <a href="./code-review-in-the-ai-era.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms">
                     <div class="post-item-header">
                         <a href="./opus-5-5-prompt-upgrade.html">
                             <h2>Opus 5.5: Why Your Old Prompts Need an Upgrade</h2>
@@ -217,7 +246,7 @@
                     <a href="./opus-5-5-prompt-upgrade.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms">
                     <div class="post-item-header">
                         <a href="./recursive-language-models-review.html">
                             <h2>Recursive Language Models: A Simple Review</h2>
@@ -231,7 +260,7 @@
                     <a href="./recursive-language-models-review.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="context">
                     <div class="post-item-header">
                         <a href="./claude-code-context-management.html">
                             <h2>Claude Code Context and Compact Management Guide</h2>
@@ -245,7 +274,7 @@
                     <a href="./claude-code-context-management.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="practice">
                     <div class="post-item-header">
                         <a href="./git-submodule-vs-subtree.html">
                             <h2>Git Submodule vs. Git Subtree</h2>
@@ -259,7 +288,7 @@
                     <a href="./git-submodule-vs-subtree.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="security agents">
                     <div class="post-item-header">
                         <a href="./skillspector.html">
                             <h2>Securing Your AI Agent Workflows with SkillSpector</h2>
@@ -273,7 +302,7 @@
                     <a href="./skillspector.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="practice agents">
                     <div class="post-item-header">
                         <a href="./spec-driven-development-part-2.html">
                             <h2>Why Spec Driven Development — Part 2: The Framework</h2>
@@ -287,7 +316,7 @@
                     <a href="./spec-driven-development-part-2.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="practice agents">
                     <div class="post-item-header">
                         <a href="./spec-driven-development-part-1.html">
                             <h2>Why Spec Driven Development — Part 1: The Three Problems</h2>
@@ -301,7 +330,7 @@
                     <a href="./spec-driven-development-part-1.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="context practice">
                     <div class="post-item-header">
                         <a href="./claude-code-best-practices.html">
                             <h2>Claude Code Best Practices</h2>
@@ -315,7 +344,7 @@
                     <a href="./claude-code-best-practices.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="context agents">
                     <div class="post-item-header">
                         <a href="./harness-engineering.html">
                             <h2>Harness Engineering</h2>
@@ -329,7 +358,7 @@
                     <a href="./harness-engineering.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="context">
                     <div class="post-item-header">
                         <a href="./context-fix-strategies.html">
                             <h2>Context Fix Strategies</h2>
@@ -343,7 +372,7 @@
                     <a href="./context-fix-strategies.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="context llms">
                     <div class="post-item-header">
                         <a href="./context-engineering.html">
                             <h2>Context Engineering</h2>
@@ -357,7 +386,7 @@
                     <a href="./context-engineering.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms">
                     <div class="post-item-header">
                         <a href="./prompt-engineering.html">
                             <h2>Prompt Engineering</h2>
@@ -371,7 +400,7 @@
                     <a href="./prompt-engineering.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms">
                     <div class="post-item-header">
                         <a href="./caveman-method-llm-prompting.html">
                             <h2>The Caveman Method: Pushing LLMs to Skip the Filler</h2>
@@ -385,7 +414,7 @@
                     <a href="./caveman-method-llm-prompting.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms">
                     <div class="post-item-header">
                         <a href="./recursive-language-models.html">
                             <h2>Recursive Language Models (RLMs): A Brief Overview</h2>
@@ -399,7 +428,7 @@
                     <a href="./recursive-language-models.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents architecture">
                     <div class="post-item-header">
                         <a href="./gemini-cli-multi-agent-architecture.html">
                             <h2>Deconstructing the Gemini CLI: A Tale of Two Agents</h2>
@@ -413,7 +442,7 @@
                     <a href="./gemini-cli-multi-agent-architecture.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="security llms">
                     <div class="post-item-header">
                         <a href="./intercepting-llm-prompts-mitmproxy.html">
                             <h2>Intercepting LLM Prompts with mitmproxy</h2>
@@ -427,7 +456,7 @@
                     <a href="./intercepting-llm-prompts-mitmproxy.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/taming-the-chaos-a-guide-to-controlling-llms-with-dspy-instructor-guardrails-guidance-and-b18aba443aa1" target="_blank">
                             <h2>Taming the Chaos: A Guide to Controlling LLMs with DSPy, Instructor, Guardrails, Guidance, and…</h2>
@@ -441,7 +470,7 @@
                     <a href="https://medium.com/@saeed.vayghani/taming-the-chaos-a-guide-to-controlling-llms-with-dspy-instructor-guardrails-guidance-and-b18aba443aa1" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents architecture">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/deconstructing-the-gemini-cli-a-tale-of-two-agents-b3e0a2acbc57" target="_blank">
                             <h2>Deconstructing the Gemini CLI: A Tale of Two Agents</h2>
@@ -455,7 +484,7 @@
                     <a href="https://medium.com/@saeed.vayghani/deconstructing-the-gemini-cli-a-tale-of-two-agents-b3e0a2acbc57" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="llms security">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/ever-wonder-what-prompts-are-actually-being-sent-to-llms-37fe57874bb4" target="_blank">
                             <h2>Ever wonder what prompts are actually being sent to LLMs?</h2>
@@ -469,7 +498,7 @@
                     <a href="https://medium.com/@saeed.vayghani/ever-wonder-what-prompts-are-actually-being-sent-to-llms-37fe57874bb4" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="security agents">
                     <div class="post-item-header">
                         <a href="./agy-security-part-1.html">
                             <h2>Understanding the Terminal Sandbox for AI Agents</h2>
@@ -483,7 +512,7 @@
                     <a href="./agy-security-part-1.html" class="read-more">Read Post &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/a-comprehensive-collection-of-expert-ai-agent-skills-for-google-gemini-a2bde84f9af4" target="_blank">
                             <h2>A comprehensive collection of expert AI Agent Skills for Google Gemini.</h2>
@@ -497,7 +526,7 @@
                     <a href="https://medium.com/@saeed.vayghani/a-comprehensive-collection-of-expert-ai-agent-skills-for-google-gemini-a2bde84f9af4" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="agents">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/project-mitra-building-a-consultant-ai-framework-0c20f70d4d43" target="_blank">
                             <h2>Project Mitra! Building a “Consultant AI” Framework</h2>
@@ -511,7 +540,7 @@
                     <a href="https://medium.com/@saeed.vayghani/project-mitra-building-a-consultant-ai-framework-0c20f70d4d43" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/a-note-on-apache-cassandra-and-hbase-e39ebfc88ec6" target="_blank">
                             <h2>A note On Apache Cassandra and HBase</h2>
@@ -525,7 +554,7 @@
                     <a href="https://medium.com/@saeed.vayghani/a-note-on-apache-cassandra-and-hbase-e39ebfc88ec6" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-8-clocks-07ca28ba4f19" target="_blank">
                             <h2>An Overview of Databases — Part 8: Clocks</h2>
@@ -539,7 +568,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-8-clocks-07ca28ba4f19" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-8-2-clocks-mongodb-causal-consistency-b489e747c03f" target="_blank">
                             <h2>An Overview of Databases — Part 8.2: Clocks (MongoDB Causal Consistency)</h2>
@@ -553,7 +582,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-8-2-clocks-mongodb-causal-consistency-b489e747c03f" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-8-1-clocks-mongodb-replica-f8a029a5bc71" target="_blank">
                             <h2>An Overview of Databases — Part 8.1: Clocks (MongoDB Replica)</h2>
@@ -567,7 +596,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-8-1-clocks-mongodb-replica-f8a029a5bc71" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-7-1-distributed-dbms-apache-spark-parquet-pyspark-node-js-eb07e64bbc43" target="_blank">
                             <h2>An Overview of Databases — Part 7.1: Distributed DBMS (Apache Spark, Parquet + Pyspark + Node.js)</h2>
@@ -581,7 +610,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-7-1-distributed-dbms-apache-spark-parquet-pyspark-node-js-eb07e64bbc43" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-7-distributed-dbms-7862e68b4ec6" target="_blank">
                             <h2>An Overview of Databases — Part 7: Distributed DBMS</h2>
@@ -595,7 +624,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-7-distributed-dbms-7862e68b4ec6" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-6-different-solutions-for-different-problems-75be2faeae1e" target="_blank">
                             <h2>An Overview of Databases — Part 6: Different Solutions for Different Problems</h2>
@@ -609,7 +638,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-6-different-solutions-for-different-problems-75be2faeae1e" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-5-concurrency-control-540311c8cb90" target="_blank">
                             <h2>An Overview of Databases — Part 5: Concurrency Control</h2>
@@ -623,7 +652,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-5-concurrency-control-540311c8cb90" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-4-how-to-choose-a-database-95d376a8ff32" target="_blank">
                             <h2>An Overview of Databases — Part 4: How to Choose a Database?</h2>
@@ -637,7 +666,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-4-how-to-choose-a-database-95d376a8ff32" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-3-cap-and-base-theorem-383713d9ba26" target="_blank">
                             <h2>An Overview of Databases — Part 3: CAP and BASE Theorem</h2>
@@ -651,7 +680,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-3-cap-and-base-theorem-383713d9ba26" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-2-non-relational-db-vs-relational-4ac98b366b68" target="_blank">
                             <h2>An Overview of Databases — Part 2: Non-Relational DB vs Relational</h2>
@@ -665,7 +694,7 @@
                     <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-2-non-relational-db-vs-relational-4ac98b366b68" target="_blank" class="read-more">Read on Medium &rarr;</a>
                 </li>
 
-                <li class="post-item">
+                <li class="post-item" data-topics="databases">
                     <div class="post-item-header">
                         <a href="https://medium.com/@saeed.vayghani/an-overview-of-databases-part-1-dbms-flow-9e3c851d6c01" target="_blank">
                             <h2>An Overview of Databases — Part 1: DBMS Flow</h2>
